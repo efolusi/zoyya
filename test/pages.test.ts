@@ -28,14 +28,14 @@ describe("the landing page", () => {
     const markup = html(lang)
     const ids = new Set(attrs(markup, "id"))
     const targets = attrs(markup, "href").filter((href) => href.startsWith("#"))
-    // The four header links, the four footer links, the hero and band buttons.
-    expect(targets.length).toBeGreaterThanOrEqual(10)
+    // The three header links, the three footer links and the hero button.
+    expect(targets.length).toBeGreaterThanOrEqual(7)
     for (const target of targets) expect(ids.has(target.slice(1)), `${lang}: ${target}`).toBe(true)
   })
 
   it.each(LANGS)("has header items that jump to the sections of the page (%s)", (lang) => {
     const nav = new RegExp('<nav class="kl-nav"[^>]*>([\\s\\S]*?)</nav>').exec(html(lang))?.[1] ?? ""
-    expect(attrs(nav, "href")).toEqual(["#today", "#plan", "#limits", "#faq"])
+    expect(attrs(nav, "href")).toEqual(["#today", "#plan", "#faq"])
     const labels = Object.values(COPY[lang].header.nav)
     for (const label of labels) expect(nav).toContain(`>${label}</a>`)
   })
@@ -64,7 +64,7 @@ describe("the landing page", () => {
     expect(prompts).toHaveLength(SESSION.filter((line) => line.kind === "cmd").length)
     for (const tag of prompts) expect(tag).toContain('aria-hidden="true"')
     // The prompt is not in the text of the command: the line starts with the command itself.
-    expect(markup).toContain('$ </span><span class="kl-word">git</span>')
+    expect(markup).toContain('$ </span>git clone https://github.com/sgnd/zoyya.git')
   })
 
   it.each(LANGS)("shows the session line by line, with the line that matters set apart (%s)", (lang) => {
@@ -72,9 +72,9 @@ describe("the landing page", () => {
     const out = SESSION.filter((line) => line.kind === "out")
     expect(markup.match(/<span class="kl-out[ "]/g)).toHaveLength(out.length)
     expect(markup.match(/<span class="kl-out kl-out--key">/g)).toHaveLength(1)
-    expect(markup).toMatch(/<span class="kl-out kl-out--key"><span class="kl-word">zoyya:<\/span> <span class="kl-word">not<\/span>/)
-    // A word of a command is never split by markup inside it.
-    expect(markup).not.toMatch(/<span class="kl-word">[^<]*<(?!\/span>)/)
+    expect(markup).toContain('<span class="kl-out kl-out--key">zoyya: not built yet</span>')
+    // A line is one text node: nothing splits a command or a line of output.
+    expect(markup).toContain('<span class="kl-line"><span class="kl-prompt" aria-hidden="true">$ </span>cd zoyya &amp;&amp; make build</span>')
   })
 
   it.each(LANGS)("puts the session in a box a keyboard can scroll, with a name (%s)", (lang) => {
@@ -93,6 +93,28 @@ describe("the landing page", () => {
     expect(markup).toContain(`<h3>${COPY[lang].today.missing.title}</h3>`)
     expect(markup).toContain("kl-ledger__col--exists")
     expect(markup).toContain("kl-ledger__col--missing")
+  })
+
+  it.each(LANGS)("shows in the ledger the line the program prints, once, beside the sentence that talks about it (%s)", (lang) => {
+    const markup = html(lang)
+    const proof = markup.match(/<code class="kl-proof">([^<]*)<\/code>/g) ?? []
+    expect(proof).toEqual(['<code class="kl-proof">zoyya: not built yet</code>'])
+    // It stands inside the item of the program, after its sentence and before the next item.
+    expect(markup).toMatch(new RegExp(`<dt>${COPY[lang].today.exists.items[1].title}</dt><dd>[^]*?<code class="kl-proof">[^]*?</dd></div>`))
+  })
+
+  it.each(LANGS)("is short: a hero, what exists, the plan and the questions, and nothing after them (%s)", (lang) => {
+    const markup = html(lang)
+    const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(markup)?.[1] ?? ""
+    expect(main.match(/<section\b/g)).toHaveLength(4)
+    expect(attrs(main, "id").sort()).toEqual(["faq", "plan", "today"])
+    expect(main.match(/<dt>/g)).toHaveLength(
+      COPY[lang].today.exists.items.length + COPY[lang].today.missing.items.length + COPY[lang].faq.items.length,
+    )
+    expect(COPY[lang].faq.items).toHaveLength(3)
+    // The page ends on the questions, then the footer: no closing band.
+    expect(markup).not.toContain("kl-band")
+    expect(markup.indexOf('id="faq"')).toBeGreaterThan(markup.indexOf('id="plan"'))
   })
 
   it.each(LANGS)("gives every link a name, and every link to another page the language it is in (%s)", (lang) => {

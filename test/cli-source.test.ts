@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { COPY, SESSION } from "../lib/landing/copy"
 import { cliDir, haveCli, source } from "./cli-checkout"
+import { FAQ_ROWS, GATE_STEP_WORDS, MISSING_ROWS, PLAN_ROWS, SYSTEMS, type Source } from "./facts"
 
 // What the page says about the public repository, read from its files at the commit the page names.
 // CI checks it out at that commit and sets ZOYYA_CLI_DIR (test/ci.test.ts keeps the two in step). On
@@ -89,5 +90,40 @@ run("the page's claims about the public repository", () => {
     expect(COPY.en.today.exists.items[0].body).toContain("`cmd/zoyya`")
     expect(COPY.id.today.exists.items[0].body).toContain("`cmd/zoyya`")
     expect(source("go.mod")).toContain("module github.com/sgnd/zoyya")
+  })
+
+  // Each sentence of the page that describes the repository is held in test/facts.ts with the words
+  // of the repository that say it. test/copy.test.ts holds the copy to those sentences word for word.
+  const found = (src: Source) => source(src.file).replace(/\s+/g, " ").includes(src.text)
+
+  it("finds the words of the README, SECURITY.md, COMMERCIAL-LICENSE.md or AGENTS.md behind every sentence of the plan", () => {
+    for (const row of PLAN_ROWS) for (const src of row.source) expect(found(src), `${row.en.title}: ${src.file} says "${src.text}"`).toBe(true)
+  })
+
+  it("finds the words of the repository behind what is not built", () => {
+    for (const row of MISSING_ROWS) for (const src of row.source) expect(found(src), `${row.en.title}: ${src.file} says "${src.text}"`).toBe(true)
+  })
+
+  it("finds the words of the repository behind the answers about the licence and about reporting", () => {
+    for (const row of FAQ_ROWS) for (const src of row.source) expect(found(src), `${row.en.q}: ${src.file} says "${src.text}"`).toBe(true)
+  })
+
+  it("names the steps of the gate as the Makefile lists them, in the same order, in both languages", () => {
+    const line = /^gate:\s*(.+)$/m.exec(source("Makefile"))?.[1] ?? ""
+    const steps = line.trim().split(/\s+/)
+    for (const lang of ["en", "id"] as const) {
+      const words = steps.map((step) => {
+        const word = GATE_STEP_WORDS[lang][step]
+        expect(word, `the gate has a step "${step}" that the page has no word for`).toBeDefined()
+        return word
+      })
+      const body = COPY[lang].today.exists.items[0].body
+      expect(body, lang).toContain(`(${words.join(", ")})`)
+    }
+  })
+
+  it("is for the three systems the page names: the README says Mac, Linux or Windows", () => {
+    expect(source("README.md")).toContain("Mac, Linux or Windows")
+    expect(SYSTEMS).toEqual(["macOS", "Linux", "Windows"])
   })
 })

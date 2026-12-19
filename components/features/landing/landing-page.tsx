@@ -16,13 +16,14 @@ import "./landing.css"
  * flagship page (Meridian), dial ENERGY 1 / RHYTHM 3 / MOTION 1. Calm because the product is a
  * security tool and an overstated claim is the worst thing it could make; the rhythm changes from
  * section to section because each says a different kind of thing (a real terminal run, a ledger of
- * what exists and what does not, a plan, limits, questions).
+ * what exists and what does not, a plan, a few questions). The page is short on purpose: it has
+ * four blocks because the repository gives it four things to say.
  *
  * POSITIONING: the one real product surface today is the public repository, built and run in a
  * terminal, so that run is the hero's visual (SESSION in lib/landing/copy.ts, every word of it read
  * from the repository by test/cli-source.test.ts). Everything else is the plan, said in the plan
- * form, and a section of its own says what the firewall will not do. The page has no install line,
- * no date, no price, no sign-in, no waitlist and no form, because none exists.
+ * form. The page has no install line, no date, no price, no sign-in, no waitlist and no form,
+ * because none exists.
  * IDENTITY MOTIF: a solid rule for what exists, a dashed rule for what is only planned.
  *
  * Links on this page are plain anchors, not next/link, on purpose: "/" and "/id"
@@ -61,7 +62,6 @@ export function LandingPage({ lang }: { lang: Lang }) {
           <nav className="kl-nav" aria-label={c.header.navLabel}>
             <a href="#today">{c.header.nav.today}</a>
             <a href="#plan">{c.header.nav.plan}</a>
-            <a href="#limits">{c.header.nav.limits}</a>
             <a href="#faq">{c.header.nav.faq}</a>
           </nav>
           <div className="kl-actions">
@@ -95,7 +95,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
             </div>
             <div className="kl-sample">
               <Session lines={SESSION} label={c.hero.sessionLabel} />
-              <p className="kl-note kl-note--left">{c.hero.sessionNote}</p>
+              <p className="kl-note">{c.hero.sessionNote}</p>
             </div>
           </div>
         </section>
@@ -119,6 +119,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
                         <dt>{item.title}</dt>
                         <dd>
                           <Inline text={item.body} />
+                          {item.output ? <code className="kl-proof">{item.output}</code> : null}
                         </dd>
                       </div>
                     ))}
@@ -129,9 +130,9 @@ export function LandingPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section id="plan" className="kl-sec kl-sec--rule">
+        <section id="plan" className="kl-sec kl-sec--sunk">
           <div className="kl-wrap">
-            <div className="kl-plan__head">
+            <div className="kl-head">
               <h2>{c.plan.title}</h2>
               <p className="kl-lede">{c.plan.lede}</p>
             </div>
@@ -148,30 +149,9 @@ export function LandingPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section id="limits" className="kl-sec kl-sec--sunk">
-          <div className="kl-wrap">
-            <div className="kl-head">
-              <h2>{c.limits.title}</h2>
-              <p className="kl-lede">{c.limits.lede}</p>
-            </div>
-            <dl className="kl-limits">
-              {c.limits.items.map((item) => (
-                <div key={item.title}>
-                  <dt>{item.title}</dt>
-                  <dd>
-                    <Inline text={item.body} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
         <section id="faq" className="kl-sec kl-sec--rule">
-          <div className="kl-wrap">
-            <div className="kl-head">
-              <h2>{c.faq.title}</h2>
-            </div>
+          <div className="kl-wrap kl-faqwrap">
+            <h2>{c.faq.title}</h2>
             <dl className="kl-faq">
               {c.faq.items.map((item) => (
                 <div key={item.q}>
@@ -182,25 +162,6 @@ export function LandingPage({ lang }: { lang: Lang }) {
                 </div>
               ))}
             </dl>
-          </div>
-        </section>
-
-        <section className="kl-sec kl-band">
-          <div className="kl-wrap">
-            <h2>
-              {c.band.before}
-              <span className="kl-italic">{c.band.accent}</span>
-              {c.band.after}
-            </h2>
-            <p>{c.band.body}</p>
-            <div className="kl-hero__ctas">
-              <a href={REPO_URL} className="kl-btn kl-btn--cream">
-                {c.band.follow}
-              </a>
-              <a href="#today" className="kl-textlink">
-                {c.band.today}
-              </a>
-            </div>
           </div>
         </section>
       </main>

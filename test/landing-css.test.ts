@@ -63,15 +63,19 @@ describe("the ledger of what exists and what does not", () => {
     expect(rule(css, ".kl-plan__row")).toMatch(/dashed/)
   })
 
-  it("puts the first limit across the width, above the three others", () => {
-    expect(rule(css, ".kl-limits > div:first-child")).toMatch(/grid-column:\s*1 \/ -1/)
+  it("shows the line the program prints as a terminal of its own, in both themes, set apart by weight", () => {
+    const proof = rule(css, ".kl-proof")
+    expect(proof).toMatch(/background:\s*var\(--surface-brand\)/)
+    expect(proof).toMatch(/font-weight:\s*700/)
+    expect(proof).toMatch(/white-space:\s*pre/)
   })
 })
 
 describe("the terminal session", () => {
   it("is a terminal in both themes, on the brand surface, with the key line set apart by weight", () => {
     const session = rule(css, ".kl-code--session")
-    expect(session).toMatch(/background:\s*var\(--surface-brand\)/)
+    // The last layer of the background is the colour itself: the covers and the shadows lie on it.
+    expect(session).toMatch(/,\s*var\(--surface-brand\);/)
     expect(session).toMatch(/color:\s*var\(--brand-50\)/)
     expect(rule(css, ".kl-out--key")).toMatch(/font-weight:\s*700/)
   })
@@ -82,19 +86,25 @@ describe("the terminal session", () => {
 })
 
 describe("the command lines", () => {
-  it("break only at spaces: a word never breaks, and the box wraps by space or scrolls", () => {
-    expect(rule(css, ".kl-word")).toMatch(/white-space:\s*nowrap/)
+  it("never wrap: a wrapped command would read as a line of output", () => {
     const code = rule(css, ".kl-code")
-    expect(code).toMatch(/white-space:\s*pre-wrap/)
-    expect(code).toMatch(/overflow-wrap:\s*normal/)
+    expect(code).toMatch(/white-space:\s*pre;/)
+    expect(code).not.toMatch(/pre-wrap|break-all|break-word|anywhere/)
     expect(code).toMatch(/overflow-x:\s*auto/)
-    expect(code).not.toMatch(/break-all|break-word|anywhere/)
   })
 
-  it("hang a wrapped line under the command, not under the $ prompt", () => {
-    const line = rule(css, ".kl-line")
-    expect(line).toMatch(/padding-left:\s*2ch/)
-    expect(line).toMatch(/text-indent:\s*-2ch/)
+  it("show a shadow at the edge where a line runs on, and cover it where nothing is left", () => {
+    const session = rule(css, ".kl-code--session")
+    // Two covers of the box colour that scroll with the text (local), and two shadows that stay on the box (scroll).
+    expect((session.match(/\blocal\b/g) ?? []).length).toBe(2)
+    expect((session.match(/\bscroll\b/g) ?? []).length).toBe(2)
+    expect(session).toMatch(/rgba\(255, 255, 255, 0\.5\)/)
+  })
+
+  it("keep the clone line whole at 320 px: the box scrolls, the page does not", () => {
+    // `.kl` clips sideways overflow of the page; the box takes its own scroll.
+    expect(rule(css, ".kl")).toMatch(/overflow-x:\s*clip/)
+    expect(rule(css, ".kl-cmd")).toMatch(/min-width:\s*0/)
   })
 
   it("leave the prompt out of a selection", () => {
@@ -106,18 +116,68 @@ describe("the command lines", () => {
   })
 })
 
-describe("the header on a phone", () => {
-  const tablet = mediaBlock(css, "(max-width: 900px)")
-
-  it("keeps the section links on screen instead of hiding them", () => {
-    expect(rule(tablet, ".kl-nav")).not.toMatch(/display:\s*none/)
-    expect(rule(tablet, ".kl-nav")).toMatch(/flex-wrap:\s*wrap/)
-    expect(rule(tablet, ".kl-nav a")).toMatch(/height:\s*44px/)
+describe("the page blocks", () => {
+  it("left-align the heads of the sections, on the lines of the wrap, and centre none of them", () => {
+    expect(rule(css, ".kl-head")).not.toMatch(/text-align:\s*center|margin:\s*0 auto/)
+    expect(rule(css, ".kl-lede")).not.toMatch(/auto/)
+    expect(rule(css, ".kl-ledger")).not.toMatch(/margin:[^;]*auto/)
   })
 
-  it("stops being sticky, so two rows of header do not hold a quarter of the screen", () => {
-    expect(rule(tablet, ".kl-header")).toMatch(/position:\s*static/)
+  it("set the questions with the title on the left and the answers on the right, and stack them on a tablet", () => {
+    expect(rule(css, ".kl-faqwrap")).toMatch(/grid-template-columns:\s*minmax\(0, 5fr\) minmax\(0, 7fr\)/)
+    expect(rule(mediaBlock(css, "(max-width: 1020px)"), ".kl-faqwrap")).toMatch(/minmax\(0, 1fr\)/)
+  })
+
+  it("keeps no closing band, no limits block and no text link of the band", () => {
+    expect(css).not.toMatch(/kl-band|kl-limits|kl-textlink|kl-plan__head/)
+  })
+})
+
+describe("the size of a control", () => {
+  // The unit tests cannot measure: the real sizes were measured in headless Chromium (see the review
+  // text of the change). These pin the rules that give them.
+  it("is 44 px tall for the language link, the theme switch, the section links and the footer links, by real size", () => {
+    expect(rule(css, ".kl-lang")).toMatch(/height:\s*44px/)
+    expect(rule(css, ".kl-iconbtn")).toMatch(/width:\s*44px/)
+    expect(rule(css, ".kl-iconbtn")).toMatch(/height:\s*44px/)
+    expect(rule(css, ".kl-nav a")).toMatch(/height:\s*44px/)
+    expect(rule(css, ".kl-flink")).toMatch(/min-height:\s*44px/)
+    expect(rule(css, ".kl-flink")).toMatch(/min-width:\s*44px/)
+    expect(rule(css, ".kl-header .kl-brand")).toMatch(/height:\s*44px/)
+  })
+
+  it("does not rely on a pseudo-element hit area that a measure of the box would not see", () => {
+    expect(css).not.toMatch(/inset:\s*-4px/)
+  })
+
+  it("leaves no gap between the footer links but their own 44 px", () => {
+    expect(rule(css, ".kl-footer ul")).toMatch(/gap:\s*0/)
+  })
+})
+
+describe("the header on a phone", () => {
+  const nav = mediaBlock(css, "(max-width: 760px)")
+  const small = mediaBlock(css, "(max-width: 480px)")
+
+  it("is one row at every width: it never wraps and holds the brand and the two switches", () => {
+    expect(rule(css, ".kl-header__row")).toMatch(/display:\s*flex/)
+    expect(css).not.toMatch(/\.kl-header__row\s*\{[^}]*flex-wrap/)
+    expect(css).not.toMatch(/\.kl-nav\s*\{[^}]*order:/)
+  })
+
+  it("drops the three section links below 760 px, where they do not fit; the footer and the hero hold the same links", () => {
+    expect(rule(nav, ".kl-nav")).toMatch(/display:\s*none/)
+  })
+
+  it("narrows the gutter and the gaps of the row at 480 px so the brand, the language link and the switch share 320 px", () => {
+    expect(rule(small, ".kl-header__row")).toMatch(/padding-inline:\s*16px/)
+    expect(rule(small, ".kl-header__row")).toMatch(/gap:\s*8px/)
+  })
+
+  it("stays sticky, at every width, now that it is one row of 64 px", () => {
     expect(rule(css, ".kl-header")).toMatch(/position:\s*sticky/)
+    expect(rule(css, ".kl-header")).toMatch(/height:\s*var\(--kl-nav-h\)/)
+    expect(css).not.toMatch(/position:\s*static/)
   })
 
   it("leaves a section clear of the sticky header when a link jumps to it", () => {

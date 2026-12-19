@@ -11,7 +11,10 @@
  * ZOYYA_CLI_DIR names a checkout.
  *
  * What the page does not say: no install line, no date for anything, no price, no sign-in, no
- * waitlist, no claim of protection. test/copy.test.ts fails on the words of such a claim.
+ * waitlist, no claim of protection, nothing about products the repository does not hold.
+ * test/copy.test.ts fails on the words of such a claim, and test/facts.ts ties every sentence that
+ * describes the repository (the plan, what is missing, the gate, what is free) to its README,
+ * Makefile or AGENTS.md at CHECKED_COMMIT.
  *
  * Both languages share one type, so a missing key fails the type check.
  * Backticks in a string render as inline code (see Inline in
@@ -62,7 +65,8 @@ export const SESSION: readonly SessionLine[] = [
   { kind: "out", text: "1" },
 ]
 
-type Item = { title: string; body: string }
+/** `output` is a line the program prints, shown under the sentence that talks about it. */
+type Item = { title: string; body: string; output?: string }
 type Faq = { q: string; a: string }
 type Link = { label: string; href: string }
 
@@ -75,7 +79,7 @@ export type Copy = {
     homeLabel: string
     skipLabel: string
     navLabel: string
-    nav: { today: string; plan: string; limits: string; faq: string }
+    nav: { today: string; plan: string; faq: string }
     otherLanguage: { label: string; lang: Lang }
     themeToLight: string
     themeToDark: string
@@ -92,11 +96,9 @@ export type Copy = {
   }
   today: { title: string; lede: string; exists: { title: string; items: readonly Item[] }; missing: { title: string; items: readonly Item[] } }
   plan: { title: string; lede: string; rows: readonly Item[] }
-  limits: { title: string; lede: string; items: readonly Item[] }
   faq: { title: string; items: readonly Faq[] }
   errors: { title: string; body: string; retry: string; reload: string }
   notFound: { title: string; body: string; home: string }
-  band: { before: string; accent: string; after: string; body: string; follow: string; today: string }
   footer: {
     tag: string
     product: { title: string; links: readonly Link[] }
@@ -120,7 +122,7 @@ const en: Copy = {
     homeLabel: "zoyya home",
     skipLabel: "Skip to content",
     navLabel: "Page sections",
-    nav: { today: "Today", plan: "Plan", limits: "Limits", faq: "Questions" },
+    nav: { today: "Today", plan: "Plan", faq: "Questions" },
     otherLanguage: { label: "Bahasa Indonesia", lang: "id" },
     themeToLight: "Switch to light theme",
     themeToDark: "Switch to dark theme",
@@ -133,7 +135,7 @@ const en: Copy = {
     follow: "Follow it on GitHub",
     today: "See what exists today",
     sessionLabel: "Terminal session: build the public repository and run it",
-    sessionNote: `Run from a clone of the public repository at commit ${CHECKED_COMMIT}. The program prints this line whatever you give it, because no command is built yet.`,
+    sessionNote: `Run from a clone of the public repository at commit ${CHECKED_COMMIT}.`,
   },
   today: {
     title: "What exists today",
@@ -147,7 +149,8 @@ const en: Copy = {
         },
         {
           title: "A build that says so",
-          body: "It builds a `zoyya` program. Run it and it prints `zoyya: not built yet` and exits with code 1.",
+          body: "It builds a `zoyya` program. Whatever you give it, the program prints this line and exits with code 1.",
+          output: "zoyya: not built yet",
         },
         {
           title: "Licence and policy",
@@ -158,9 +161,9 @@ const en: Copy = {
     missing: {
       title: "Not built yet",
       items: [
+        { title: "Protection", body: "Nothing is protected today. Do not rely on it to block anything." },
         { title: "Any working command", body: "Nothing shows a connection, and nothing allows or denies one." },
         { title: "A release", body: "There is no tag, no installer, no package and no download." },
-        { title: "Apps and a hosted service", body: "Neither exists." },
       ],
     },
   },
@@ -186,46 +189,16 @@ const en: Copy = {
       },
     ],
   },
-  limits: {
-    title: "What it will not do",
-    lede: "A firewall is a security product, so this page names its limits before there is anything to rely on.",
-    items: [
-      {
-        title: "Nothing is protected today",
-        body: "Until a release says otherwise, treat zoyya as not running. Do not rely on it to block anything.",
-      },
-      {
-        title: "An administrator can switch it off",
-        body: "A program running with full administrator rights can change or stop any firewall on the same machine. Defending against that is not the plan.",
-      },
-      {
-        title: "It is not antivirus",
-        body: "It is about which program talks to which host. It will not scan files or remove malware.",
-      },
-      {
-        title: "Coverage will differ by system",
-        body: "What it can see and hold back will not be the same on macOS, Linux and Windows. That will be written down per system once there is something to describe.",
-      },
-    ],
-  },
   faq: {
     title: "Short answers",
     items: [
       {
-        q: "Can I use it now?",
-        a: "No. The public repository is a project skeleton. There is no release, and nothing to install.",
-      },
-      {
         q: "Is it free?",
-        a: "The command line is open source under AGPL-3.0, and a commercial licence is available on request. Paid apps and a hosted service are planned as separate products in separate repositories, and none of them exists yet. The command line will hold no paid feature.",
+        a: "The command line is open source under AGPL-3.0, and a commercial licence is available on request. Paid code never enters the repository.",
       },
       {
-        q: "Which systems will it run on?",
-        a: "macOS, Linux and Windows. Nothing runs on any of them yet.",
-      },
-      {
-        q: "Does this site collect anything?",
-        a: "It has no form, no sign-in and no cookies. The only thing it keeps is your light or dark choice, in your browser.",
+        q: "What does this site store on my device?",
+        a: "It has no form, no sign-in and no cookies. The only thing it stores is your light or dark choice, in your browser.",
       },
       {
         q: "How do I follow along, or report a problem?",
@@ -244,14 +217,6 @@ const en: Copy = {
     body: "The link may be old, or the page may have moved.",
     home: "Go to zoyya",
   },
-  band: {
-    before: "Read the ",
-    accent: "source",
-    after: ".",
-    body: "The code is AGPL-3.0 and on GitHub, and the open issues are the plan. There is nothing to install yet.",
-    follow: "Source on GitHub",
-    today: "What exists today",
-  },
   footer: {
     tag: "A per-program firewall, built in the open by Efolusi.",
     product: {
@@ -259,7 +224,6 @@ const en: Copy = {
       links: [
         { label: "Today", href: "#today" },
         { label: "Plan", href: "#plan" },
-        { label: "Limits", href: "#limits" },
         { label: "Questions", href: "#faq" },
       ],
     },
@@ -292,14 +256,14 @@ const id: Copy = {
   meta: {
     title: "zoyya · Firewall per program, tahap awal",
     description:
-      "Firewall per program untuk macOS, Linux, dan Windows, dibangun terbuka. Masih awal: repositori publik baru berisi kerangka proyek, belum ada yang bisa dipasang.",
+      "Firewall per program untuk macOS, Linux, dan Windows, dibangun secara terbuka. Masih awal: repositorinya baru berupa kerangka proyek, belum ada yang bisa dipasang.",
     card: "Firewall untuk setiap program, dibangun secara terbuka",
   },
   header: {
     homeLabel: "Beranda zoyya",
     skipLabel: "Lewati ke konten",
     navLabel: "Bagian halaman",
-    nav: { today: "Saat ini", plan: "Rencana", limits: "Batasan", faq: "Tanya jawab" },
+    nav: { today: "Saat ini", plan: "Rencana", faq: "Tanya jawab" },
     otherLanguage: { label: "English", lang: "en" },
     themeToLight: "Ganti ke tema terang",
     themeToDark: "Ganti ke tema gelap",
@@ -308,11 +272,11 @@ const id: Copy = {
     before: "Firewall untuk ",
     accent: "setiap program",
     after: ", dibangun secara terbuka.",
-    sub: "Baris perintah yang dirancang untuk menunjukkan program mana di Mac, Linux, atau Windows milik sendiri yang tersambung ke host mana, dan memungkinkan setiap sambungan diizinkan atau ditolak. Sumber terbuka dan masih awal: belum ada yang bisa dipasang.",
+    sub: "Baris perintah yang dirancang untuk menunjukkan program mana di Mac, Linux, atau Windows Anda yang tersambung ke host mana, lalu mengizinkan atau menolak setiap sambungan. Sumber terbuka dan masih awal: belum ada yang bisa dipasang.",
     follow: "Ikuti di GitHub",
     today: "Lihat yang ada saat ini",
-    sessionLabel: "Sesi terminal: bangun repositori publik lalu jalankan",
-    sessionNote: `Dijalankan dari hasil kloning repositori publik pada commit ${CHECKED_COMMIT}. Programnya mencetak baris ini apa pun yang diberikan, karena belum ada perintah yang dibangun.`,
+    sessionLabel: "Sesi terminal: membangun repositori publik lalu menjalankannya",
+    sessionNote: `Dijalankan dari hasil kloning repositori publik pada commit ${CHECKED_COMMIT}.`,
   },
   today: {
     title: "Yang ada saat ini",
@@ -325,8 +289,9 @@ const id: Copy = {
           body: "Modul Go dan satu titik masuk, `cmd/zoyya`, dengan gerbang pengujian (format, vet, tes, build) yang berjalan pada setiap perubahan.",
         },
         {
-          title: "Build yang berterus terang",
-          body: "Ia membangun program `zoyya`. Saat dijalankan, ia mencetak `zoyya: not built yet` lalu keluar dengan kode 1.",
+          title: "Build yang jujur",
+          body: "Build menghasilkan program `zoyya`. Apa pun yang diberikan, programnya mencetak baris ini lalu keluar dengan kode 1.",
+          output: "zoyya: not built yet",
         },
         {
           title: "Lisensi dan kebijakan",
@@ -337,9 +302,9 @@ const id: Copy = {
     missing: {
       title: "Belum dibangun",
       items: [
+        { title: "Perlindungan", body: "Belum ada yang terlindungi. Jangan mengandalkannya untuk memblokir apa pun." },
         { title: "Perintah yang berfungsi", body: "Belum ada yang menampilkan sambungan, dan belum ada yang mengizinkan atau menolaknya." },
         { title: "Rilis", body: "Belum ada tag, pemasang, paket, ataupun unduhan." },
-        { title: "Aplikasi dan layanan daring", body: "Keduanya belum ada." },
       ],
     },
   },
@@ -349,11 +314,11 @@ const id: Copy = {
     rows: [
       {
         title: "Lihat setiap sambungan",
-        body: "Program mana tersambung ke host mana, lewat port dan protokol apa, di komputer sendiri.",
+        body: "Program mana tersambung ke host mana, lewat port dan protokol apa, di komputer Anda sendiri.",
       },
       {
         title: "Putuskan satu per satu",
-        body: "Izinkan, tolak, atau tanya, per program dan per host, port, atau protokol. Sambungan yang tidak tercakup aturan mana pun dirancang untuk menunggu jawaban.",
+        body: "Izinkan, tolak, atau tanya, per program dan per host, port, atau protokol. Sambungan yang tidak diatur oleh aturan mana pun dirancang untuk menunggu jawaban Anda.",
       },
       {
         title: "Sama untuk orang dan agen",
@@ -365,46 +330,16 @@ const id: Copy = {
       },
     ],
   },
-  limits: {
-    title: "Yang tidak akan dilakukannya",
-    lede: "Firewall adalah produk keamanan, jadi halaman ini menyebut batasnya sebelum ada sesuatu yang bisa diandalkan.",
-    items: [
-      {
-        title: "Belum ada yang terlindungi",
-        body: "Sebelum ada rilis yang menyatakan sebaliknya, anggap zoyya tidak berjalan. Jangan mengandalkannya untuk memblokir apa pun.",
-      },
-      {
-        title: "Administrator bisa mematikannya",
-        body: "Program yang berjalan dengan hak administrator penuh dapat mengubah atau menghentikan firewall apa pun di mesin yang sama. Melawan hal itu bukan rencananya.",
-      },
-      {
-        title: "Bukan antivirus",
-        body: "Fokusnya program mana berbicara dengan host mana. Ia tidak akan memindai berkas atau menghapus malware.",
-      },
-      {
-        title: "Cakupan berbeda tiap sistem",
-        body: "Yang dapat dilihat dan ditahannya tidak akan sama di macOS, Linux, dan Windows. Hal itu akan dituliskan per sistem setelah ada yang bisa dijelaskan.",
-      },
-    ],
-  },
   faq: {
     title: "Jawaban singkat",
     items: [
       {
-        q: "Bisakah saya memakainya sekarang?",
-        a: "Belum. Repositori publiknya masih kerangka proyek. Belum ada rilis, dan belum ada yang bisa dipasang.",
-      },
-      {
         q: "Apakah gratis?",
-        a: "Baris perintahnya bersumber terbuka di bawah AGPL-3.0, dan lisensi komersial tersedia atas permintaan. Aplikasi berbayar dan layanan daring direncanakan sebagai produk terpisah di repositori terpisah, dan belum ada satu pun. Baris perintahnya tidak akan memuat fitur berbayar.",
+        a: "Baris perintahnya bersumber terbuka di bawah AGPL-3.0, dan lisensi komersial tersedia atas permintaan. Kode berbayar tidak pernah masuk ke repositori.",
       },
       {
-        q: "Di sistem apa ia akan berjalan?",
-        a: "macOS, Linux, dan Windows. Belum ada yang berjalan di salah satunya.",
-      },
-      {
-        q: "Apakah situs ini mengumpulkan data?",
-        a: "Tidak ada formulir, akun masuk, ataupun cookie. Satu-satunya yang disimpan adalah pilihan tema terang atau gelap, di peramban.",
+        q: "Apa yang disimpan situs ini di perangkat saya?",
+        a: "Tidak ada formulir, tidak ada fitur masuk, dan tidak ada cookie. Satu-satunya yang disimpan adalah pilihan tema terang atau gelap, di peramban Anda.",
       },
       {
         q: "Bagaimana mengikuti perkembangannya, atau melaporkan masalah?",
@@ -423,14 +358,6 @@ const id: Copy = {
     body: "Tautannya mungkin sudah lama, atau halamannya sudah dipindahkan.",
     home: "Ke beranda zoyya",
   },
-  band: {
-    before: "Baca ",
-    accent: "kode sumbernya",
-    after: ".",
-    body: "Kode sumbernya berlisensi AGPL-3.0 dan ada di GitHub, dan isu yang terbuka adalah rencananya. Belum ada yang bisa dipasang.",
-    follow: "Kode sumber di GitHub",
-    today: "Lihat yang ada saat ini",
-  },
   footer: {
     tag: "Firewall per program, dibangun secara terbuka oleh Efolusi.",
     product: {
@@ -438,7 +365,6 @@ const id: Copy = {
       links: [
         { label: "Saat ini", href: "#today" },
         { label: "Rencana", href: "#plan" },
-        { label: "Batasan", href: "#limits" },
         { label: "Tanya jawab", href: "#faq" },
       ],
     },

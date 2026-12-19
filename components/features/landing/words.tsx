@@ -34,12 +34,13 @@ export function Inline({ text }: { text: string }) {
 }
 
 /**
- * A terminal session: the commands a person types, each with a `$` prompt and a hanging indent, and
- * what the machine printed under them. A line breaks only at spaces; a word wider than the box
- * scrolls inside the box. The prompt is not part of the command: it is hidden from screen readers
- * and from selection, so copying a command leaves it out. The last line of output a person is meant
- * to read is `key`, set apart by colour and weight (never by colour alone: it is the line the
- * note below the box talks about).
+ * A terminal session: the commands a person types, each with a `$` prompt, and what the machine
+ * printed under them. A line never wraps (`white-space: pre`): a wrapped command would read as a
+ * line of output. A line wider than the box scrolls inside the box, which shows a shadow at the
+ * edge where more is hidden. The prompt is not part of the command: it is hidden from screen
+ * readers and from selection, so copying a command leaves it out. The last line of output a
+ * person is meant to read is `key`, set apart by colour and weight (never by colour alone: it is
+ * the line the page talks about).
  */
 export function Session({ lines, label }: { lines: readonly SessionLine[]; label: string }) {
   return (
@@ -52,11 +53,11 @@ export function Session({ lines, label }: { lines: readonly SessionLine[]; label
                 <span className="kl-prompt" aria-hidden="true">
                   ${" "}
                 </span>
-                <Words line={line.text} />
+                {line.text}
               </span>
             ) : (
               <span key={index} className={line.key ? "kl-out kl-out--key" : "kl-out"}>
-                <Words line={line.text} />
+                {line.text}
               </span>
             ),
           )}
