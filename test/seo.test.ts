@@ -49,13 +49,20 @@ describe("robots.txt and the sitemap", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "")
     vi.resetModules()
     const robots = (await import("../app/robots")).default()
-    expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz"] })
+    expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] })
     expect(robots.sitemap).toBe("https://zoyya.efolusi.com/sitemap.xml")
     const sitemap = (await import("../app/sitemap")).default()
     expect(sitemap.map((entry) => entry.url)).toEqual(["https://zoyya.efolusi.com/", "https://zoyya.efolusi.com/id"])
     for (const entry of sitemap) {
       expect(entry.alternates?.languages).toEqual({ en: "https://zoyya.efolusi.com/", id: "https://zoyya.efolusi.com/id" })
     }
+  })
+
+  it("keep the shell of a crash of the root layout (/_global-error) out of search results", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "")
+    vi.resetModules()
+    const robots = (await import("../app/robots")).default()
+    expect(JSON.stringify(robots.rules)).toContain("/_global-error")
   })
 
   it("close every other host to crawlers, and advertise no page there", async () => {

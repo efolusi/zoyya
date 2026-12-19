@@ -10,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } }
   }
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/healthz"] },
+    // /_global-error is the shell Next serves for a crash of the root layout: it is not a page.
+    rules: { userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] },
     sitemap: `https://${PRODUCTION_HOST}/sitemap.xml`,
     host: `https://${PRODUCTION_HOST}`,
   }
