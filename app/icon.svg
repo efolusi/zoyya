@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>zoyya</title>
+  <rect x="6" y="6" width="52" height="52" rx="13" fill="#F8F4E6"/>
+  <path fill="#2C1709" fill-rule="evenodd" d="M19 6H45A13 13 0 0 1 58 19V45A13 13 0 0 1 45 58H19A13 13 0 0 1 6 45V19A13 13 0 0 1 19 6ZM17 17H47V23.5L35.81 33.31L31.2 28.06L36.4 23.5H17ZM32.8 35.94L27.6 40.5H47V47H17V40.5L28.19 30.69Z"/>
+</svg>

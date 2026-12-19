@@ -1,0 +1,100 @@
+import { readdirSync, readFileSync, statSync } from "node:fs"
+import { join } from "node:path"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import * as addresses from "../lib/addresses"
+import { COPY } from "../lib/landing/copy"
+import { leaves } from "./support"
+
+// Every link of the page goes to a host that exists. A host is on this list only after it was asked
+// for and answered (200) on 2026-12-19; the site's own host answers after its first deploy. A new
+// host is a decision: add it here with the check.
+const HOSTS = new Set([
+  "zoyya.efolusi.com", // this site
+  "efolusi.com", // the company, the terms and the privacy policy
+  "github.com", // the source, the issues, the licence, the security policy
+  "static.cloudflareinsights.com", // Cloudflare Web Analytics beacon, allowed by the CSP
+  "cloudflareinsights.com", // where the beacon posts, allowed by the CSP
+])
+// Hosts the product does not have, that lead a visitor nowhere: an app host and a sign-in host
+// (zoyya has no app and no account), and an old domain.
+const NO_HOSTS = /app\.zoyya\.|my\.efolusi\.com|sso\.efolusi\.com|zoyya\.xyz|efolusi\.dev/
+
+const ROOTS = ["app", "components", "lib", "next.config.ts", "wrangler.jsonc"]
+
+function files(path: string): string[] {
+  if (statSync(path).isFile()) return [path]
+  return readdirSync(path).flatMap((name) => files(join(path, name)))
+}
+const scanned = () => ROOTS.flatMap(files).filter((file) => /\.(tsx?|mjs|jsonc|svg|css)$/.test(file))
+
+/** Hosts named by an absolute address in a text. A bare "x.y" in prose is not one. */
+function hostsIn(text: string): string[] {
+  return [...text.matchAll(/https?:\/\/([a-z0-9.-]+[a-z0-9])/gi)].map((m) => m[1].toLowerCase())
+}
+
+describe("addresses", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  it("sends every link of the copy to a host that answers", () => {
+    for (const lang of ["en", "id"] as const) {
+      for (const [path, value] of leaves(COPY[lang])) {
+        for (const host of hostsIn(value)) expect(HOSTS.has(host), `${lang} ${path}: ${host}`).toBe(true)
+      }
+    }
+  })
+
+  it("sends every address the source names to a host on the list", () => {
+    const unknown = scanned().flatMap((file) =>
+      hostsIn(readFileSync(file, "utf8"))
+        // The xmlns of an SVG and the schema of a config file name a standard, not a link.
+        .filter((host) => !["www.w3.org", "json.schemastore.org"].includes(host))
+        .filter((host) => !HOSTS.has(host))
+        .map((host) => `${file}: ${host}`),
+    )
+    expect(unknown).toEqual([])
+  })
+
+  it("names no host the product does not have", () => {
+    const hits = scanned().filter((file) => NO_HOSTS.test(readFileSync(file, "utf8")))
+    expect(hits).toEqual([])
+    expect(NO_HOSTS.test("my.efolusi.com")).toBe(true)
+  })
+
+  it("keeps every address in one file: the other files read from lib/addresses.ts", () => {
+    const spelled = scanned()
+      .filter((file) => !file.startsWith("lib/addresses.ts") && file !== "next.config.ts" && file !== "wrangler.jsonc" && !file.endsWith(".svg"))
+      .filter((file) => /https?:\/\/(github\.com|efolusi\.com)/.test(readFileSync(file, "utf8")))
+    // copy.ts spells the clone address a person types in the session, and nothing else.
+    expect(spelled).toEqual(["lib/landing/copy.ts"])
+    expect(readFileSync("lib/landing/copy.ts", "utf8").match(/https?:\/\/[^\s"`]+/g)).toEqual(["https://github.com/sgnd/zoyya.git"])
+  })
+
+  it("shows hi@efolusi.com as the one contact address", () => {
+    const text = scanned()
+      .map((file) => readFileSync(file, "utf8"))
+      .join("\n")
+    expect([...new Set(text.match(/[\w.-]+@efolusi\.com/g))]).toEqual(["hi@efolusi.com"])
+    expect(addresses.CONTACT_EMAIL).toBe("hi@efolusi.com")
+  })
+
+  it("links the Efolusi terms and privacy policy in the language of the page", () => {
+    expect(COPY.en.footer.legal.links.map((l) => l.href)).toEqual([addresses.PLATFORM_TERMS_URL.en, addresses.PLATFORM_PRIVACY_URL.en])
+    expect(COPY.id.footer.legal.links.map((l) => l.href)).toEqual([addresses.PLATFORM_TERMS_URL.id, addresses.PLATFORM_PRIVACY_URL.id])
+  })
+
+  it("keeps the site address on zoyya.efolusi.com when no override is set", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "")
+    vi.resetModules()
+    const { siteOrigin, isProductionHost } = await import("../lib/seo/hosts")
+    expect(siteOrigin()).toBe("https://zoyya.efolusi.com")
+    expect(isProductionHost()).toBe(true)
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "http://localhost:3000")
+    expect(siteOrigin()).toBe("http://localhost:3000")
+    expect(isProductionHost()).toBe(false)
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "not a url")
+    expect(siteOrigin()).toBe("https://zoyya.efolusi.com")
+  })
+})

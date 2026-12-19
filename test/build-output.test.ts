@@ -1,0 +1,135 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it } from "vitest"
+import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from "../next.config"
+import { cssViolations, parsePolicy, violations } from "../lib/csp-test-support"
+import { THEME_SCRIPT } from "../lib/theme"
+
+/**
+ * Checks a real build, not the source: `pnpm run check:build` points ZOYYA_BUILD_DIR at the output of
+ * `next build` (`.next`, the default) or of the Worker build (`.open-next`, after
+ * `opennextjs-cloudflare build`). Without ZOYYA_BUILD_DIR these tests are skipped, because a plain
+ * `pnpm test` runs before there is a build. CI sets it after its build, so there they do run; a
+ * directory that is set and empty is a failure, not a skip.
+ *
+ * It answers three things the unit tests cannot: the headers of next.config.ts reached the build's
+ * routes manifest; every page Next emitted (with the scripts and links Next adds) stays inside the
+ * policy; and no page except /healthz is rendered on demand.
+ */
+const DIR = process.env.ZOYYA_BUILD_DIR
+
+const ROUTES = ["/", "/_global-error", "/_not-found", "/apple-icon.png", "/icon.svg", "/id", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
+const PAGES = ["/", "/id", "/_not-found"]
+// The woff2 files of Meridian's three families (Figtree and JetBrains Mono, upright and italic, and Bricolage Grotesque).
+const FONT_FILES = 5
+
+describe.skipIf(!DIR)("the build output", () => {
+  const dir = DIR ?? ""
+  const worker = existsSync(join(dir, "server-functions"))
+  const nextDir = worker ? join(dir, "server-functions/default/.next") : dir
+  const json = (name: string) => JSON.parse(readFileSync(join(nextDir, name), "utf8"))
+
+  const buildId = () => readFileSync(join(nextDir, "BUILD_ID"), "utf8").trim()
+  const pageHtml = (route: string) => {
+    const name = route === "/" ? "index" : route.slice(1)
+    if (!worker) return readFileSync(join(dir, "server/app", `${name}.html`), "utf8")
+    return (JSON.parse(readFileSync(join(dir, "cache", buildId(), `${name}.cache`), "utf8")) as { html: string }).html
+  }
+  // Next 16 builds with Turbopack: stylesheets sit beside the scripts, under static/chunks.
+  const chunksDir = worker ? join(dir, "assets/_next/static/chunks") : join(dir, "static/chunks")
+  const cssFile = (href: string) => readFileSync(join(chunksDir, href.split("/").at(-1) ?? ""), "utf8")
+  const mediaDir = worker ? join(dir, "assets/_next/static/media") : join(dir, "static/media")
+
+  it("is a build that exists", () => {
+    expect(existsSync(join(nextDir, "routes-manifest.json")), `no build in ${dir}`).toBe(true)
+  })
+
+  it("carries the security headers of next.config.ts on every path", () => {
+    const rules = json("routes-manifest.json").headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>
+    expect(rules).toHaveLength(1)
+    expect(rules[0].source).toBe("/:path*")
+    expect(rules[0].headers).toEqual(SECURITY_HEADERS)
+    const header = (key: string) => rules[0].headers.find((h) => h.key === key)?.value
+    // Read again from the build, not from the constant: what the Worker will send.
+    const policy = parsePolicy(header("Content-Security-Policy") ?? "")
+    expect(policy.get("default-src")).toEqual(["'self'"])
+    expect(policy.get("style-src")).toEqual(["'self'"])
+    expect(policy.get("script-src-attr")).toEqual(["'none'"])
+    expect(policy.get("frame-ancestors")).toEqual(["'none'"])
+    expect(header("Content-Security-Policy")).not.toMatch(/unsafe-eval|\*/)
+    expect(header("Strict-Transport-Security")).toMatch(/^max-age=\d{8,}; includeSubDomains$/)
+    expect(header("X-Content-Type-Options")).toBe("nosniff")
+    expect(header("X-Frame-Options")).toBe("DENY")
+  })
+
+  it("prerenders every page and file route, and renders only /healthz on demand", () => {
+    const prerender = json("prerender-manifest.json")
+    expect(Object.keys(prerender.routes).sort()).toEqual([...ROUTES].sort())
+    expect(prerender.dynamicRoutes).toEqual({})
+    const appRoutes = Object.values(json("app-path-routes-manifest.json")) as string[]
+    expect(appRoutes.filter((route) => !(route in prerender.routes)).sort()).toEqual(["/healthz"])
+  })
+
+  it.each(PAGES)("%s needs nothing the policy forbids, with what Next added to it", (route) => {
+    const html = pageHtml(route)
+    expect(html.length).toBeGreaterThan(500)
+    expect(violations(html, CSP)).toEqual([])
+  })
+
+  it.each([...PAGES, "/_global-error"])("%s has inline scripts that are Next's page data or the theme script, and nothing else", (route) => {
+    // This is what 'unsafe-inline' in script-src is for. Another kind of inline script
+    // (a tag, a tracker) would be new and needs a decision, so it fails here.
+    const scripts = [...pageHtml(route).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+    expect(scripts.length).toBeGreaterThan(0)
+    for (const body of scripts) {
+      if (body === THEME_SCRIPT) continue
+      expect(body.slice(0, 60)).toMatch(/^\(?self\.__next_f(=self\.__next_f\|\|\[\]\))?\.push\(/)
+    }
+  })
+
+  it.each(["/", "/id"])("%s has the theme script, once, before anything else in the body", (route) => {
+    const html = pageHtml(route)
+    expect(html.split(THEME_SCRIPT)).toHaveLength(2)
+    expect(html.indexOf(THEME_SCRIPT)).toBeLessThan(html.indexOf("kl-skip"))
+  })
+
+  it("has no style attribute and no <style> element in any page", () => {
+    for (const route of PAGES) {
+      const html = pageHtml(route)
+      expect(html, route).not.toMatch(/<[a-z][^>]*\sstyle="/)
+      expect(html, route).not.toMatch(/<style\b/)
+    }
+  })
+
+  // /_global-error is Next's own shell for a failure of the root layout. Next writes it into every
+  // build, with or without app/global-error.tsx, with inline styles of its own that this policy
+  // refuses; the Worker serves it at that path (200, read on a local Worker). The text stays readable
+  // without its styles, and the error screen of the site (app/global-error.tsx) takes over on the
+  // client, with its rules in a linked file because the policy refuses an inline <style>. This pins
+  // the exception to exactly what it is, so a new kind of violation in the shell fails here.
+  it("knows the one page it cannot make fit the policy, and what is wrong with it", () => {
+    expect(violations(pageHtml("/_global-error"), CSP)).toEqual(["style-src: inline <style>", "style-src-attr: a style attribute"])
+  })
+
+  it("has the rules of the error screen of the root layout in a stylesheet that the shell preloads", () => {
+    const hrefs = [...pageHtml("/_global-error").matchAll(/<link rel="preload" href="(\/_next\/static\/chunks\/[^"]+\.css)" as="style"/g)].map((m) => m[1])
+    expect(hrefs.length).toBeGreaterThan(0)
+    expect(hrefs.some((href) => cssFile(href).includes(".ge-main")), "no preloaded stylesheet holds .ge-main").toBe(true)
+  })
+
+  it("has stylesheets that load only fonts of the site, from the site", () => {
+    const files = readdirSync(chunksDir).filter((f) => f.endsWith(".css"))
+    expect(files.length).toBeGreaterThan(0)
+    const urls: string[] = []
+    for (const file of files) {
+      const css = readFileSync(join(chunksDir, file), "utf8")
+      expect(cssViolations(css, CSP, file)).toEqual([])
+      urls.push(...[...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]))
+    }
+    expect(urls.length).toBeGreaterThan(0)
+    // Turbopack writes the address relative to the stylesheet, which sits in /_next/static/chunks.
+    for (const url of urls) expect(url).toMatch(/^(\.\.\/media|\/_next\/static\/media)\/[\w.-]+\.woff2$/)
+    expect(readdirSync(mediaDir).filter((f) => f.endsWith(".woff2"))).toHaveLength(FONT_FILES)
+    expect(new Set(urls).size).toBe(FONT_FILES)
+  })
+})
