@@ -1,0 +1,384 @@
+/* zoyya public landing, Efolusi flagship conformance.
+   Scoped to `.kl`. Canonical values: container 1200/24, header 64, CTAs 52, every other control
+   44 tall (its real size, not a hit area around a smaller one), section padding
+   clamp(64px,9vh,96px), Meridian tokens only.
+   Dials: ENERGY 1 (calm: a security tool must not shout), RHYTHM 3 (a terminal run, a two-column
+   ledger, a tinted plan, a questions block with its title beside it), MOTION 1 (hover and press
+   states only). No inline style anywhere: the Content-Security-Policy refuses it.
+   Identity motif: a solid rule for what exists, a dashed rule for what is only planned. */
+
+.kl {
+  --kl-nav-h: 64px;
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+.kl *,
+.kl *::before,
+.kl *::after { box-sizing: border-box; }
+:where(.kl) a { text-decoration: none; }
+
+:where(.kl) :where(h1, h2, h3) {
+  margin: 0;
+  font-family: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: var(--tracking-display, -0.02em);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+:where(.kl) p { margin: 0; text-wrap: pretty; }
+
+.kl-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.kl-main { outline: none; }
+
+/* ── Focus ─────────────────────────────────────────────── */
+.kl :where(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring-color);
+}
+
+/* ── Buttons (explicit height, border inside) ──────────── */
+.kl-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.kl-btn:active { transform: scale(0.985); }
+.kl-btn--arrow { padding: 0 8px 0 24px; }
+.kl-btn__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--brand-500);
+  color: #fff;
+}
+.kl-btn__arrow svg { width: 16px; height: 16px; display: block; }
+
+a.kl-btn--primary, a.kl-btn--primary:hover, .kl-btn--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+a.kl-btn--primary:hover, .kl-btn--primary:hover { background: var(--accent-hover); }
+
+a.kl-btn--outline, a.kl-btn--outline:hover, .kl-btn--outline {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+a.kl-btn--outline:hover, .kl-btn--outline:hover { background: var(--surface-sunken); }
+
+.kl-iconbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.kl-iconbtn:hover { background: var(--surface-sunken); color: var(--text-primary); }
+.kl-iconbtn svg { width: 16px; height: 16px; }
+
+/* ── Header ────────────────────────────────────────────── */
+.kl-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--kl-nav-h);
+  background: color-mix(in srgb, var(--surface-page) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  /* Hairline drawn inside the 64px box. */
+  box-shadow: inset 0 -1px 0 var(--border-default);
+}
+/* One row at every width: the brand, the section links when they fit, and the two switches. */
+.kl-header__row { display: flex; align-items: center; gap: 24px; height: 100%; }
+.kl-brand { display: inline-flex; align-items: center; gap: 10px; }
+.kl-header .kl-brand { height: 44px; border-radius: 12px; }
+a.kl-brand, a.kl-brand:hover { color: var(--text-primary); }
+.kl-footer__brand .kl-brand { gap: 8px; }
+.kl-brand__word {
+  font-family: "Bricolage Grotesque", "Figtree", sans-serif;
+  font-size: 20px;
+  font-weight: var(--weight-display, 680);
+  letter-spacing: -0.02em;
+  line-height: 30px;
+}
+.kl-nav { display: flex; align-items: center; gap: 8px; }
+.kl-nav a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.kl-nav a, .kl-nav a:hover { color: var(--text-secondary); }
+.kl-nav a:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
+.kl-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* ── Sections ──────────────────────────────────────────── */
+.kl-sec { padding-block: clamp(64px, 9vh, 96px); scroll-margin-top: var(--kl-nav-h); }
+.kl-sec--rule { border-top: 1px solid var(--border-default); }
+.kl-sec--sunk { border-top: 1px solid var(--border-default); background: var(--surface-subtle); }
+.kl-head { max-width: 720px; }
+.kl-head h2, .kl-faqwrap h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: var(--weight-display, 680); line-height: 1.25; }
+.kl-lede { max-width: 560px; margin: 14px 0 0; font-size: 16px; line-height: 1.65; color: var(--text-secondary); }
+.kl-italic { font-family: "Figtree", sans-serif; font-style: italic; font-weight: 600; color: var(--brand-600); }
+[data-theme="dark"] .kl-italic { color: var(--brand-400); }
+
+/* ── Hero ──────────────────────────────────────────────── */
+.kl-hero { padding-top: clamp(48px, 7vh, 80px); padding-bottom: clamp(56px, 8vh, 88px); text-align: center; }
+.kl-hero h1 { max-width: 900px; margin: 0 auto; font-size: clamp(34px, 4.2vw, 56px); font-weight: 700; line-height: 1.12; }
+.kl-hero h1 .kl-italic { font-size: 0.96em; white-space: nowrap; }
+.kl-hero__sub { max-width: 600px; margin: 22px auto 0; font-size: 18px; line-height: 1.65; color: var(--text-secondary); }
+.kl-hero__ctas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 30px; }
+.kl-sample { max-width: 760px; margin: 44px auto 0; text-align: left; }
+.kl-note { margin: 12px 0 0; text-align: left; font-size: 13px; line-height: 19.5px; color: var(--text-muted); }
+
+/* ── Command lines ─────────────────────────────────────── */
+/* Real lines a person types, and what the machine printed. A line never wraps: a wrapped command
+   would read as a line of output. A line wider than the box scrolls inside the box (the page
+   itself never scrolls sideways), and the shadow at the edge shows that more lies that way: it
+   sits on the box (scroll) and a cover of the box colour (local) hides it where nothing is left. */
+.kl-cmd { min-width: 0; }
+.kl-word { white-space: nowrap; }
+.kl-code {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+  white-space: pre;
+}
+.kl-code code { font: inherit; }
+.kl-line { display: block; }
+.kl-out { display: block; }
+/* The prompt is not part of the command: selecting and copying a command leaves it out. */
+.kl-prompt { color: var(--text-muted); user-select: none; -webkit-user-select: none; }
+.kl-ic {
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+/* The terminal session of the hero: a real run, so it is a terminal in both themes. */
+.kl-code--session {
+  border-color: transparent;
+  background:
+    linear-gradient(to right, var(--surface-brand) 35%, transparent) left center / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--surface-brand) 35%, transparent) right center / 32px 100% no-repeat local,
+    linear-gradient(to right, rgba(255, 255, 255, 0.5), transparent) left center / 18px 100% no-repeat scroll,
+    linear-gradient(to left, rgba(255, 255, 255, 0.5), transparent) right center / 18px 100% no-repeat scroll,
+    var(--surface-brand);
+  color: var(--brand-50);
+  padding: 20px 24px;
+  font-size: 14px;
+}
+.kl-code--session .kl-prompt { color: var(--text-on-brand-muted); }
+.kl-out { display: block; color: var(--text-on-brand-muted); }
+.kl-out--key { color: var(--brand-50); font-weight: 700; }
+
+/* ── What exists today: a solid rule for what is there, a dashed one for what is not ── */
+.kl-ledger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin: 48px 0 0; }
+.kl-ledger__col { min-width: 0; padding-top: 20px; }
+.kl-ledger__col--exists { border-top: 2px solid var(--text-primary); }
+.kl-ledger__col--missing { border-top: 2px dashed var(--border-strong); }
+.kl-ledger h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.kl-ledger dl { margin: 12px 0 0; }
+.kl-ledger dl > div { padding: 18px 0; border-top: 1px solid var(--border-default); }
+.kl-ledger__col--missing dl > div { border-top: 1px dashed var(--border-strong); }
+.kl-ledger dt { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-primary); }
+/* The motif once more, small: a solid square for what exists, a dashed one for what does not. */
+.kl-ledger dt::before { content: ""; flex: none; width: 10px; height: 10px; box-sizing: border-box; background: var(--text-primary); }
+.kl-ledger__col--missing dt::before { background: none; border: 1.5px dashed var(--text-secondary); }
+.kl-ledger dd { margin: 6px 0 0 20px; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+/* The line the program prints, under the sentence that talks about it: the same terminal as the hero. */
+.kl-proof {
+  display: block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--surface-brand);
+  color: var(--brand-50);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: pre;
+}
+
+/* ── Plan: a specification. The title of each line stands on the left, what it is meant to do on the right ── */
+.kl-plan__rows { margin-top: 48px; border-top: 2px dashed var(--border-strong); }
+.kl-plan__row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 8px clamp(40px, 6vw, 88px);
+  align-items: baseline;
+  padding: 32px 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+.kl-plan__row h3 { font-size: 24px; font-weight: 700; line-height: 1.25; }
+.kl-plan__row p { font-size: 16px; line-height: 1.65; color: var(--text-secondary); }
+
+/* ── Questions: the title stands on the left, the answers on the right ── */
+.kl-faqwrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(40px, 6vw, 88px); align-items: start; }
+.kl-faq { margin: 0; border-top: 1px solid var(--border-default); }
+.kl-faq > div { padding: 24px 0; border-bottom: 1px solid var(--border-default); }
+.kl-faq dt { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-primary); }
+.kl-faq dd { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+
+/* ── Footer ────────────────────────────────────────────── */
+.kl-footer { padding: 56px 0 32px; border-top: 1px solid var(--border-default); background: var(--surface-subtle); }
+.kl-footer__top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 24px clamp(40px, 6vw, 88px); }
+.kl-footer__tag { max-width: 320px; margin-top: 12px; font-size: 14px; line-height: 21px; color: var(--text-secondary); }
+.kl-footer h3 {
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.kl-footer ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.kl-flink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 21px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+a.kl-flink, .kl-flink { color: var(--text-secondary); }
+a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
+.kl-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-default);
+  font-size: 13px;
+  line-height: 19.5px;
+  color: var(--text-muted);
+}
+
+/* ── Language link ─────────────────────────────────────── */
+.kl-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+a.kl-lang, a.kl-lang:hover { color: var(--text-secondary); }
+a.kl-lang:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
+
+/* ── Error and 404 ─────────────────────────────────────── */
+.kl-notice { max-width: 560px; margin: 0 auto; padding: 96px 24px; text-align: center; }
+.kl-notice h1, .kl-notice h2 { font-size: clamp(26px, 3.4vw, 34px); font-weight: var(--weight-display, 680); line-height: 1.25; }
+.kl-notice p { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--text-secondary); }
+.kl-notice + .kl-notice { padding-top: 0; }
+.kl-notice .kl-hero__ctas { margin-top: 28px; }
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 1020px) {
+  .kl-plan__row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 24px 0; }
+  .kl-ledger { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .kl-faqwrap { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .kl-footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kl-footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  /* The three links do not fit beside the brand and the two switches. They stay one tap away:
+     the hero button and the footer hold the same links. */
+  .kl-nav { display: none; }
+}
+@media (max-width: 640px) {
+  .kl-hero__ctas { flex-direction: column; align-items: stretch; }
+  /* A button is as wide as its column and the label wraps inside it: a longer label
+     (the Indonesian one) must not push the arrow circle out of the column, where
+     `.kl` clips it. The height is a minimum for the same reason. */
+  .kl-hero__ctas .kl-btn {
+    height: auto;
+    min-height: 52px;
+    padding-block: 8px;
+    white-space: normal;
+    text-align: center;
+  }
+  .kl-hero__ctas .kl-btn--arrow { padding-left: 52px; } /* keep the label optically centred */
+  .kl-footer__top { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .kl-code { padding: 14px 16px; font-size: 12.5px; }
+  .kl-code--session { padding: 16px; font-size: 12.5px; }
+}
+@media (max-width: 480px) {
+  /* The brand, the language link and the theme switch share one row at 320 px. */
+  .kl-header__row { gap: 8px; padding-inline: 16px; }
+  .kl-lang { padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kl-btn, .kl-lang, .kl-iconbtn, .kl-nav a { transition: none; }
+  .kl-btn:active { transform: none; }
+}

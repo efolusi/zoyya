@@ -1,0 +1,17 @@
+node_modules
+.DS_Store
+.next
+tsconfig.tsbuildinfo
+.env
+logs
+
+# OpenNext and wrangler
+.open-next/
+.wrangler/
+.dev.vars
+
+# The command line, checked out by CI (and by hand) for the tests that read its files
+zoyya-cli/
+
+# Scratch: screenshots and helper scripts, never committed
+.scratch/

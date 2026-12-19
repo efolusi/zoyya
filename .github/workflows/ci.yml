@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zoyya-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # The repo is public, so every job runs on a GitHub-hosted runner.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26.13.1
+      - run: test "$(node --version)" = "v$(cat .nvmrc)"
+      # Node 25+ ships without corepack, so pnpm is installed at the version in package.json.
+      - run: npm install -g pnpm@11.24.0
+      - run: test "$(pnpm --version)" = "11.24.0"
+      - run: pnpm install --frozen-lockfile
+      # The tests that read the files of the command line run here too. The commit is the one
+      # the page names (CHECKED_COMMIT in lib/landing/copy.ts); a test keeps the two in step.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: sgnd/zoyya
+          ref: c356bffe7f0895bd2d5fe745a45903903bb944c5
+          path: zoyya-cli
+          persist-credentials: false
+      - run: pnpm test
+        env:
+          ZOYYA_CLI_DIR: ${{ github.workspace }}/zoyya-cli
+      - run: pnpm lint
+      - run: pnpm run build
+      # Reads the built pages, the headers of the build and its stylesheets against the policy.
+      - run: pnpm run check:build
