@@ -74,7 +74,9 @@ const config: NextConfig = {
   // a whole document for that case, prerendered at build time. Next 16 still marks the feature
   // experimental. Without it the 404 is Next's bare page (no <html lang>, no branding). A test
   // pins the flag and the file. Remove the flag once Next ships it as stable.
-  experimental: { globalNotFound: true },
+  // optimizePackageImports: @efolusi/meridian is one package entry that re-exports every part; this
+  // makes an import of one part load that part's module only.
+  experimental: { globalNotFound: true, optimizePackageImports: ["@efolusi/meridian"] },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }]
   },

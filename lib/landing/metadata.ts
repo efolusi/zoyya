@@ -47,10 +47,15 @@ export function siteMetadata(lang: Lang): Metadata {
   }
 }
 
+/**
+ * The browser bar takes the page colour of each theme: Meridian's --surface-page, copied here
+ * because a <meta> cannot read a CSS token. test/landing-css.test.ts keeps the copy equal to the
+ * installed Meridian.
+ */
 export const siteViewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF9F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#191512" },
+    { media: "(prefers-color-scheme: light)", color: "#FCFBF9" },
+    { media: "(prefers-color-scheme: dark)", color: "#1C1814" },
   ],
 }
 

@@ -90,7 +90,7 @@ describe.skipIf(!DIR)("the build output", () => {
   it.each(["/", "/id"])("%s has the theme script, once, before anything else in the body", (route) => {
     const html = pageHtml(route)
     expect(html.split(THEME_SCRIPT)).toHaveLength(2)
-    expect(html.indexOf(THEME_SCRIPT)).toBeLessThan(html.indexOf("kl-skip"))
+    expect(html.indexOf(THEME_SCRIPT)).toBeLessThan(html.indexOf("ef-skip"))
   })
 
   it("has no style attribute and no <style> element in any page", () => {

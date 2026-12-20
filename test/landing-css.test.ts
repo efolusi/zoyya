@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 // The unit suite has no browser, so it cannot measure a button or a line. The fit was measured in
@@ -65,18 +65,22 @@ describe("the ledger of what exists and what does not", () => {
 
   it("shows the line the program prints as a terminal of its own, in both themes, set apart by weight", () => {
     const proof = rule(css, ".kl-proof")
-    expect(proof).toMatch(/background:\s*var\(--surface-brand\)/)
+    expect(proof).toMatch(/background:\s*var\(--tone-cocoa-fill\)/)
+    expect(proof).toMatch(/color:\s*var\(--tone-cocoa-on-fill\)/)
     expect(proof).toMatch(/font-weight:\s*700/)
     expect(proof).toMatch(/white-space:\s*pre/)
   })
 })
 
 describe("the terminal session", () => {
-  it("is a terminal in both themes, on the brand surface, with the key line set apart by weight", () => {
+  it("is a terminal in both themes, on the cocoa fill, with the key line set apart by weight", () => {
+    // Meridian's cocoa tone is one dark fill in both themes. --surface-brand is not: since Meridian 2.0.0
+    // it is the warm band, light in the light theme, and light text on it would not be read.
     const session = rule(css, ".kl-code--session")
     // The last layer of the background is the colour itself: the covers and the shadows lie on it.
-    expect(session).toMatch(/,\s*var\(--surface-brand\);/)
-    expect(session).toMatch(/color:\s*var\(--brand-50\)/)
+    expect(session).toMatch(/,\s*var\(--tone-cocoa-fill\);/)
+    expect(session).toMatch(/color:\s*var\(--tone-cocoa-on-fill\)/)
+    expect(css).not.toMatch(/--surface-brand|--text-on-brand/)
     expect(rule(css, ".kl-out--key")).toMatch(/font-weight:\s*700/)
   })
 
@@ -112,7 +116,7 @@ describe("the command lines", () => {
   })
 
   it("show a focus ring on a code box that scrolls, since it can be focused", () => {
-    expect(css).toMatch(/\.kl :where\(a, button, summary, \[tabindex="0"\]\):focus-visible\s*\{[^}]*box-shadow:[^}]*focus-ring-color/)
+    expect(css).toMatch(/\.kl :where\(a, button, summary, \[tabindex="0"\]\):focus-visible\s*\{[^}]*box-shadow:[^}]*var\(--focus-ring/)
   })
 })
 
@@ -144,6 +148,13 @@ describe("the size of a control", () => {
     expect(rule(css, ".kl-flink")).toMatch(/min-height:\s*44px/)
     expect(rule(css, ".kl-flink")).toMatch(/min-width:\s*44px/)
     expect(rule(css, ".kl-header .kl-brand")).toMatch(/height:\s*44px/)
+  })
+
+  it("draws the edge of a bordered control with Meridian's control edge, which has 3:1 on the page", () => {
+    // --border-default and --border-strong are hairlines for structure, under 3:1 on the page.
+    expect(rule(css, ".kl-nav a")).toMatch(/border:\s*1px solid var\(--border-control\)/)
+    expect(rule(css, ".kl-lang")).toMatch(/border:\s*1px solid var\(--border-control\)/)
+    expect(css).toMatch(/\.kl-btn--outline\s*\{[^}]*border-color:\s*var\(--border-control\)/)
   })
 
   it("does not rely on a pseudo-element hit area that a measure of the box would not see", () => {
@@ -192,7 +203,7 @@ describe("focus, motion and the skip link", () => {
         // <main> takes focus only from the skip link (tabindex -1) and is not a stop of the Tab key, so it
         // shows no ring, as in every page of the family. Every other rule that drops the outline names its ring.
         if (m[1].trim() === ".kl-main") continue
-        expect(m[2], m[1].trim()).toMatch(/box-shadow:[^;]*focus-ring-color/)
+        expect(m[2], m[1].trim()).toMatch(/box-shadow:[^;]*var\(--focus-ring/)
       }
     }
   })
@@ -207,14 +218,70 @@ describe("focus, motion and the skip link", () => {
     expect(mediaBlock(css, "(prefers-reduced-motion: reduce)")).toMatch(/transition:\s*none/)
   })
 
-  it("clips the skip link until it has focus, and then shows it", () => {
-    expect(rule(globals, ".kl-skip")).toMatch(/clip:\s*rect\(0 0 0 0\)/)
-    expect(rule(globals, ".kl-skip:focus")).toMatch(/position:\s*fixed/)
-    expect(rule(globals, ".kl-skip:focus")).toMatch(/min-height:\s*44px/)
-  })
-
   it("flips the ink of the mark with the theme", () => {
     expect(rule(globals, ":root")).toContain("--logo-mark: var(--brand-800)")
     expect(rule(globals, '[data-theme="dark"]')).toContain("--logo-mark: var(--brand-300)")
+  })
+
+  it("inks the mark for a dark device when no script has set the theme, as Meridian's own tokens do", () => {
+    // Without JavaScript nothing sets data-theme, and Meridian's tokens follow the device's dark theme
+    // under this query. The mark follows them, or it is drawn in the light ink on a dark page.
+    const device = mediaBlock(globals, "(prefers-color-scheme: dark)")
+    expect(rule(device, ':root:not(:where([data-theme="light"]))')).toContain("--logo-mark: var(--brand-300)")
+  })
+
+  it("colours the accent word of the headline with Meridian's accent word, which follows the theme itself", () => {
+    expect(rule(css, ".kl-italic")).toMatch(/color:\s*var\(--accent-word\)/)
+    expect(css).not.toMatch(/\[data-theme="dark"\] \.kl-italic/)
+  })
+})
+
+describe("the tokens the site reads", () => {
+  // A token Meridian renames or drops leaves a var() that resolves to nothing, and the declaration
+  // silently falls back (a transition with no curve does not run). Every name read must exist.
+  const meridian = "node_modules/@efolusi/meridian"
+  const defined = new Set(
+    [...readdirSync(`${meridian}/tokens`).map((f) => `${meridian}/tokens/${f}`), `${meridian}/components.css`, "app/globals.css", "components/features/landing/landing.css"]
+      .flatMap((file) => [...readFileSync(file, "utf8").matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])),
+  )
+
+  it.each(["app/globals.css", "components/features/landing/landing.css"])("%s reads only tokens that are defined", (file) => {
+    const read = [...readFileSync(file, "utf8").matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1])
+    expect(read.length).toBeGreaterThan(0)
+    expect(read.filter((name) => !defined.has(name))).toEqual([])
+  })
+})
+
+describe("a Meridian colour copied out of the stylesheet", () => {
+  // The browser bar and the error screen of the root layout cannot read a CSS token: each holds a copy
+  // of the page colour. The copies follow the installed Meridian, light and dark.
+  const colors = readFileSync("node_modules/@efolusi/meridian/tokens/colors.css", "utf8")
+  const block = (selector: string) => {
+    const start = colors.indexOf(`${selector} {`)
+    expect(start, selector).toBeGreaterThanOrEqual(0)
+    return colors.slice(start, colors.indexOf("}", start))
+  }
+  const light = block(':root, [data-theme="light"]')
+  const dark = block('[data-theme="dark"]')
+  const value = (source: string, name: string): string => {
+    const found = new RegExp(`${name}:\\s*([^;]+);`).exec(source)?.[1]?.trim() ?? new RegExp(`${name}:\\s*([^;]+);`).exec(light)?.[1]?.trim()
+    expect(found, name).toBeDefined()
+    const ref = /^var\((--[a-z0-9-]+)\)$/.exec(found ?? "")
+    return ref ? value(source, ref[1]) : (found ?? "").toUpperCase()
+  }
+  const page = { light: value(light, "--surface-page"), dark: value(dark, "--surface-page") }
+
+  it("is the page colour of each theme in the browser bar", async () => {
+    const { siteViewport } = await import("../lib/landing/metadata")
+    expect(siteViewport.themeColor).toEqual([
+      { media: "(prefers-color-scheme: light)", color: page.light },
+      { media: "(prefers-color-scheme: dark)", color: page.dark },
+    ])
+  })
+
+  it("is the page colour of each theme on the error screen of the root layout", () => {
+    const errorCss = readFileSync("app/global-error.css", "utf8")
+    expect(rule(errorCss, ".ge-body").toUpperCase()).toContain(`BACKGROUND: ${page.light};`)
+    expect(rule(mediaBlock(errorCss, "(prefers-color-scheme: dark)"), ".ge-body").toUpperCase()).toContain(`BACKGROUND: ${page.dark};`)
   })
 })

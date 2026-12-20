@@ -1,6 +1,7 @@
-/* Meridian owns the tokens (colour, radius, type, motion) and the three font faces.
-   The site adds only what a page needs around them. There is no Tailwind here:
-   the landing page is its own scoped sheet (components/features/landing/landing.css). */
+/* Meridian owns the tokens (colour, radius, type, motion), the three font faces, the element
+   defaults (body, headings, paragraphs, links, box sizing) and the skip link. The site adds only
+   what a page needs around them. There is no Tailwind here: the landing page is its own scoped
+   sheet (components/features/landing/landing.css). */
 @import "@efolusi/meridian/styles.css";
 
 /* Ink of the mark: brand-800 in light, brand-300 in dark. The theme provider sets
@@ -10,6 +11,13 @@
 }
 [data-theme="dark"] {
   --logo-mark: var(--brand-300);
+}
+/* Without JavaScript nothing sets data-theme, and Meridian's tokens follow a dark device under
+   this query: the mark follows them. */
+@media (prefers-color-scheme: dark) {
+  :root:not(:where([data-theme="light"])) {
+    --logo-mark: var(--brand-300);
+  }
 }
 
 html {
@@ -21,12 +29,8 @@ html {
   }
 }
 
+/* Meridian's body rule sets the rest; this one font setting it leaves out. */
 body {
-  margin: 0;
-  background: var(--surface-page);
-  color: var(--text-primary);
-  font-family: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
@@ -37,40 +41,4 @@ body {
 }
 .kl-mark svg {
   display: block;
-}
-
-/* Skip link: clipped until it has focus, then a visible button in the corner. */
-.kl-skip {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-.kl-skip:focus {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 100;
-  display: inline-flex;
-  align-items: center;
-  width: auto;
-  height: auto;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 16px;
-  overflow: visible;
-  clip: auto;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface-card);
-  color: var(--text-primary);
-  font: 600 14px/1 "Figtree", ui-sans-serif, system-ui, sans-serif;
-  text-decoration: none;
-  outline: none;
-  box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring-color);
 }
