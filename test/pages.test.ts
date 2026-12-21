@@ -178,7 +178,6 @@ describe("no source file writes a style attribute", () => {
     "components/shared/brand-mark.tsx",
     "components/shared/root-document.tsx",
     "components/shared/theme-provider.tsx",
-    "components/shared/skip-link.tsx",
   ]
 
   it.each(FILES)("%s has no style prop and no <style>", (file) => {

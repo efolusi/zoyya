@@ -143,3 +143,9 @@ describe("the global 404", () => {
     expect(config.rewrites).toBeUndefined()
   })
 })
+
+describe("the Meridian package", () => {
+  it("is imported module by module, so a page loads only the part it uses, not the whole package", () => {
+    expect(config.experimental?.optimizePackageImports).toContain("@efolusi/meridian")
+  })
+})

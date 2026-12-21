@@ -22,11 +22,21 @@ describe("the root layouts", () => {
     expect(render(IndonesianLayout)).toMatch(/^<html lang="id"[ >]/)
   })
 
-  it("give the skip link in the language of the page, as the first link", () => {
+  it("give Meridian's skip link in the language of the page, as the first link", () => {
     for (const [Layout, lang] of [[EnglishLayout, "en"], [IndonesianLayout, "id"]] as const) {
       const markup = render(Layout)
-      expect(markup).toContain(`<a href="#main" class="kl-skip">${COPY[lang].header.skipLabel}</a>`)
-      expect(markup.indexOf("kl-skip")).toBeLessThan(markup.indexOf('<main id="main"'))
+      expect(markup).toContain(`<a href="#main" class="ef-skip">${COPY[lang].header.skipLabel}</a>`)
+      expect(markup.indexOf("ef-skip")).toBeLessThan(markup.indexOf('<main id="main"'))
+    }
+  })
+
+  it("keep a page change without Meridian's cross-fade, and set Meridian's pill shape, on <html>", () => {
+    // Meridian 2.12.0 fades every same-origin page change through its stylesheet alone; the site never
+    // faded. data-shape="pill" gives Meridian's pressable parts their full pill corners.
+    for (const markup of [render(EnglishLayout), render(IndonesianLayout), renderToStaticMarkup(createElement(GlobalNotFound))]) {
+      const html = /^<html[^>]*>/.exec(markup)?.[0] ?? ""
+      expect(html).toContain('data-page-transition="off"')
+      expect(html).toContain('data-shape="pill"')
     }
   })
 
@@ -46,7 +56,7 @@ describe("the root layouts", () => {
     for (const Layout of [EnglishLayout, IndonesianLayout]) {
       const markup = render(Layout)
       expect(markup).toMatch(/<body[^>]*><script>/)
-      expect(markup.indexOf("<script>")).toBeLessThan(markup.indexOf("kl-skip"))
+      expect(markup.indexOf("<script>")).toBeLessThan(markup.indexOf("ef-skip"))
       expect(markup).toContain(THEME_SCRIPT.slice(0, 40))
     }
   })

@@ -1,14 +1,15 @@
 /* The error screen of the root layout (app/global-error.tsx). It cannot use Meridian's tokens or
-   fonts: the layout that loads them may be what failed. Plain values, system font. */
+   fonts: the layout that loads them may be what failed. Plain values, system font. The page colours
+   are copies of Meridian's --surface-page; test/landing-css.test.ts keeps them equal. */
 .ge-body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #faf9f6;
+  background: #fcfbf9;
   color: #2c1709;
 }
 @media (prefers-color-scheme: dark) {
   .ge-body {
-    background: #191512;
+    background: #1c1814;
     color: #f8f4e6;
   }
 }
