@@ -1,8 +1,13 @@
-import { LandingPage } from "@/components/features/landing/landing-page"
-import { landingMetadata } from "@/lib/landing/metadata"
+import { SitePage } from "@/components/site/chrome"
+import { HomePage } from "@/components/site/pages/home"
+import { pageMetadata } from "@/lib/site/meta"
 
-export const metadata = landingMetadata("id")
+export const metadata = pageMetadata("id", "home")
 
-export default function HomePageId() {
-  return <LandingPage lang="id" />
+export default function Page() {
+  return (
+    <SitePage lang="id" page="home" moments>
+      <HomePage lang="id" />
+    </SitePage>
+  )
 }

@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 /**
- * The command line, checked out by CI at the commit the page names, so the tests that read its
+ * The command line, checked out by CI at the commit cli-version.json pins, so the tests that read its
  * files (test/cli-source.test.ts) run on every pull request. On a machine with no checkout they
- * are skipped, and the literals in test/copy.test.ts are what runs.
+ * are skipped, and test/cli-table.test.ts checks the pages against lib/cli/command-table.json alone.
  *
  * Only the CI workflow checks the command line out. The Deploy workflow runs `pnpm test` too and has
  * no checkout, so the guard that demands the checkout must not fire there: it asks for the name of

@@ -1,7 +1,7 @@
 /* Meridian owns the tokens (colour, radius, type, motion), the three font faces, the element
    defaults (body, headings, paragraphs, links, box sizing) and the skip link. The site adds only
-   what a page needs around them. There is no Tailwind here: the landing page is its own scoped
-   sheet (components/features/landing/landing.css). */
+   what a page needs around them. There is no Tailwind here: the pages have one sheet of their own
+   (components/site/site.css), loaded after this one. */
 @import "@efolusi/meridian/styles.css";
 
 /* Ink of the mark: brand-800 in light, brand-300 in dark. The theme provider sets

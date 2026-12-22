@@ -1,36 +1,54 @@
 # zoyya site
 
-The website of zoyya: the landing page of the open-source command line (https://github.com/sgnd/zoyya).
+The website of zoyya, the open-source per-program firewall from the command line (https://github.com/sgnd/zoyya).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `zoyya` (`wrangler.jsonc`) on `zoyya.efolusi.com`.
 
-The page shows zoyya as the product it is, in the present tense: what the command line does at one commit
-(`CHECKED_COMMIT`), a real terminal run of that commit, and, with a "Coming soon" label, each part that is not built
-yet. It offers no install line, no price, no sign-in, no waitlist and no form, because none of them exists.
+Six pages, in English at the root and in Indonesian under `/id`: the product (`/`), pricing, the comparison with
+Little Snitch and LuLu, security, the docs and the download page (`/pricing`, `/id/pricing` and so on). They are built
+from the approved design of 2026-12-22, on Meridian (pinned exactly in `package.json`).
 
-The landing page is English at `/` and Indonesian at `/id`. All its text is in `lib/landing/copy.ts`. Every line of the
-terminal session on the page, and every statement about the repository, is read from the files of that commit by
-`test/cli-source.test.ts`.
+The site shows zoyya as the product it will ship. What the command line does today is shown as working; every part that
+is not built yet keeps its place with a "Coming soon" label. Every command, flag and sample output on the site is
+checked against the command line itself (see below).
 
-Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on both and every page is
-prerendered at build time. The one route that is not is `/healthz` (see below).
+Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on every page and every page
+is prerendered at build time. The one route that is not is `/healthz` (see below).
 
-- `app/`: the pages, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap and `/healthz`.
-- `components/features/landing/`: the landing page, its stylesheet, the 404 and the error body.
+- `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap and `/healthz`.
+- `components/site/`: the pages (`pages/`), the header and footer (`chrome.tsx`), the controls that need a script
+  (`controls.tsx`: copy, pause motion, theme, phone menu, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
+  one stylesheet (`site.css`).
+- `components/site/art-data.ts`: the isometric pictures, drawn by `tools/art.mjs`. Change the script, run it, commit both.
+- `public/assets/moments/`: the two scroll moments of the home page; `public/brands/`: the logos of the agents and tools
+  named on the pages (`icons-credits.json` names their source and licence; each mark is its owner's trademark).
 - `lib/addresses.ts`: every address the site shows. No other file spells a host out; `test/addresses.test.ts` keeps each link on a host that answers.
-- `lib/landing/copy.ts`: the text, the commit and the terminal session.
+- `lib/site/`: the languages and paths (`i18n.ts`), the titles, descriptions and social card (`meta.ts`).
+- `lib/cache.ts` and `worker.ts`: the cache rule of a page (see Deploy).
 - `next.config.ts`: the security headers, with the one Content-Security-Policy and the reasons for each directive.
 
-Pages that do not exist yet: the docs (install, commands, configuration, the agent skill), and anything with an account,
-a price or a cloud. They come when the command line has something to document.
+## The site and the command line
 
-## When the command line changes
+`cli-version.json` pins the commit of `sgnd/zoyya` the site describes. `lib/cli/command-table.json` is read from that
+commit by `tools/cli-table.mjs`: every command with its flags, which commands are built, the help, the two sample outputs
+the pages print, the exit codes, the safety tier sentences and the keys and actions of a rule.
 
-The page is true of one commit. When the command line moves on, read the page against the new files, change every
-sentence that is no longer true (the "Works today" and "Coming soon" columns, the features, the terminal session and the
-FAQ), and move a part from "Coming soon" to "Works today" when it ships. Then move
-`CHECKED_COMMIT` and `CHECKED_COMMIT_FULL` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together.
-`test/ci.test.ts` keeps the three in step, and `test/cli-source.test.ts` fails where the files no longer say what the
-page says.
+- `test/cli-table.test.ts` fails when a page names a command or a flag that does not exist, shows a command as working
+  that is not built (or labels one Coming soon that is), or prints an output that is not the command line's own.
+- `test/cli-source.test.ts` checks `command-table.json` against the source of the pinned commit. It runs in CI, which
+  checks `sgnd/zoyya` out at that commit; locally it runs when `ZOYYA_CLI_DIR` names such a checkout.
+
+When a release of the command line adds, renames or removes a command or a flag, or changes an output, move the pin in
+the same release cycle:
+
+```bash
+git clone https://github.com/sgnd/zoyya.git zoyya-cli && git -C zoyya-cli checkout <new commit>
+# put the commit in cli-version.json and in the ref: of .github/workflows/ci.yml
+node tools/cli-table.mjs zoyya-cli     # needs Go; writes lib/cli/command-table.json
+ZOYYA_CLI_DIR=$PWD/zoyya-cli pnpm test # names every page that must change
+```
+
+A command that ships moves from "Coming soon" to "Available" on its own where the page reads the table (the docs page,
+the help block); elsewhere the test names the place. `test/ci.test.ts` keeps the pin and CI in step.
 
 ## Develop
 
@@ -45,14 +63,6 @@ pnpm typecheck
 pnpm preview    # builds with OpenNext and serves it with wrangler, the way Cloudflare runs it
 ```
 
-`pnpm test` skips the tests that read the files of the command line unless `ZOYYA_CLI_DIR` names a checkout of
-`sgnd/zoyya` at the commit that `CHECKED_COMMIT` starts. CI does that. To run them by hand:
-
-```bash
-git clone https://github.com/sgnd/zoyya.git zoyya-cli && git -C zoyya-cli checkout <commit of ci.yml>
-ZOYYA_CLI_DIR=$PWD/zoyya-cli pnpm test
-```
-
 The folder `zoyya-cli/` is ignored by git, the tests, the linter and the type check.
 
 `pnpm run check:build` reads a build, not the source: after `pnpm run build` it checks every built page, its headers and
@@ -62,10 +72,16 @@ its stylesheets against the Content-Security-Policy (`ZOYYA_BUILD_DIR=.open-next
 
 `GET /healthz` answers `{"ok":true,"release":"<commit>"}` with `Cache-Control: no-store`. The site has no database, so
 "healthy" means the Worker answers and says which build it is. The commit is `GITHUB_SHA`, which GitHub Actions sets in
-every step; `next.config.ts` inlines it at build time, so the deploy workflow needs no change. A build outside CI says
-`"release":"dev"`. After a deploy, compare it from outside with the commit of the tag.
+every step; `next.config.ts` inlines it at build time. A build outside CI says `"release":"dev"`. Every page names the
+same commit in `<meta name="release">`.
 
 ## Deploy
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
+
+Next marks a prerendered page `s-maxage=31536000` and OpenNext adds `stale-while-revalidate`, so a cache in front could
+serve the old page once more after a deploy. `worker.ts` wraps OpenNext's Worker and answers every page with
+`Cache-Control: public, max-age=0, must-revalidate` (`lib/cache.ts`); the hashed files under `/_next/static` keep their
+year-long rule. After the deploy, the workflow waits until `/healthz` names the tag's commit and then checks that the
+first request of `/`, `/id`, `/pricing` and `/docs` is the new page, with that rule.

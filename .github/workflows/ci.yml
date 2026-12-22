@@ -27,8 +27,8 @@ jobs:
       - run: npm install -g pnpm@11.24.0
       - run: test "$(pnpm --version)" = "11.24.0"
       - run: pnpm install --frozen-lockfile
-      # The tests that read the files of the command line run here too. The commit is the one
-      # the page names (CHECKED_COMMIT in lib/landing/copy.ts); a test keeps the two in step.
+      # The tests that read the files of the command line run here too, at the commit
+      # cli-version.json pins (test/ci.test.ts keeps the two in step).
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: sgnd/zoyya

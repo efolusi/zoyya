@@ -3,7 +3,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { BrandMark, MARK_PATH, MARK_VIEWBOX } from "../components/shared/brand-mark"
-import { OgCard } from "../lib/landing/og-card"
+import { OgCard } from "../lib/site/og-card"
 
 // One mark, drawn once. The component, the favicon and the social card must be the same shape.
 describe("the zoyya mark", () => {

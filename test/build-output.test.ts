@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from "../next.config"
 import { cssViolations, parsePolicy, violations } from "../lib/csp-test-support"
+import { ALL_PATHS } from "../lib/site/meta"
 import { THEME_SCRIPT } from "../lib/theme"
 
 /**
@@ -18,8 +19,8 @@ import { THEME_SCRIPT } from "../lib/theme"
  */
 const DIR = process.env.ZOYYA_BUILD_DIR
 
-const ROUTES = ["/", "/_global-error", "/_not-found", "/apple-icon.png", "/icon.svg", "/id", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
-const PAGES = ["/", "/id", "/_not-found"]
+const PAGES = [...ALL_PATHS, "/_not-found"]
+const ROUTES = [...PAGES, "/_global-error", "/apple-icon.png", "/icon.svg", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
 // The woff2 files of Meridian's three families (Figtree and JetBrains Mono, upright and italic, and Bricolage Grotesque).
 const FONT_FILES = 5
 
@@ -87,7 +88,7 @@ describe.skipIf(!DIR)("the build output", () => {
     }
   })
 
-  it.each(["/", "/id"])("%s has the theme script, once, before anything else in the body", (route) => {
+  it.each(ALL_PATHS)("%s has the theme script, once, before anything else in the body", (route) => {
     const html = pageHtml(route)
     expect(html.split(THEME_SCRIPT)).toHaveLength(2)
     expect(html.indexOf(THEME_SCRIPT)).toBeLessThan(html.indexOf("ef-skip"))
@@ -107,6 +108,10 @@ describe.skipIf(!DIR)("the build output", () => {
   // without its styles, and the error screen of the site (app/global-error.tsx) takes over on the
   // client, with its rules in a linked file because the policy refuses an inline <style>. This pins
   // the exception to exactly what it is, so a new kind of violation in the shell fails here.
+  it.each(ALL_PATHS)("%s names the commit it was built from, for the check after a deploy", (route) => {
+    expect(pageHtml(route)).toMatch(/<meta name="release" content="([0-9a-f]{40}|dev)"\/?>/)
+  })
+
   it("knows the one page it cannot make fit the policy, and what is wrong with it", () => {
     expect(violations(pageHtml("/_global-error"), CSP)).toEqual(["style-src: inline <style>", "style-src-attr: a style attribute"])
   })

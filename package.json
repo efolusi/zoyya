@@ -18,7 +18,7 @@
     "check:build": "ZOYYA_BUILD_DIR=${ZOYYA_BUILD_DIR:-.next} vitest run test/build-output.test.ts"
   },
   "dependencies": {
-    "@efolusi/meridian": "2.14.0",
+    "@efolusi/meridian": "2.16.0",
     "next": "16.3.6",
     "react": "19.2.1",
     "react-dom": "19.2.1"

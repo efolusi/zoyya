@@ -1,81 +1,56 @@
-import { existsSync, readdirSync } from "node:fs"
-import { join } from "node:path"
+import { execFileSync } from "node:child_process"
 import { describe, expect, it } from "vitest"
-import { COPY, SESSION } from "../lib/landing/copy"
+import PIN from "../cli-version.json"
+import { CLI } from "../lib/cli/table"
 import { cliDir, haveCli, source } from "./cli-checkout"
-import { COMING_ROWS, FAQ_ROWS, PLAN_ROWS, SYSTEMS, WORKS_ROWS, type Source } from "./facts"
 
-// What the page says about the public repository, read from its files at the commit the page names.
-// CI checks it out at that commit and sets ZOYYA_CLI_DIR (test/ci.test.ts keeps the two in step). On
-// a machine with no checkout these are skipped, and test/copy.test.ts is what runs. Nothing from the
-// checkout is run: the files are read as text.
+// lib/cli/command-table.json against the source of the pinned commit. CI checks sgnd/zoyya out at that
+// commit and sets ZOYYA_CLI_DIR (test/ci.test.ts keeps the two in step); on a machine with no checkout these
+// are skipped. Nothing from the checkout is run: its files are read as text. A table that was not read again
+// after the pin moved fails here; tools/cli-table.mjs writes it again.
 const run = haveCli ? describe : describe.skip
 
-/** The names in a folder of the checkout, sorted. */
-const names = (path: string) => readdirSync(join(cliDir, path)).sort()
+run("the command table of the site, against the source of the pinned commit", () => {
+  it("is the checkout of the pinned commit", () => {
+    expect(execFileSync("git", ["-C", cliDir, "rev-parse", "HEAD"], { encoding: "utf8" }).trim()).toBe(PIN.commit)
+  })
 
-run("the page's claims about the public repository", () => {
-  it("opens its help at a terminal with the two lines the session shows, from the command table", () => {
+  it("has every command of the command table, and no other", () => {
+    const table = source("internal/cli/table.go")
+    const rows = [...table.matchAll(/^\s*\{"([a-z][a-z ]*)", v\d{3},/gm)].map((m) => m[1])
+    expect(CLI.commands.map((c) => c.command).sort()).toEqual(rows.sort())
+  })
+
+  it("marks as built exactly the commands that have a handler", () => {
+    const handlers = /var handlers = map\[tier\.Key\]handler\{([\s\S]*?)\n\}/.exec(source("internal/cli/builtin.go"))?.[1] ?? ""
+    const built = [...handlers.matchAll(/\{(?:Scope: "([a-z]+)", )?Verb: "([a-z]+)"\}/g)].map((m) => (m[1] ? `${m[1]} ${m[2]}` : m[2]))
+    expect(CLI.built).toEqual(built)
+  })
+
+  it("has the five first commands and the groups of the help in the order of the source", () => {
+    const table = source("internal/cli/table.go")
+    const start = [...(/var startHere = \[\]string\{([\s\S]*?)\n\}/.exec(table)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1])
+    const help = CLI.help.split("\n")
+    const at = help.indexOf("Start here:")
+    expect(help.slice(at + 1, at + 1 + start.length).map((l) => l.trim())).toEqual(start)
+  })
+
+  it("has the exit codes of the catalog, the tier sentences of the help and the keys and actions of a rule", () => {
+    const codes = source("internal/out/codes.go")
+    for (const [code] of Object.entries(CLI.exits)) expect(codes, code).toContain(`"${code}"`)
     const help = source("internal/cli/help.go")
-    const table = source("internal/cli/table.go").replace(/\s+/g, " ")
-    const [usage, short] = SESSION.filter((line) => line.kind === "out").slice(-3, -1).map((line) => line.text)
-    expect(help).toContain(`Usage: "${usage.replace(/^usage: /, "")}"`)
-    expect(help).toContain('Short: groupShort[""]')
-    expect(table).toContain(`"": "${short}"`)
-    expect(SESSION.find((line) => line.key)?.text).toBe(short)
+    for (const sentence of Object.values(CLI.tiers)) expect(help).toContain(`"${sentence}"`)
+    const doc = source("internal/rules/doc.go").replace(/\n\/\/\s*/g, " ")
+    for (const key of CLI.ruleKeys.filter((k) => k !== "mode")) expect(doc, key).toMatch(new RegExp(`\\b${key}\\b`))
+    expect(source("internal/rules/types.go")).toContain(`var actionNames = [...]string{"", ${CLI.ruleActions.map((a) => `"${a}"`).join(", ")}}`)
   })
 
-  it("builds with the command the session prints, into bin/zoyya, and answers --help itself", () => {
-    const makefile = source("Makefile")
-    const printed = SESSION.find((line) => line.kind === "out" && line.text.startsWith("go build"))?.text
-    expect(printed).toBe("go build -mod=readonly -o bin/zoyya ./cmd/zoyya")
-    expect(makefile).toMatch(/^build:\n\t\+?go build -mod=readonly -o bin\/zoyya \.\/cmd\/zoyya$/m)
-    expect(source("internal/cli/parse.go")).toContain(`name == "--help"`)
-    expect(SESSION[0].text).toBe("git clone https://github.com/sgnd/zoyya.git")
-  })
-
-  it("runs the status and doctor commands today, and nothing that decides or lists connections", () => {
-    const readme = source("README.md").replace(/\s+/g, " ")
-    const today = /Only (.+?) run today/.exec(readme)?.[1] ?? ""
-    const commands = [...today.matchAll(/`zoyya ([a-z ]+)`/g)].map((m) => m[1])
-    expect(commands).toEqual(["version", "schema", "status", "doctor", "config show", "config get", "config set"])
-    for (const command of ["rule create", "request allow", "connection list", "service install", "update"]) expect(commands).not.toContain(command)
-  })
-
-  it("is AGPL-3.0, with a commercial licence on request and a security policy with private reporting", () => {
-    expect(source("LICENSE")).toMatch(/GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3/)
-    expect(source("SECURITY.md")).toContain("Do not open a public issue")
-  })
-
-  it("holds no release: no tag file, no release notes, no installer, no release workflow", () => {
-    for (const name of names(".")) expect(name, name).not.toMatch(/^(CHANGELOG|RELEASE|install|Formula|goreleaser)/i)
-    expect(existsSync(join(cliDir, ".goreleaser.yaml"))).toBe(false)
-    expect(names(".github/workflows")).toEqual(["ci.yml"])
-  })
-
-  it("names the service the page quotes", () => {
-    expect(existsSync(join(cliDir, "cmd/zoyyad/main.go"))).toBe(true)
-    expect(COPY.en.today.exists.items[0].body).toContain("`zoyyad`")
-    expect(COPY.id.today.exists.items[0].body).toContain("`zoyyad`")
-    expect(source("go.mod")).toContain("module github.com/sgnd/zoyya")
-  })
-
-  // Each sentence of the page that describes the repository is held in test/facts.ts with the words
-  // of the repository that say it. test/copy.test.ts holds the copy to those sentences word for word.
-  const found = (src: Source) => source(src.file).replace(/\s+/g, " ").includes(src.text)
-  const rows: readonly { label: string; source: readonly Source[] }[] = [
-    ...WORKS_ROWS.map((row) => ({ label: row.en.title, source: row.source })),
-    ...COMING_ROWS.map((row) => ({ label: row.en.title, source: row.source })),
-    ...PLAN_ROWS.map((row) => ({ label: row.en.title, source: row.source })),
-    ...FAQ_ROWS.map((row) => ({ label: row.en.q, source: row.source })),
-  ]
-
-  it.each(rows.map((row) => [row.label, row] as const))("finds the words of the repository behind %s", (_label, row) => {
-    for (const src of row.source) expect(found(src), `${row.label}: ${src.file} says "${src.text}"`).toBe(true)
-  })
-
-  it("is for the three systems the page names: the README says Mac, Linux or Windows", () => {
-    expect(source("README.md")).toContain("Mac, Linux or Windows")
-    expect(SYSTEMS).toEqual(["macOS", "Linux", "Windows"])
+  it("has the sample outputs of the source's own words", () => {
+    const settings = source("internal/config/settings.go") + source("internal/config/help.go")
+    for (const line of CLI.outputs["zoyya config set mode"].split("\n").slice(1, -1)) {
+      const [, meaning] = /^\s*\S+\s+(.+)$/.exec(line) ?? []
+      expect(settings, line).toContain(meaning)
+    }
+    expect(source("internal/cli/table.go").replace(/\s+/g, " ")).toContain('"": "A per-program firewall and network monitor"')
   })
 })
