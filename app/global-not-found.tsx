@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import { NotFoundPage } from "@/components/features/landing/not-found-page"
+import { NotFoundPage } from "@/components/site/notice"
 import { RootDocument } from "@/components/shared/root-document"
-import { siteMetadata, siteViewport } from "@/lib/landing/metadata"
+import { siteMetadata, siteViewport } from "@/lib/site/meta"
 import { NOT_FOUND_TITLE } from "@/lib/seo/not-found"
 
 export const metadata: Metadata = {

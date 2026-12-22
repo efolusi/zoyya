@@ -1,8 +1,15 @@
-/* Meridian owns the tokens (colour, radius, type, motion), the three font faces, the element
-   defaults (body, headings, paragraphs, links, box sizing) and the skip link. The site adds only
-   what a page needs around them. There is no Tailwind here: the landing page is its own scoped
-   sheet (components/features/landing/landing.css). */
-@import "@efolusi/meridian/styles.css";
+/* Meridian owns the tokens (colour, radius, type, motion), the three font faces and the element
+   defaults (body, headings, paragraphs, links, box sizing). The site loads those, not Meridian's
+   components.css (320 KB of every part): the parts it uses (Button, Badge, Icon, SkipLink) are
+   drawn as the approved design in the site's own sheet (components/site/site.css), loaded after
+   this one. There is no Tailwind here. The order is Meridian's own styles.css, without its last line. */
+@import "@efolusi/meridian/tokens/layers.css";
+@import "@efolusi/meridian/tokens/fonts.css";
+@import "@efolusi/meridian/tokens/colors.css";
+@import "@efolusi/meridian/tokens/typography.css";
+@import "@efolusi/meridian/tokens/spacing.css";
+@import "@efolusi/meridian/tokens/effects.css";
+@import "@efolusi/meridian/tokens/base.css";
 
 /* Ink of the mark: brand-800 in light, brand-300 in dark. The theme provider sets
    data-theme on <html> (components/shared/theme-provider.tsx). */
@@ -22,11 +29,6 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
 }
 
 /* Meridian's body rule sets the rest; this one font setting it leaves out. */

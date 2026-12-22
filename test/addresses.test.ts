@@ -2,8 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import * as addresses from "../lib/addresses"
-import { COPY } from "../lib/landing/copy"
-import { leaves } from "./support"
+import { attrs, SITE } from "./site"
 
 // Every link of the page goes to a host that exists. A host is on this list only after it was asked
 // for and answered (200) on 2026-12-19; the site's own host answers after its first deploy. A new
@@ -38,11 +37,9 @@ describe("addresses", () => {
     vi.resetModules()
   })
 
-  it("sends every link of the copy to a host that answers", () => {
-    for (const lang of ["en", "id"] as const) {
-      for (const [path, value] of leaves(COPY[lang])) {
-        for (const host of hostsIn(value)) expect(HOSTS.has(host), `${lang} ${path}: ${host}`).toBe(true)
-      }
+  it("sends every link of every page to a host that answers", () => {
+    for (const p of SITE) {
+      for (const href of attrs(p.html, "href")) for (const host of hostsIn(href)) expect(HOSTS.has(host), `${p.path}: ${host}`).toBe(true)
     }
   })
 
@@ -67,22 +64,21 @@ describe("addresses", () => {
     const spelled = scanned()
       .filter((file) => !file.startsWith("lib/addresses.ts") && file !== "next.config.ts" && file !== "wrangler.jsonc" && !file.endsWith(".svg"))
       .filter((file) => /https?:\/\/(github\.com|efolusi\.com)/.test(readFileSync(file, "utf8")))
-    // copy.ts spells the clone address a person types in the session, and nothing else.
-    expect(spelled).toEqual(["lib/landing/copy.ts"])
-    expect(readFileSync("lib/landing/copy.ts", "utf8").match(/https?:\/\/[^\s"`]+/g)).toEqual(["https://github.com/sgnd/zoyya.git"])
+    expect(spelled).toEqual([])
   })
 
-  it("shows hi@efolusi.com as the one contact address", () => {
+  it("shows no email address: the site has no contact form and names none", () => {
     const text = scanned()
       .map((file) => readFileSync(file, "utf8"))
       .join("\n")
-    expect([...new Set(text.match(/[\w.-]+@efolusi\.com/g))]).toEqual(["hi@efolusi.com"])
-    expect(addresses.CONTACT_EMAIL).toBe("hi@efolusi.com")
+    expect(text.match(/[\w.-]+@[\w-]+\.[a-z]{2,}/g) ?? []).toEqual([])
   })
 
-  it("links the Efolusi terms and privacy policy in the language of the page", () => {
-    expect(COPY.en.footer.legal.links.map((l) => l.href)).toEqual([addresses.PLATFORM_TERMS_URL.en, addresses.PLATFORM_PRIVACY_URL.en])
-    expect(COPY.id.footer.legal.links.map((l) => l.href)).toEqual([addresses.PLATFORM_TERMS_URL.id, addresses.PLATFORM_PRIVACY_URL.id])
+  it("links the Efolusi terms and privacy policy in the language of the page, on every page", () => {
+    for (const p of SITE) {
+      expect(attrs(p.html, "href"), p.path).toContain(addresses.PLATFORM_TERMS_URL[p.lang])
+      expect(attrs(p.html, "href"), p.path).toContain(addresses.PLATFORM_PRIVACY_URL[p.lang])
+    }
   })
 
   it("keeps the site address on zoyya.efolusi.com when no override is set", async () => {

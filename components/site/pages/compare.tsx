@@ -1,0 +1,176 @@
+import { Art } from "../art"
+import { tr } from "../chrome"
+import { I } from "../icon"
+import { SOON, Soon } from "../parts"
+import type { Lang } from "@/lib/site/i18n"
+
+export function ComparePage({ lang }: { lang: Lang }) {
+  const t = tr(lang)
+  const soon = (text?: string) => (
+    <>
+      <br />
+      <Soon lang={lang} text={text} />
+    </>
+  )
+  return (
+    <>
+      <section className="page-hero" data-enter="">
+        <div className="wrap ph-grid">
+          <div className="ph-copy hero-text">
+            <h1 className="t-display enter">{t("zoyya next to Little Snitch and LuLu", "zoyya di samping Little Snitch dan LuLu")}</h1>
+            <p className="t-lead enter">
+              {t(
+                "Three firewalls that work per program. The facts below come from each product's own pages; nothing here is a judgement.",
+                "Tiga firewall yang bekerja per program. Fakta di bawah diambil dari halaman masing-masing produk; tidak ada yang berupa penilaian.",
+              )}
+            </p>
+          </div>
+          <div className="ph-art enter-art">
+            <Art
+              name="compare"
+              label={t(
+                "Three firewalls, each on its own island with a gate of its own. Little Snitch and LuLu each guard a laptop with a plain gate. The zoyya island, the one gate with the Z, adds what is its own: the rule file, the command line and an AI agent beside it.",
+                "Tiga firewall, masing-masing di pulaunya sendiri dengan gerbangnya sendiri. Little Snitch dan LuLu masing-masing menjaga sebuah laptop dengan gerbang polos. Pulau zoyya, satu-satunya gerbang dengan huruf Z, menambahkan miliknya sendiri: berkas aturan, baris perintah, dan agen AI di sampingnya.",
+              )}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" id="facts">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 className="t-h2">{t("The three firewalls, fact by fact", "Tiga firewall, fakta demi fakta")}</h2>
+          </div>
+          <div className="sec-body table-scroll" role="region" tabIndex={0} aria-label={t("The comparison table", "Tabel perbandingan")}>
+            <table className="table cmp">
+              <thead>
+                <tr>
+                  <th scope="col">{t("Fact", "Fakta")}</th>
+                  <th scope="col" className="z">
+                    zoyya
+                  </th>
+                  <th scope="col">Little Snitch</th>
+                  <th scope="col">LuLu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{t("Licence", "Lisensi")}</th>
+                  <td className="z">{t("Open source, AGPL-3.0; kernel programs GPL-2.0-only", "Sumber terbuka, AGPL-3.0; program kernel GPL-2.0-only")}</td>
+                  <td>
+                    {t(
+                      "Closed and paid on macOS. On Linux: free, its eBPF program and web interface GPLv2, its daemon closed",
+                      "Tertutup dan berbayar di macOS. Di Linux: gratis, program eBPF dan antarmuka webnya GPLv2, daemonnya tertutup",
+                    )}
+                  </td>
+                  <td>{t("Open source, GPL-3.0", "Sumber terbuka, GPL-3.0")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("Systems", "Sistem")}</th>
+                  <td className="z">
+                    Linux
+                    {soon(t(`macOS, Windows: ${SOON.en}`, `macOS, Windows: ${SOON.id}`))}
+                  </td>
+                  <td>macOS; Linux</td>
+                  <td>{t("macOS 10.15 and later", "macOS 10.15 dan yang lebih baru")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("Traffic", "Lalu lintas")}</th>
+                  <td className="z">{t("Outgoing; rules name out, in or any", "Keluar; aturan menyebut keluar, masuk, atau keduanya")}</td>
+                  <td>{t("Outgoing and incoming", "Keluar dan masuk")}</td>
+                  <td>{t("Outgoing", "Keluar")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("Way to use it", "Cara memakainya")}</th>
+                  <td className="z">
+                    {t("A command line and a service; apps", "Baris perintah dan layanan; aplikasi")} <Soon lang={lang} />
+                  </td>
+                  <td>{t("An app with windows; a command line tool", "Aplikasi berjendela; alat baris perintah")}</td>
+                  <td>{t("An app with windows", "Aplikasi berjendela")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("Rules", "Aturan")}</th>
+                  <td className="z">{t("One text file, rules.toml, fit for git", "Satu berkas teks, rules.toml, cocok untuk git")}</td>
+                  <td>{t("Rules, profiles and blocklists in the app", "Aturan, profil, dan daftar blokir di aplikasi")}</td>
+                  <td>{t("Rules in the app", "Aturan di aplikasi")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("AI agents", "Agen AI")}</th>
+                  <td className="z">
+                    <span className="yes">{t("An agent reads and tightens; only a person loosens", "Agen membaca dan mengetatkan; hanya manusia yang melonggarkan")}</span>
+                  </td>
+                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("A command with named hosts only", "Perintah yang hanya ke host tertentu")}</th>
+                  <td className="z" data-soon-block="">
+                    <span data-cmd="run" data-state="soon">
+                      zoyya run --allow
+                    </span>
+                    {soon()}
+                  </td>
+                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="t-small src">
+            {t(
+              "Little Snitch: obdev.at, its help for versions 6 and 7 and its Linux page. LuLu: objective-see.org and its releases on GitHub. Read on 2026-11-25 and 2026-12-14.",
+              "Little Snitch: obdev.at, bantuannya untuk versi 6 dan 7 serta halaman Linux-nya. LuLu: objective-see.org dan rilisnya di GitHub. Dibaca pada 2026-11-25 dan 2026-12-14.",
+            )}
+          </p>
+        </div>
+      </section>
+
+      <section className="sec sunken" id="when">
+        <div className="wrap grid when">
+          <div className="when-copy">
+            <h2 className="t-h2">{t("When zoyya is the right firewall", "Kapan zoyya firewall yang tepat")}</h2>
+            <p className="t-lead">{t("And when one of the other two fits you better.", "Dan kapan salah satu dari dua lainnya lebih cocok untuk Anda.")}</p>
+          </div>
+          <div className="when-list">
+            {(
+              [
+                [
+                  "terminal",
+                  ["You live in a terminal", "Anda bekerja di terminal"],
+                  [
+                    "You want rules you can read, diff and keep in git, and output a script can parse.",
+                    "Anda ingin aturan yang bisa dibaca, dibandingkan, dan disimpan di git, serta keluaran yang bisa diurai skrip.",
+                  ],
+                ],
+                [
+                  "bot",
+                  ["You run AI agents", "Anda menjalankan agen AI"],
+                  ["You want an agent to see and tighten the rules, and never to loosen them.", "Anda ingin agen bisa melihat dan mengetatkan aturan, dan tidak pernah melonggarkannya."],
+                ],
+                [
+                  "monitor",
+                  ["You want windows and a map today", "Anda ingin jendela dan peta hari ini"],
+                  [
+                    "On a Mac, Little Snitch and LuLu ship that now. The zoyya apps: Coming soon.",
+                    "Di Mac, Little Snitch dan LuLu sudah menyediakannya sekarang. Aplikasi zoyya: Segera hadir.",
+                  ],
+                ],
+              ] as const
+            ).map(([icon, title, body]) => (
+              <div className="card when-item" key={icon}>
+                <span className="disc">
+                  <I name={icon} size={22} />
+                </span>
+                <div>
+                  <b>{t(title[0], title[1])}</b>
+                  <p className="t-small">{t(body[0], body[1])}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}

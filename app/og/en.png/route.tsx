@@ -1,4 +1,4 @@
-import { ogCardResponse } from "@/lib/landing/og-card"
+import { ogCardResponse } from "@/lib/site/og-card"
 
 // Built once at deploy time and served as a static file.
 export const dynamic = "force-static"

@@ -5,3 +5,9 @@
  * linked from the footer (lib/addresses.ts).
  */
 export const LEGAL_ENTITY = "PT Efolusi Dunia Teknologi"
+
+/**
+ * The holder of the command line, in person: the copyright line of the README of sgnd/zoyya
+ * ("© Sugeng Agung Suganda"). The site is the company's; the free command line is his.
+ */
+export const CLI_HOLDER = "Sugeng Agung Suganda"

@@ -1,232 +1,247 @@
 import { readFileSync } from "node:fs"
-import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import ErrorEn from "../app/(en)/error"
-import ErrorId from "../app/(id)/error"
-import { LandingPage } from "../components/features/landing/landing-page"
-import { NotFoundPage } from "../components/features/landing/not-found-page"
-import { COPY, LANGS, SESSION, type Lang } from "../lib/landing/copy"
-import { leaves } from "./support"
+import { ART } from "../components/site/art-data"
+import { SOON } from "../components/site/parts"
+import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
+import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
+import { LANGS, otherLang, PAGES, pathOf } from "../lib/site/i18n"
+import { CLAIMS, NOT_CLAIMS } from "./claims"
+import { attrs, elementsWith, SITE, sentencesOf, textOf, withoutSoonBlocks } from "./site"
 
-const html = (lang: Lang) => renderToStaticMarkup(createElement(LandingPage, { lang }))
-const attrs = (markup: string, name: string) => [...markup.matchAll(new RegExp(`${name}="([^"]*)"`, "g"))].map((m) => m[1])
-const decode = (value: string) => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'")
+const page = (lang: "en" | "id", name: string) => SITE.find((p) => p.lang === lang && p.page === name)!
 
-describe("the landing page", () => {
-  it.each(LANGS)("has one h1 and no skipped heading level (%s)", (lang) => {
-    const markup = html(lang)
-    expect(markup.match(/<h1[ >]/g)).toHaveLength(1)
-    const levels = [...markup.matchAll(/<h([1-6])[ >]/g)].map((m) => Number(m[1]))
+describe("every page", () => {
+  it.each(SITE.map((p) => [p.path, p] as const))("has one h1 and no skipped heading level (%s)", (_path, p) => {
+    const levels = [...p.html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]))
+    expect(levels.filter((l) => l === 1)).toHaveLength(1)
     expect(levels[0]).toBe(1)
-    levels.forEach((level, index) => {
-      if (index > 0) expect(level - levels[index - 1], `heading ${index}`).toBeLessThanOrEqual(1)
-    })
+    for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1], `${p.path}: h${levels[i - 1]} then h${levels[i]}`).toBeLessThanOrEqual(1)
   })
 
-  it.each(LANGS)("has a section behind every link that points to one on the page (%s)", (lang) => {
-    const markup = html(lang)
-    const ids = new Set(attrs(markup, "id"))
-    const targets = attrs(markup, "href").filter((href) => href.startsWith("#"))
-    // The three header links, the three footer links and the hero button.
-    expect(targets.length).toBeGreaterThanOrEqual(7)
-    for (const target of targets) expect(ids.has(target.slice(1)), `${lang}: ${target}`).toBe(true)
-  })
-
-  it.each(LANGS)("has header items that jump to the sections of the page (%s)", (lang) => {
-    const nav = new RegExp('<nav class="kl-nav"[^>]*>([\\s\\S]*?)</nav>').exec(html(lang))?.[1] ?? ""
-    expect(attrs(nav, "href")).toEqual(["#today", "#plan", "#faq"])
-    const labels = Object.values(COPY[lang].header.nav)
-    for (const label of labels) expect(nav).toContain(`>${label}</a>`)
-  })
-
-  it.each(LANGS)("writes every aria-label in the language of the page (%s)", (lang) => {
-    const markup = html(lang)
-    const c = COPY[lang]
-    const allowed = new Set([c.header.homeLabel, c.header.navLabel, c.header.themeToLight, c.header.themeToDark, c.hero.sessionLabel])
-    const labels = attrs(markup, "aria-label").map(decode)
-    expect(labels.length).toBeGreaterThanOrEqual(4)
-    for (const label of labels) expect(allowed.has(label), `${lang}: ${label}`).toBe(true)
-    // None of them is the English text on the Indonesian page.
-    if (lang === "id") {
-      const english = new Set(
-        leaves(COPY.en)
-          .map(([, value]) => value)
-          .filter((value) => value !== COPY.id.header.otherLanguage.label),
-      )
-      for (const label of labels) expect(english.has(label), label).toBe(false)
+  it.each(SITE.map((p) => [p.path, p] as const))("links only to pages and sections that exist (%s)", (_path, p) => {
+    for (const href of attrs(p.html, "href")) {
+      if (/^https?:\/\//.test(href)) continue
+      const [path, hash] = href.split("#")
+      const target = path === "" ? p : SITE.find((q) => q.path === path)
+      expect(target, `${p.path}: ${href}`).toBeDefined()
+      if (hash && hash !== "main") expect(attrs(target!.html, "id"), `${p.path}: ${href}`).toContain(hash)
     }
   })
 
-  it.each(LANGS)("hides the $ prompt from assistive technology and has one for every command (%s)", (lang) => {
-    const markup = html(lang)
-    const prompts = markup.match(/<span class="kl-prompt"[^>]*>/g) ?? []
-    expect(prompts).toHaveLength(SESSION.filter((line) => line.kind === "cmd").length)
-    for (const tag of prompts) expect(tag).toContain('aria-hidden="true"')
-    // The prompt is not in the text of the command: the line starts with the command itself.
-    expect(markup).toContain('$ </span>git clone https://github.com/sgnd/zoyya.git')
+  it.each(SITE.map((p) => [p.path, p] as const))("writes no style attribute, no <style> and no inline handler (%s)", (_path, p) => {
+    // The Content-Security-Policy refuses all three (next.config.ts).
+    expect(p.html).not.toMatch(/<[a-z][^>]*\sstyle="/)
+    expect(p.html).not.toMatch(/<style\b/)
+    expect(p.html).not.toMatch(/<[a-z][^>]*\son[a-z]+="/)
   })
 
-  it.each(LANGS)("shows the session line by line, with the line that matters set apart (%s)", (lang) => {
-    const markup = html(lang)
-    const out = SESSION.filter((line) => line.kind === "out")
-    expect(markup.match(/<span class="kl-out[ "]/g)).toHaveLength(out.length)
-    expect(markup.match(/<span class="kl-out kl-out--key">/g)).toHaveLength(1)
-    expect(markup).toContain(`<span class="kl-out kl-out--key">${SESSION.find((line) => line.key)?.text}</span>`)
-    // A line is one text node: nothing splits a command or a line of output.
-    expect(markup).toContain('<span class="kl-line"><span class="kl-prompt" aria-hidden="true">$ </span>cd zoyya &amp;&amp; make build</span>')
-  })
-
-  it.each(LANGS)("puts the session in a box a keyboard can scroll, with a name (%s)", (lang) => {
-    const markup = html(lang)
-    expect(markup).toContain(`role="group" aria-label="${COPY[lang].hero.sessionLabel}"`)
-    expect(markup).toMatch(/<pre class="kl-code kl-code--session" tabindex="0">/)
-  })
-
-  it.each(LANGS)("leaves no raw backtick on the page (%s)", (lang) => {
-    expect(html(lang)).not.toContain("`")
-  })
-
-  it.each(LANGS)("sets the ledger of what exists apart from what does not, in text and not by colour (%s)", (lang) => {
-    const markup = html(lang)
-    expect(markup).toContain(`<h3>${COPY[lang].today.exists.title}</h3>`)
-    expect(markup).toContain(`<h3>${COPY[lang].today.missing.title}</h3>`)
-    expect(markup).toContain("kl-ledger__col--exists")
-    expect(markup).toContain("kl-ledger__col--missing")
-  })
-
-  it.each(LANGS)("shows in the ledger the line the program prints, once, beside the sentence that talks about it (%s)", (lang) => {
-    const markup = html(lang)
-    const proof = markup.match(/<code class="kl-proof">([^<]*)<\/code>/g) ?? []
-    expect(proof).toEqual([`<code class="kl-proof">${SESSION.find((line) => line.key)?.text}</code>`])
-    // It stands inside the item of the program, after its sentence and before the next item.
-    expect(markup).toMatch(new RegExp(`<dt>${COPY[lang].today.exists.items[1].title}</dt><dd>[^]*?<code class="kl-proof">[^]*?</dd></div>`))
-  })
-
-  it.each(LANGS)("is short: a hero, what exists, the plan and the questions, and nothing after them (%s)", (lang) => {
-    const markup = html(lang)
-    const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(markup)?.[1] ?? ""
-    expect(main.match(/<section\b/g)).toHaveLength(4)
-    expect(attrs(main, "id").sort()).toEqual(["faq", "plan", "today"])
-    expect(main.match(/<dt>/g)).toHaveLength(
-      COPY[lang].today.exists.items.length + COPY[lang].today.missing.items.length + COPY[lang].faq.items.length,
-    )
-    expect(COPY[lang].faq.items).toHaveLength(3)
-    // The page ends on the questions, then the footer: no closing band.
-    expect(markup).not.toContain("kl-band")
-    expect(markup.indexOf('id="faq"')).toBeGreaterThan(markup.indexOf('id="plan"'))
-  })
-
-  it.each(LANGS)("gives every link a name, and every link to another page the language it is in (%s)", (lang) => {
-    const markup = html(lang)
-    for (const m of markup.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)) {
-      const text = m[2].replace(/<[^>]*>/g, "").trim()
-      expect(text.length > 0 || /aria-label="[^"]+"/.test(m[1]), `an unnamed link: ${m[1]}`).toBe(true)
-    }
-    const other = COPY[lang].header.otherLanguage
-    // React writes the attribute as hrefLang; HTML does not care about the case.
-    expect(markup).toMatch(new RegExp(`<a href="${other.lang === "id" ? "/id" : "/"}" hreflang="${other.lang}" lang="${other.lang}"`, "i"))
-  })
-
-  it("has the switch to the other theme as a button with a name", () => {
-    for (const lang of LANGS) {
-      const button = /<button[^>]*kl-iconbtn[^>]*>/.exec(html(lang))?.[0] ?? ""
-      expect(button).toContain('type="button"')
-      expect(button).toContain("aria-label=")
+  it.each(SITE.map((p) => [p.path, p] as const))("names every picture by what it shows, and every image (%s)", (_path, p) => {
+    // a logo whose name stands in text beside it has an empty alt (the agent tiles); every other image is named
+    for (const m of p.html.matchAll(/<img\b[^>]*>/g)) expect(m[0], p.path).toMatch(/\salt="/)
+    for (const m of p.html.matchAll(/<div class="agent-tile"><span class="logo-chip"><img [^>]*alt="([^"]*)"[^>]*><\/span><b>([^<]+)<\/b>/g)) expect(m[1], m[2]).toBe("")
+    for (const m of p.html.matchAll(/<span class="logo-chip"><img [^>]*alt="([^"]*)"[^>]*><\/span>(?!<b>)/g)) expect(m[1].length, p.path).toBeGreaterThan(0)
+    for (const m of p.html.matchAll(/<svg\b[^>]*role="img"[^>]*>/g)) {
+      const label = /aria-label="([^"]+)"/.exec(m[0])?.[1] ?? ""
+      expect(label.length, `${p.path}: ${label}`).toBeGreaterThan(60)
+      expect(label, p.path).not.toMatch(/illustration|isometric drawing|ilustrasi/i)
     }
   })
 
-  it("uses plain anchors, so a click between / and /id is a full page load", () => {
-    expect(readFileSync("components/features/landing/landing-page.tsx", "utf8")).not.toMatch(/from "next\/link"/)
-  })
-
-  it("has no sign-in, no price, no form and no email field, because there is none", () => {
-    for (const lang of LANGS) {
-      const markup = html(lang)
-      expect(markup).not.toMatch(/<form|<input|<textarea|<select/i)
-      // The only mail link is the contact address in the footer.
-      expect(attrs(markup, "href").filter((href) => href.startsWith("mailto:"))).toEqual(["mailto:hi@efolusi.com"])
-      // No link or button leads to an account or a price. (The FAQ says in words that there is no sign-in.)
-      const labels = [...markup.matchAll(/<(a|button)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => m[2].replace(/<[^>]*>/g, "")).join("\n")
-      expect(labels).not.toMatch(/\bsign[ -]?(in|up)\b|\bpricing\b|\bprices?\b|\bharga\b|\bbuat akun\b|\bmasuk\b|\bakun\b/i)
-      expect(attrs(markup, "href").join("\n")).not.toMatch(/my\.efolusi\.com|sso\.efolusi\.com|pricing|\/login|\/signin/i)
+  it.each(SITE.map((p) => [p.path, p] as const))("gives every looping picture a pause control (%s)", (_path, p) => {
+    // WCAG 2.2.2: the flow lines loop; each picture that holds them has its own Pause motion button.
+    const looping = [...p.html.matchAll(/<div class="[^"]*\bflow\b[^"]*"[^>]*>/g)].map((m) => m[0])
+    const controlled = attrs(p.html, "aria-controls").filter((id) => id !== "mnav")
+    for (const div of looping) {
+      const id = /\sid="([^"]+)"/.exec(div)?.[1] ?? (div.includes("world") ? "world" : "")
+      expect(controlled, `${p.path}: ${div}`).toContain(id)
+    }
+    // The flow lines stop under the element the control names, whichever box of the picture that is (the hero's
+    // names its stage, which holds the flow): the design's own rule needed the flow box itself and missed it.
+    expect(readFileSync("components/site/site.css", "utf8")).toMatch(/\n  \.paused \.flow-line \{\s*animation-play-state: paused;/)
+    for (const id of controlled) {
+      const target = elementsWith(p.html, "id").find((e) => e.value === id)
+      expect(target?.inner ?? "", `${p.path}: #${id} holds no flow line`).toContain('class="flow-line"')
     }
   })
 
-  it("writes every style in a stylesheet: no style attribute, no inline <style>, no inline handler", () => {
-    for (const lang of LANGS) {
-      const markup = html(lang)
-      expect(markup).not.toMatch(/<[a-z][^>]*\sstyle="/)
-      expect(markup).not.toMatch(/<style\b/)
-      expect(markup).not.toMatch(/<[a-z][^>]*\son[a-z]+="/)
+  it("is the same page in both languages: the same elements in the same order", () => {
+    const shape = (html: string) => [...html.matchAll(/<([a-z0-9]+)\b/g)].map((m) => m[1]).join(" ")
+    for (const p of SITE.filter((q) => q.lang === "en")) expect(shape(page("id", p.page).html), p.page).toBe(shape(p.html))
+  })
+
+  it("names every control and landmark in the language of the page", () => {
+    const SAME = new Set(["Menu", "zoyya --help", "Terminal"])
+    for (const p of SITE.filter((q) => q.lang === "id")) {
+      const en = new Set(attrs(page("en", p.page).html, "aria-label"))
+      for (const label of attrs(p.html, "aria-label")) if (!SAME.has(label)) expect(en.has(label), `${p.path}: ${label}`).toBe(false)
+    }
+  })
+
+  it("links each page to the same page in the other language, marked with that language", () => {
+    for (const p of SITE) {
+      const other = otherLang(p.lang)
+      expect(p.html, p.path).toContain(`href="${pathOf(other, p.page)}" hrefLang="${other}" lang="${other}"`)
+    }
+    expect(SITE.map((p) => p.path).sort()).toEqual([...ALL_PATHS].sort())
+  })
+
+  it("names the holder of the site and of the command line in the footer, as the command line's README does", () => {
+    // efolusi/zoyya#9: the company holds the site; the free command line is © Sugeng Agung Suganda.
+    for (const p of SITE) {
+      const footer = textOf(/<footer[\s\S]*<\/footer>/.exec(p.html)?.[0] ?? "")
+      expect(footer, p.path).toContain(`© 2026 ${LEGAL_ENTITY}.`)
+      expect(footer, p.path).toContain(`© ${CLI_HOLDER}.`)
+    }
+  })
+
+  it("has the theme switch and the phone menu as buttons with a name, the menu tied to its panel", () => {
+    for (const p of SITE) {
+      expect(p.html).toMatch(/<button class="icon-btn theme-btn" type="button" aria-label="[^"]+"/)
+      expect(p.html).toMatch(/<button class="menu-btn" id="menu" type="button" aria-label="[^"]+" aria-expanded="false" aria-controls="mnav"/)
+      expect(p.html).toMatch(/<div class="mnav" id="mnav" hidden="">/)
     }
   })
 })
 
-describe("no source file writes a style attribute", () => {
-  // The Content-Security-Policy has `style-src 'self'`: a style attribute in the HTML is refused. The
-  // social card (lib/landing/og-card.tsx) is drawn to a PNG and never reaches the browser as HTML.
-  const FILES = [
-    "app/global-error.tsx",
-    "app/global-not-found.tsx",
-    "components/features/landing/error-body.tsx",
-    "components/features/landing/landing-page.tsx",
-    "components/features/landing/landing-theme-toggle.tsx",
-    "components/features/landing/not-found-page.tsx",
-    "components/features/landing/words.tsx",
-    "components/shared/app-providers.tsx",
-    "components/shared/brand-mark.tsx",
-    "components/shared/root-document.tsx",
-    "components/shared/theme-provider.tsx",
-  ]
+describe("the copy", () => {
+  const text = (lang: "en" | "id") => SITE.filter((p) => p.lang === lang).map((p) => textOf(p.html)).join("\n")
 
-  it.each(FILES)("%s has no style prop and no <style>", (file) => {
-    // Comments are not code: they may name what the file avoids.
-    const source = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
-    expect(source).not.toMatch(/\bstyle=\{|<style\b|dangerouslySetInnerHTML=\{\{ __html: `/)
+  it.each(LANGS)("has no em dash or en dash (%s)", (lang) => {
+    expect(text(lang)).not.toMatch(/[\u2013\u2014]/)
   })
 
-  it("lists every component file, so a new one is not skipped", async () => {
-    const { readdirSync } = await import("node:fs")
-    const all = ["components/features/landing", "components/shared"].flatMap((dir) =>
-      readdirSync(dir)
-        .filter((name) => name.endsWith(".tsx"))
-        .map((name) => `${dir}/${name}`),
-    )
-    for (const file of all) expect(FILES, file).toContain(file)
+  it.each(LANGS)("labels what is not built in its own language only (%s)", (lang) => {
+    expect(text(lang)).toContain(SOON[lang])
+    expect(text(lang)).not.toContain(SOON[otherLang(lang)])
+  })
+
+  it.each(LANGS)("uses no marketing buzzword and no word of an unfinished product (%s)", (lang) => {
+    const BUZZ = /\b(seamless\w*|powerful|revolutionary|cutting[- ]edge|next[- ]generation|effortless\w*|supercharge\w*|ai[- ]powered|game[- ]changer|world[- ]class)\b|revolusioner|canggih|terdepan|inovatif/i
+    // The product is shown as it will ship; a part not built yet carries "Coming soon" (owner's rule, 2026-12-22).
+    const UNFINISHED =
+      /\b(early|skeleton|in development|design stage|planned|roadmap|meant to|being built|not built|no date|beta)\b|tahap awal|masih awal|kerangka|rencana|sedang dibangun|belum dibangun|belum berfungsi/i
+    expect(text(lang)).not.toMatch(BUZZ)
+    expect(text(lang)).not.toMatch(UNFINISHED)
+  })
+
+  it.each(LANGS)("calls nothing a sample or planned, on the pages and in their titles and descriptions (%s)", (lang) => {
+    // Owner's audit of the live sites, 2026-12-23: a part not built yet says "Coming soon", nothing else. A price
+    // that is not set is said so in words, never shown as a "sample" number.
+    const meta = PAGES.map((page) => `${PAGE_META[page][lang].title}\n${PAGE_META[page][lang].description}`).join("\n")
+    for (const words of [text(lang), meta]) {
+      expect(words).not.toMatch(/\b(samples?|planned|plans? to|contoh|direncanakan)\b/i)
+      // nor that a price waits for a launch (owner, 2026-12-23): the Coming soon badge says it
+      expect(words).not.toMatch(/\bset when\b|\bships\b|\bditetapkan saat\b|\bdirilis\b/i)
+    }
+    for (const p of SITE.filter((q) => q.lang === lang)) expect(p.html, p.path).not.toMatch(/\$[1-9]|Rp\s?[1-9]/) // the free plan's $0 is a fact
+  })
+
+  it.each(LANGS)("has no waitlist, no sign-up and no form (%s)", (lang) => {
+    expect(text(lang)).not.toMatch(/wait ?list|daftar tunggu|sign[ -]?up|subscribe|newsletter|early access|akses awal|notify me|beritahu saya/i)
+    for (const p of SITE.filter((q) => q.lang === lang)) expect(p.html).not.toMatch(/<form\b|<input\b/)
+  })
+
+  it("says protect, secure, safe or block only in sentences read for it", () => {
+    // A firewall page that says "protects" or "blocks" before a line of it does is the worst thing it could
+    // say. Each sentence below was read against the command line: it names a tier or a page of the CLI's
+    // own words, says what zoyya does NOT protect against, or describes a part labelled Coming soon beside it.
+    // A new sentence with one of these words fails until it is read and added here.
+    const CLAIM = /\b(protect\w*|secur(e|es|ed|ity)|safe|safely|safety|guarantee\w*|prevent\w*|block\w*|shield\w*|defen[cs]e\w*|defend\w*|detect\w*|keeps? you|complete\w*|comprehensive|100%|bulletproof)\b/i
+    const READ = [
+      "Security", // the name of the page, in the menu and the footer
+      "zoyya security: an agent can help, never loosen", // the title of that page
+      "The zoyya safety tiers", // the CLI's own name for them
+      "Every command carries a safety tier.", // internal/tier
+      "Every rule, mode and safety tier", // what the free plan holds
+      "protected", // the name of a tier, printed by the CLI
+      "It changes a protected target.", // the CLI's tier sentence
+      "It turns off a check of zoyya. It needs a person's yes.", // ditto
+      "safety", // the name of a tier
+      "block-all", // the name of a mode, printed by the CLI
+      "block it and log it", // the silent-deny mode, labelled Coming soon
+      "block everything except the allow lists; goes back after 60 seconds unless you confirm", // block-all, labelled Coming soon
+      "The question at the moment of the connection, the map and the traffic chart on the Mac; blocklists on the phone.", // the apps, Coming soon
+      "iPhone and iPad: blocklists on the device", // ditto
+      "Blocklists and your own rules on the device; answer a question of your Mac.", // ditto
+      "Rules, profiles and blocklists in the app", // a fact of Little Snitch
+      "Read how zoyya keeps devices safe", // the link to the security page from the Office plan, Coming soon
+      "What zoyya does not protect against, so you can plan around it.", // the limits
+      "Report a flaw", // the link to SECURITY.md
+      "The docs and the security page hold the long ones.", // the name of the page
+      // the command line's own output, word for word (lib/cli/command-table.json)
+      "hostlist     Lists of blocked or allowed hosts: add, list, update, remove",
+      "silent-deny   block it and log it",
+      "block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm",
+    ]
+    const hits = SITE.filter((p) => p.lang === "en").flatMap((p) => sentencesOf(textOf(p.html)).filter((s) => CLAIM.test(s)).map((s) => `${p.path}: ${s}`))
+    const unread = [...new Set(hits.map((h) => h.replace(/^[^:]+: /, "")))].filter((s) => !READ.includes(s))
+    expect(unread).toEqual([])
   })
 })
 
-describe("the 404", () => {
-  it("is in English first and Indonesian second, marked with its language", () => {
-    const markup = renderToStaticMarkup(createElement(NotFoundPage))
-    expect(markup).toContain(COPY.en.notFound.title)
-    expect(markup).toContain(`<section class="kl-notice" lang="id">`)
-    expect(markup).toContain(COPY.id.notFound.title)
-    expect(markup).toContain('href="/"')
-    expect(markup).toContain('href="/id"')
+describe("what the pages say zoyya does", () => {
+  // The words of a claim. A sentence with one of them, outside a block labelled Coming soon, outside a code
+  // block and outside a link, is a claim about the command line as it is: test/claims.ts lists each with the
+  // words of the command line behind it (test/cli-source.test.ts finds those words at the pinned commit).
+  const CLAIM = /\b(allow\w*|deny|denies|denied|ask(s|ed)?|block\w*|decid\w*|enforc\w*|knows|sees|seen|records?|logs?|logged|prove[ns]?|proven|checks|checked|reads|hash\w*|tighten\w*|loosen\w*|watch\w*|shows|writes|refuse[sd]?|applies)\b/i
+
+  it("makes no claim that is not read against the command line", () => {
+    const unread = new Set<string>()
+    for (const p of SITE.filter((q) => q.lang === "en")) {
+      const html = withoutSoonBlocks(p.html)
+        .replace(/<(pre|code|a)\b[\s\S]*?<\/\1>/g, "")
+        .replace(/<span class="n">\d+<\/span>/g, "")
+        .replace(/<span class="chip/g, '\n<span class="chip')
+      for (const s of sentencesOf(textOf(html))) {
+        if (!CLAIM.test(s) || s.includes(SOON.en) || s in CLAIMS || s in NOT_CLAIMS) continue
+        unread.add(`${p.path}: ${s}`)
+      }
+    }
+    expect([...unread]).toEqual([])
+  })
+
+  it.each(SITE.map((p) => [p.path, p] as const))("labels every block it marks as not built yet (%s)", (_path, p) => {
+    // A block marked data-soon-block is left out of the claims check, so its Coming soon label must be in it.
+    for (const block of elementsWith(p.html, "data-soon-block")) expect(block.inner, `${p.path}: ${block.open}`).toContain("data-soon")
+  })
+
+  it("marks as not built the parts the command line has not built: zoyya run, the agents, the modes but one, the apps", () => {
+    const home = page("en", "home").html
+    const soon = (id: string) => (elementsWith(home, "id").find((e) => e.value === id)?.open ?? "").includes("data-soon-block")
+    expect(soon("run")).toBe(true)
+    expect(home).toMatch(/<div class="agents-copy" data-soon-block="">/)
+    expect(elementsWith(home, "data-mode").filter((m) => m.open.includes("data-soon-block")).map((m) => m.value)).toEqual(["silent-deny", "ask", "block-all"])
   })
 })
 
-describe("the error boundary of each language", () => {
-  it.each([
-    ["en", ErrorEn],
-    ["id", ErrorId],
-  ] as const)("says its message in its own language (%s)", (lang, Boundary) => {
-    const markup = renderToStaticMarkup(createElement(Boundary, { error: new Error("x"), reset: () => {} }))
-    expect(markup).toContain(COPY[lang].errors.title)
-    expect(markup).toContain(COPY[lang].errors.retry)
-    expect(markup).toContain(COPY[lang].errors.reload)
-    const other: Lang = lang === "en" ? "id" : "en"
-    expect(markup).not.toContain(COPY[other].errors.title)
+describe("the illustration and truth fixes of 2026-12-22", () => {
+  it.each(LANGS)("labels the question and the denial of the hero picture Coming soon, and shows only seen and logged as working (%s)", (lang) => {
+    const home = page(lang, "home").html
+    const chip = (name: string) => elementsWith(home, "data-chip").find((c) => c.value === name)?.inner ?? ""
+    expect(textOf(chip("ask"))).toContain(SOON[lang])
+    expect(textOf(chip("deny"))).toContain(SOON[lang])
+    expect(textOf(chip("seen"))).not.toContain(SOON[lang])
+    expect(textOf(chip("seen"))).toMatch(lang === "en" ? /seen, logged/ : /terlihat, tercatat/)
+    expect(textOf(chip("seen"))).not.toMatch(/allowed|diizinkan/)
   })
 
-  it("exists in each language group, so /id does not fall to the global one", () => {
-    expect(readFileSync("app/(en)/error.tsx", "utf8")).toContain('lang="en"')
-    expect(readFileSync("app/(id)/error.tsx", "utf8")).toContain('lang="id"')
+  it("draws the sensor without a red line or a ban sign: it only sees and logs", () => {
+    expect(ART.sensor.svg).not.toContain("var(--deny)")
+    expect(ART.sensor.svg).not.toContain("var(--ok)")
+    // the old web glyph: an ellipse crossed by one line, which read as a ban sign
+    expect(ART.sensor.svg).not.toMatch(/rx="8" ry="4\.6"/)
   })
 
-  it("has a global error screen that takes its few rules from a linked file", () => {
-    expect(readFileSync("app/global-error.tsx", "utf8")).toContain('import "./global-error.css"')
+  it("gives every firewall of the compare picture its gate, and the Z of zoyya only to zoyya's", () => {
+    // zoyya's gate carries the Z (four strokes in --z-mark); Little Snitch and LuLu get a gate of their own,
+    // neutral, with no mark: the picture must not draw the other two as zoyya installations.
+    expect(ART.compare.svg.match(/stroke="var\(--z-mark\)"/g)?.length).toBe(4)
+    expect(ART.compare.svg.match(/data-gate="neutral"/g)?.length).toBe(2)
+  })
+
+  it.each(LANGS)("labels the rule file block Coming soon (%s)", (lang) => {
+    const home = page(lang, "home").html
+    const at = home.indexOf("/etc/zoyya/rules.toml")
+    expect(textOf(home.slice(at, home.indexOf("<pre", at)))).toContain(SOON[lang])
   })
 })

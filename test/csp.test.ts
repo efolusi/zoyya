@@ -37,7 +37,13 @@ describe("the pages under the policy", () => {
   })
 
   it("has stylesheets that load nothing from another origin and no font or image from anywhere but the site", () => {
-    for (const file of ["app/globals.css", "app/global-error.css", "components/features/landing/landing.css"]) {
+    for (const file of [
+      "app/globals.css",
+      "app/global-error.css",
+      "components/site/site.css",
+      "public/assets/moments/letters-assemble/moment.css",
+      "public/assets/moments/iris-opens/moment.css",
+    ]) {
       expect(cssViolations(readFileSync(file, "utf8"), CSP, file), file).toEqual([])
     }
   })

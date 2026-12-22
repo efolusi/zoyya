@@ -3,7 +3,7 @@
  * broken by a narrow gap, a gate: one connection, stopped until someone decides. One colour,
  * 64 x 64, drawn in the family of the other product marks of efolusi/efolusi
  * (public/<product>.svg). The same path is in app/icon.svg and in the social card
- * (lib/landing/og-card.tsx); test/brand-mark.test.ts keeps the three equal.
+ * (lib/site/og-card.tsx); test/brand-mark.test.ts keeps the three equal.
  *
  * The mark has no file in efolusi/efolusi yet. Until it is added there (public/zoyya.svg), this is
  * the only copy of it.

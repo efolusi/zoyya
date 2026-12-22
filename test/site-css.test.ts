@@ -1,0 +1,82 @@
+import { readFileSync } from "node:fs"
+import { describe, expect, it } from "vitest"
+
+// Rules of the stylesheets that pin what the walk of 2026-12-22 found. Each was a fault in a real browser first.
+const css = readFileSync("components/site/site.css", "utf8")
+// Comments may name what a sheet leaves out; only the rules are read.
+const globals = readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
+
+/** The body of the first rule whose selector is exactly `selector`, inside an optional media query. */
+function rule(selector: string, media?: string): string {
+  const source = media ? (css.split(`@media ${media} {`)[1] ?? "") : css
+  const at = source.indexOf(`${selector} {`)
+  return at === -1 ? "" : source.slice(at, source.indexOf("}", at))
+}
+
+describe("the site's stylesheets", () => {
+  it("load Meridian's tokens and element defaults, not the 320 KB of every component", () => {
+    // components.css also removes the outline of parts the site never shows (dialog, input group), which the
+    // taste checker reads as a page that hides focus.
+    expect(globals).not.toMatch(/@import "@efolusi\/meridian\/styles\.css"|components\.css/)
+    for (const file of ["layers", "fonts", "colors", "typography", "spacing", "effects", "base"]) {
+      expect(globals).toContain(`@import "@efolusi/meridian/tokens/${file}.css";`)
+    }
+  })
+
+  it("hide the skip link until it has the focus, and ring it as every control is ringed", () => {
+    expect(rule(".skip-link.ef-skip")).toContain("clip-path: inset(50%)")
+    expect(rule(".skip-link.ef-skip:focus")).toContain("clip-path: none")
+    expect(rule(".skip-link.ef-skip:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
+  })
+
+  it("scroll without smoothing, as the approved design does, so a Tab lands on a control already in view", () => {
+    expect(globals + css).not.toMatch(/scroll-behavior:\s*smooth/)
+  })
+
+  it("ring the comparison table, which takes the focus so a keyboard can scroll it", () => {
+    expect(rule(".table-scroll:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
+  })
+
+  it("move the header links and buttons into the menu below 1000 px, where the Indonesian words do not fit", () => {
+    expect(rule(".nav-links,\n  .head-actions .hide-s", "(max-width: 999px)")).toContain("display: none")
+    expect(rule(".menu-btn", "(max-width: 999px)")).toContain("display: flex")
+    expect(rule(".mnav", "(min-width: 1000px)")).toContain("display: none")
+  })
+
+  it("let a code bar with a badge wrap on a phone, so the file name is not covered", () => {
+    expect(rule(".win .bar.bar--badge", "(max-width: 760px)")).toContain("flex-wrap: wrap")
+    expect(readFileSync("components/site/parts.tsx", "utf8")).toContain('className={badge ? "bar bar--badge" : "bar"}')
+  })
+
+  it("answer the pointer on the pause control, as on the other icon controls", () => {
+    // The walk's hover stills showed a Pause motion button that did not change under the pointer.
+    expect(css).toMatch(/\.icon-btn:hover,\s*\.menu-btn:hover,\s*\.pause:hover \{\s*border-color: var\(--text-muted\);/)
+  })
+
+  it("draw the primary button flat: no shadow at rest, on focus, in any size (owner, 2026-12-23)", () => {
+    expect(rule(".btn.btn-primary")).toContain("box-shadow: none")
+    expect(rule(".btn.btn-primary:focus-visible")).toContain("box-shadow: none")
+    expect(css).not.toMatch(/btn-primary[^{]*\{[^}]*box-shadow:(?!\s*none)/)
+  })
+
+  it("give the FAQ more room, lighter questions, no shadow, and a disclosure of about 180 ms", () => {
+    expect(rule(".faq-list")).toMatch(/--dur-disclosure: 180ms;[\s\S]*gap: var\(--space-4\)/)
+    expect(rule(".faq-list details")).toContain("box-shadow: none")
+    expect(rule(".faq-list summary")).toContain("font: var(--weight-medium)")
+    expect(css).toMatch(/details::details-content \{\s*transition:\s*block-size var\(--dur-disclosure\)/)
+  })
+
+  it("ring every focusable element the site's way, so the browser's own ring never shows", () => {
+    expect(rule(".zy :focus-visible,\n.btn.ef-btn:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
+    expect(rule('.zy [tabindex="-1"]:focus')).toContain("outline: none")
+  })
+
+  it("keep the numbered first steps flat, so they do not look like something to press", () => {
+    expect(rule(".step")).toContain("box-shadow: none")
+    expect(readFileSync("components/site/pages/docs.tsx", "utf8")).not.toMatch(/<a[^>]*className="[^"]*step/)
+  })
+
+  it("keep each pause control inside its picture", () => {
+    expect(rule(".pic > .pause")).toMatch(/right: 32px;\s*bottom: 32px;/)
+  })
+})

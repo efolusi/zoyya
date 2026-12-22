@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { CHECKED_COMMIT, CHECKED_COMMIT_FULL } from "../lib/landing/copy"
+import PIN from "../cli-version.json"
 import { CI_WORKFLOW, haveCli, mustHaveCli } from "./cli-checkout"
 
-// CI checks the command line out at the commit the page names, so the tests that read its Go source
-// run on every pull request and a change in the command line is seen. The step must name the full
-// commit, and that commit must be the one the page says it was checked against.
+// CI checks the command line out at the commit cli-version.json pins, so the tests that read its Go
+// source run on every pull request and a change in the command line is seen. The step must name the full
+// commit, and that commit must be the pinned one.
 const ci = readFileSync(".github/workflows/ci.yml", "utf8")
 const deploy = readFileSync(".github/workflows/deploy.yml", "utf8")
 
@@ -16,12 +16,12 @@ const checkout = steps.find((step) => /repository:\s*sgnd\/zoyya\b/.test(step)) 
 const testStep = steps.find((step) => /run:\s*pnpm test\b/.test(step)) ?? ""
 
 describe("the CI step that checks out the command line", () => {
-  it("checks out sgnd/zoyya at a full commit that starts with the one the page names", () => {
+  it("checks out sgnd/zoyya at the full commit cli-version.json pins", () => {
     expect(checkout, "no checkout step of sgnd/zoyya in ci.yml").not.toBe("")
     const ref = /ref:\s*([0-9a-f]{40})\s*$/m.exec(checkout)?.[1]
     expect(ref, "ref must be a full 40-character commit").toBeDefined()
-    expect(ref!.startsWith(CHECKED_COMMIT), `${ref} does not start with ${CHECKED_COMMIT}`).toBe(true)
-    expect(ref).toBe(CHECKED_COMMIT_FULL)
+    expect(PIN.repository).toBe("sgnd/zoyya")
+    expect(ref).toBe(PIN.commit)
   })
 
   it("pins every action by its commit and keeps no credentials in the checkout", () => {
@@ -71,6 +71,16 @@ describe("the workflows", () => {
     expect(deploy).toContain("github.repository == 'efolusi/zoyya'")
     expect(deploy).toContain("environment: production")
     expect(deploy).toContain("group: zoyya-deploy")
+  })
+
+  it("check after a deploy that the first request of each page is the new page, with the page cache rule", () => {
+    const step = stepsOf(deploy).find((s) => /name: Check that the new pages are served at once/.test(s)) ?? ""
+    expect(step, "no check step after the deploy").not.toBe("")
+    expect(stepsOf(deploy).indexOf(step)).toBeGreaterThan(stepsOf(deploy).findIndex((s) => /opennextjs-cloudflare deploy/.test(s)))
+    expect(step).toContain('\\"release\\":\\"$GITHUB_SHA\\"')
+    expect(step).toContain('<meta name=\\"release\\" content=\\"$GITHUB_SHA\\"')
+    expect(step).toContain("cache-control: public, max-age=0, must-revalidate")
+    for (const path of ["/", "/id", "/pricing", "/docs"]) expect(step).toMatch(new RegExp(`for path in [^\\n]*${path.replace("/", "\\/")}( |;)`))
   })
 
   it("run the checks of the site, on a GitHub-hosted runner", () => {

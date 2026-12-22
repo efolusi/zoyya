@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest"
 import { THEME_STORAGE_KEY } from "../lib/theme"
 
 // The answer "What does this site store on my device?" says: no form, no sign-in, no cookies, and
-// the only thing stored is the light or dark choice. The text of the answer is held word for word
-// in test/facts.ts (checked by test/copy.test.ts). These tests read the source of the site, so the
+// the only thing stored is the light or dark choice. These tests read the source of the site, so the
 // answer cannot stay once the code does something else.
 
 const ROOTS = ["app", "components", "lib"]
@@ -76,10 +75,16 @@ describe("what the site stores on a device", () => {
     }
   })
 
-  it("sends nothing from the page to another host: no fetch, no beacon, no analytics script", () => {
+  it("sends nothing from its own code: no fetch, no beacon, no analytics script (Cloudflare adds its Web Analytics beacon itself)", () => {
     for (const [path, code] of files) {
       if (path === "next.config.ts") continue
       expect(code, path).not.toMatch(/\bfetch\s*\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|<script[^>]*\ssrc=|gtag|plausible|posthog|mixpanel/i)
+    }
+    // The one script file a page loads is the moments module of the home page, from the site itself.
+    expect(readFileSync("components/site/controls.tsx", "utf8")).toContain('export const MOMENTS_SRC = "/assets/moments/moments.js"')
+    for (const file of ["moments.js", "lib.js", "letters-assemble/moment.js", "iris-opens/moment.js"]) {
+      const code = readFileSync(join("public/assets/moments", file), "utf8")
+      expect(code, file).not.toMatch(/\bfetch\s*\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|https?:\/\//)
     }
   })
 })

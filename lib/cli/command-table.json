@@ -1,0 +1,690 @@
+{
+  "repository": "sgnd/zoyya",
+  "commit": "158fc965f54eda0bdf430daba3c721f9b1107efc",
+  "globalFlags": [
+    "output",
+    "help",
+    "yes",
+    "allow-dangerous",
+    "reveal"
+  ],
+  "commands": [
+    {
+      "command": "status",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "config show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "config get",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "config set",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "run",
+      "flags": [
+        "allow",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.4.0"
+    },
+    {
+      "command": "export",
+      "flags": [
+        "only",
+        "kind"
+      ],
+      "tier": "read",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "import",
+      "flags": [
+        "format",
+        "only",
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "update",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "version",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "schema",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "doctor",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "service install",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "service uninstall",
+      "flags": [
+        "keep-data",
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "service start",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "service stop",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "service read",
+      "flags": [
+        "debug",
+        "follow",
+        "since",
+        "until"
+      ],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "connection list",
+      "flags": [
+        "follow",
+        "group",
+        "find",
+        "direction",
+        "denied",
+        "since",
+        "until",
+        "focus",
+        "hide-self",
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "connection show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "connection traffic list",
+      "flags": [
+        "group",
+        "since",
+        "until",
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "connection capture start",
+      "flags": [
+        "via",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "connection capture stop",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "connection capture list",
+      "flags": [
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "connection capture remove",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "request list",
+      "flags": [
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.3.0"
+    },
+    {
+      "command": "request allow",
+      "flags": [
+        "scope",
+        "expires",
+        "children",
+        "profile",
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.3.0"
+    },
+    {
+      "command": "request deny",
+      "flags": [
+        "scope",
+        "expires",
+        "children",
+        "profile",
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.3.0"
+    },
+    {
+      "command": "request shell",
+      "flags": [],
+      "tier": "person",
+      "release": "v0.3.0"
+    },
+    {
+      "command": "rule create",
+      "flags": [
+        "connection",
+        "program",
+        "via",
+        "children",
+        "identity",
+        "signed",
+        "owner",
+        "direction",
+        "host",
+        "ip",
+        "net",
+        "match",
+        "port",
+        "protocol",
+        "action",
+        "expires",
+        "priority",
+        "protected",
+        "profile",
+        "group",
+        "note",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "rule edit",
+      "flags": [
+        "off",
+        "program",
+        "via",
+        "children",
+        "identity",
+        "signed",
+        "owner",
+        "direction",
+        "host",
+        "ip",
+        "net",
+        "match",
+        "port",
+        "protocol",
+        "action",
+        "expires",
+        "priority",
+        "protected",
+        "profile",
+        "group",
+        "note",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "rule list",
+      "flags": [
+        "kind",
+        "find",
+        "usage",
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "rule show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "rule remove",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "rule check",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.2.0"
+    },
+    {
+      "command": "rule group create",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "rule group add",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "rule group edit",
+      "flags": [
+        "off",
+        "add-profile",
+        "rm-profile",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "rule group list",
+      "flags": [
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "rule group show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "rule group rename",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "rule group remove",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "rule group update",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile create",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile edit",
+      "flags": [
+        "add-group",
+        "rm-group",
+        "protected",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile list",
+      "flags": [
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile rename",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile remove",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile network list",
+      "flags": [
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile network show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile network edit",
+      "flags": [
+        "profile",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "profile network remove",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "person",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "hostlist add",
+      "flags": [
+        "kind",
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "hostlist list",
+      "flags": [
+        "kind",
+        "available",
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "hostlist show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "hostlist remove",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "hostlist update",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.5.0"
+    },
+    {
+      "command": "dns status",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "dns list",
+      "flags": [
+        "since",
+        "until",
+        "find",
+        "follow",
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "agent skill install",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "agent skill uninstall",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "agent mcp start",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "agent mcp stop",
+      "flags": [
+        "dry-run"
+      ],
+      "tier": "change",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "audit list",
+      "flags": [
+        "since",
+        "until",
+        "who",
+        "limit"
+      ],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "audit show",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    },
+    {
+      "command": "audit export",
+      "flags": [
+        "since",
+        "until"
+      ],
+      "tier": "read",
+      "release": "v0.6.0"
+    },
+    {
+      "command": "audit check",
+      "flags": [],
+      "tier": "read",
+      "release": "v0.1.0"
+    }
+  ],
+  "built": [
+    "version",
+    "schema",
+    "status",
+    "doctor",
+    "config show",
+    "config get",
+    "config set"
+  ],
+  "exits": {
+    "CANCELLED": 1,
+    "NOT_BUILT": 1,
+    "TIER_MISSING": 1,
+    "USAGE": 2,
+    "RULE_INVALID": 2,
+    "LIST_INVALID": 2,
+    "PROGRAM_INVALID": 2,
+    "PLATFORM_UNSUPPORTED": 2,
+    "NOTIFICATION_UNSUPPORTED": 2,
+    "CONFIG_INVALID": 2,
+    "AUDIT_INVALID": 2,
+    "RULE_NOT_FOUND": 3,
+    "PROFILE_NOT_FOUND": 3,
+    "REQUEST_NOT_FOUND": 3,
+    "CONNECTION_NOT_FOUND": 3,
+    "HOSTLIST_NOT_FOUND": 3,
+    "GROUP_NOT_FOUND": 3,
+    "SENSOR_MISSING": 3,
+    "SERVICE_UNREACHABLE": 4,
+    "LIST_UNREACHABLE": 4,
+    "SERVICE_DENIED": 5,
+    "LIST_FAILED": 5,
+    "LOG_FAILED": 5,
+    "ADMIN_REQUIRED": 6,
+    "NEEDS_PERSON": 6,
+    "PROTECTED_TARGET": 6,
+    "POLICY_BLOCKED": 6,
+    "SAFETY_SETTING": 6,
+    "CONFIRM_REQUIRED": 6,
+    "SERVICE_TIMEOUT": 7,
+    "ROLLBACK_TIMEOUT": 7,
+    "RULE_EXISTS": 8,
+    "PROFILE_EXISTS": 8,
+    "RULE_IN_USE": 8,
+    "RULE_CHANGED": 8
+  },
+  "ruleKeys": [
+    "mode",
+    "id",
+    "program",
+    "group",
+    "via",
+    "children",
+    "identity",
+    "signed",
+    "owner",
+    "direction",
+    "host",
+    "match",
+    "ip",
+    "net",
+    "port",
+    "protocol",
+    "action",
+    "expires",
+    "enabled",
+    "priority",
+    "protected",
+    "profile",
+    "note"
+  ],
+  "ruleActions": [
+    "allow",
+    "deny",
+    "ask",
+    "hide",
+    "notify"
+  ],
+  "tiers": {
+    "read": "It only looks. An agent may run it.",
+    "change": "It can be undone, or it only tightens. An agent may run it.",
+    "protected": "It changes a protected target. It needs a person's yes.",
+    "dangerous": "It cannot be undone. It needs a person's yes.",
+    "safety": "It turns off a check of zoyya. It needs a person's yes.",
+    "person": "Only a person runs it. No flag opens it for an agent."
+  },
+  "help": "usage: zoyya <command> [flags]\n\nA per-program firewall and network monitor\n\nStart here:\n  zoyya service install\n  zoyya status\n  zoyya connection list --follow\n  zoyya config set mode\n  zoyya rule create\n\nBuilt-in:\n  status       Show the state of zoyya now\n  config       Settings of zoyya: show, get, set\n  run          Run a command that may reach only the hosts you name\n  export       Write the configuration to a file\n  import       Load a file of rules or settings (person only)\n  update       Update zoyya to the newest version\n  version      Show the zoyya version\n  schema       Print every command with its flags and safety tier\n\nzoyya's own:\n  service      The service on this computer: install, start, stop, read log\n  connection   Connections zoyya has seen: list, show, record traffic\n  request      Questions that wait for an answer: list, allow, deny\n  rule         Rules for programs and hosts: create, edit, list, check\n  profile      Named rule sets: create, edit, list, show\n  hostlist     Lists of blocked or allowed hosts: add, list, update, remove\n  dns          Encrypted DNS: the resolvers and the lookups\n\nAbout zoyya:\n  agent        AI agent support: install the skill, run the MCP server\n  audit        The record of every change: list, show, export, check\n  doctor       Check the installation and say how to fix it\n\nRun `zoyya COMMAND --help` for the next words of a command.",
+  "outputs": {
+    "zoyya config set mode": "mode: What zoyya does with a connection that no rule decides\n  silent-allow  let it pass and log it\n  silent-deny   block it and log it\n  ask           hold it and ask you\n  block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm\nafter install: silent-allow",
+    "zoyya version, piped": "{\"ok\":true,\"command\":\"version\",\"data\":{\"version\":\"dev\"},\"meta\":{\"contract\":1,\"version\":\"dev\",\"duration_ms\":0}}"
+  }
+}
