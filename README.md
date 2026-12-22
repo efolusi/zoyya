@@ -75,6 +75,14 @@ its stylesheets against the Content-Security-Policy (`ZOYYA_BUILD_DIR=.open-next
 every step; `next.config.ts` inlines it at build time. A build outside CI says `"release":"dev"`. Every page names the
 same commit in `<meta name="release">`.
 
+## Analytics
+
+Cloudflare Web Analytics is on, the one analytics of Efolusi web pages (cookieless, no personal data, no other
+tracker). Cloudflare adds its beacon to each page; the Content-Security-Policy allows its script host
+(`static.cloudflareinsights.com`) and its report address (`/cdn-cgi/rum` on the site, or `cloudflareinsights.com`). The
+site's own code sends nothing. The beacon loads after the `load` event and may keep the network busy for a moment:
+checks of the site wait for `load`, not for network idle.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the

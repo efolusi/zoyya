@@ -89,7 +89,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
                 <Soon lang={lang} />
               </div>
               <div className="price price-later">
-                <span>{t("The price is set when the plan ships.", "Harganya ditetapkan saat paket ini dirilis.")}</span>
+                <span>{t("Adds the apps and sync to the free plan.", "Menambahkan aplikasi dan sinkronisasi ke paket gratis.")}</span>
               </div>
               <ul className="list-check">
                 {(
@@ -120,7 +120,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
                 <Soon lang={lang} />
               </div>
               <div className="price price-later">
-                <span>{t("The price is set when the plan ships.", "Harganya ditetapkan saat paket ini dirilis.")}</span>
+                <span>{t("Adds the company's devices to one rule set.", "Menambahkan perangkat perusahaan ke satu set aturan.")}</span>
               </div>
               <ul className="list-check">
                 {(
@@ -146,8 +146,8 @@ export function PricingPage({ lang }: { lang: Lang }) {
           <p className="note">
             <I name="info" size={16} />
             {t(
-              "The paid plan is Coming soon; its prices are set when it ships.",
-              "Paket berbayar segera hadir; harganya ditetapkan saat paket itu dirilis.",
+              "The paid plan is Coming soon.",
+              "Paket berbayar segera hadir.",
             )}
           </p>
         </div>

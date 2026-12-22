@@ -251,14 +251,12 @@ h2 + .t-lead,
   width: 16px;
   height: 16px;
 }
+/* the primary button is flat: no shadow in any state or size (owner, 2026-12-23) */
 .btn.btn-primary {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 1px 2px rgba(46, 41, 34, 0.12),
-    0 6px 16px rgba(60, 65, 16, 0.22);
+  box-shadow: none;
 }
 .btn.btn-secondary {
   background: var(--surface-card);
@@ -269,19 +267,21 @@ h2 + .t-lead,
 .btn.ef-btn:not(:disabled):active {
   transform: scale(0.96);
 }
-.zy :is(a, button, summary):focus-visible,
+/* One focus ring for everything that can take the focus, so no browser ring (blue) shows anywhere, also after
+   ArrowDown. An element that only receives the focus from a script (<main> after the skip link) shows none. */
+.zy :focus-visible,
 .btn.ef-btn:focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
+}
+.zy [tabindex="-1"]:focus {
+  outline: none;
 }
 .btn.btn-secondary:focus-visible {
   box-shadow: none;
 }
 .btn.btn-primary:focus-visible {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 1px 2px rgba(46, 41, 34, 0.12),
-    0 6px 16px rgba(60, 65, 16, 0.22);
+  box-shadow: none;
 }
 @media (hover: hover) {
   .btn.btn-primary:hover {
@@ -1296,15 +1296,34 @@ h2 + .t-lead,
   height: 320px;
   margin-top: 40px;
 }
+/* FAQ (owner, 2026-12-23): more room between the questions, lighter type, no shadow, and the answer opens and
+   closes in about 180 ms */
 .faq-list {
+  --dur-disclosure: 180ms;
   grid-column: 7 / span 6;
   display: grid;
-  gap: 12px;
+  gap: var(--space-4);
 }
 .faq-list details {
   background: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: 16px;
+  box-shadow: none;
+  interpolate-size: allow-keywords;
+}
+.faq-list details::details-content {
+  block-size: 0;
+  overflow: clip;
+}
+.faq-list details[open]::details-content {
+  block-size: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq-list details::details-content {
+    transition:
+      block-size var(--dur-disclosure) var(--ease-enter),
+      content-visibility var(--dur-disclosure) var(--ease-enter) allow-discrete;
+  }
 }
 .faq-list summary {
   list-style: none;
@@ -1315,7 +1334,7 @@ h2 + .t-lead,
   gap: 16px;
   min-height: 64px;
   padding: 12px 24px;
-  font: 600 var(--text-lg) / 1.35 var(--font-sans);
+  font: var(--weight-medium) var(--text-lg) / 1.35 var(--font-sans);
 }
 .faq-list summary::-webkit-details-marker {
   display: none;
@@ -1323,7 +1342,7 @@ h2 + .t-lead,
 .faq-list summary svg {
   flex-shrink: 0;
   color: var(--text-muted);
-  transition: transform var(--dur-base) var(--ease-enter);
+  transition: transform var(--dur-disclosure) var(--ease-enter);
 }
 .faq-list details[open] summary svg {
   transform: rotate(180deg);
@@ -1394,7 +1413,7 @@ h2 + .t-lead,
   font-size: var(--text-md);
   color: var(--text-muted);
 }
-/* a paid plan has no price yet: the sentence stands where the number will be, as tall as the number */
+/* a paid plan has no price yet: one line of what it adds stands where the number will be, as tall as the number */
 .plan .price-later {
   min-height: 44px;
   align-items: center;
@@ -1573,12 +1592,15 @@ h2 + .t-lead,
   display: grid;
   gap: 12px;
 }
+/* the five first commands are a numbered list, not links: flat rows with no shadow, so they do not look like
+   something to press */
 .step {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
   gap: 16px;
   align-items: center;
   padding: 16px 24px;
+  box-shadow: none;
 }
 .step .n {
   width: 40px;

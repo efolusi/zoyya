@@ -124,7 +124,11 @@ describe("the copy", () => {
     // Owner's audit of the live sites, 2026-12-23: a part not built yet says "Coming soon", nothing else. A price
     // that is not set is said so in words, never shown as a "sample" number.
     const meta = PAGES.map((page) => `${PAGE_META[page][lang].title}\n${PAGE_META[page][lang].description}`).join("\n")
-    for (const words of [text(lang), meta]) expect(words).not.toMatch(/\b(samples?|planned|plans? to|contoh|direncanakan)\b/i)
+    for (const words of [text(lang), meta]) {
+      expect(words).not.toMatch(/\b(samples?|planned|plans? to|contoh|direncanakan)\b/i)
+      // nor that a price waits for a launch (owner, 2026-12-23): the Coming soon badge says it
+      expect(words).not.toMatch(/\bset when\b|\bships\b|\bditetapkan saat\b|\bdirilis\b/i)
+    }
     for (const p of SITE.filter((q) => q.lang === lang)) expect(p.html, p.path).not.toMatch(/\$[1-9]|Rp\s?[1-9]/) // the free plan's $0 is a fact
   })
 

@@ -75,7 +75,7 @@ describe("what the site stores on a device", () => {
     }
   })
 
-  it("sends nothing from the page to another host: no fetch, no beacon, no analytics script", () => {
+  it("sends nothing from its own code: no fetch, no beacon, no analytics script (Cloudflare adds its Web Analytics beacon itself)", () => {
     for (const [path, code] of files) {
       if (path === "next.config.ts") continue
       expect(code, path).not.toMatch(/\bfetch\s*\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|<script[^>]*\ssrc=|gtag|plausible|posthog|mixpanel/i)

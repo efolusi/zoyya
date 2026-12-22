@@ -53,6 +53,29 @@ describe("the site's stylesheets", () => {
     expect(css).toMatch(/\.icon-btn:hover,\s*\.menu-btn:hover,\s*\.pause:hover \{\s*border-color: var\(--text-muted\);/)
   })
 
+  it("draw the primary button flat: no shadow at rest, on focus, in any size (owner, 2026-12-23)", () => {
+    expect(rule(".btn.btn-primary")).toContain("box-shadow: none")
+    expect(rule(".btn.btn-primary:focus-visible")).toContain("box-shadow: none")
+    expect(css).not.toMatch(/btn-primary[^{]*\{[^}]*box-shadow:(?!\s*none)/)
+  })
+
+  it("give the FAQ more room, lighter questions, no shadow, and a disclosure of about 180 ms", () => {
+    expect(rule(".faq-list")).toMatch(/--dur-disclosure: 180ms;[\s\S]*gap: var\(--space-4\)/)
+    expect(rule(".faq-list details")).toContain("box-shadow: none")
+    expect(rule(".faq-list summary")).toContain("font: var(--weight-medium)")
+    expect(css).toMatch(/details::details-content \{\s*transition:\s*block-size var\(--dur-disclosure\)/)
+  })
+
+  it("ring every focusable element the site's way, so the browser's own ring never shows", () => {
+    expect(rule(".zy :focus-visible,\n.btn.ef-btn:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
+    expect(rule('.zy [tabindex="-1"]:focus')).toContain("outline: none")
+  })
+
+  it("keep the numbered first steps flat, so they do not look like something to press", () => {
+    expect(rule(".step")).toContain("box-shadow: none")
+    expect(readFileSync("components/site/pages/docs.tsx", "utf8")).not.toMatch(/<a[^>]*className="[^"]*step/)
+  })
+
   it("keep each pause control inside its picture", () => {
     expect(rule(".pic > .pause")).toMatch(/right: 32px;\s*bottom: 32px;/)
   })
