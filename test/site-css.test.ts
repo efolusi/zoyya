@@ -48,6 +48,11 @@ describe("the site's stylesheets", () => {
     expect(readFileSync("components/site/parts.tsx", "utf8")).toContain('className={badge ? "bar bar--badge" : "bar"}')
   })
 
+  it("answer the pointer on the pause control, as on the other icon controls", () => {
+    // The walk's hover stills showed a Pause motion button that did not change under the pointer.
+    expect(css).toMatch(/\.icon-btn:hover,\s*\.menu-btn:hover,\s*\.pause:hover \{\s*border-color: var\(--text-muted\);/)
+  })
+
   it("keep each pause control inside its picture", () => {
     expect(rule(".pic > .pause")).toMatch(/right: 32px;\s*bottom: 32px;/)
   })

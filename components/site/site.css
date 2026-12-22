@@ -540,7 +540,8 @@ h2 + .t-lead,
 }
 @media (hover: hover) {
   .icon-btn:hover,
-  .menu-btn:hover {
+  .menu-btn:hover,
+  .pause:hover {
     border-color: var(--text-muted);
   }
 }
@@ -751,6 +752,9 @@ h2 + .t-lead,
 .pause svg {
   width: 16px;
   height: 16px;
+}
+.pause {
+  transition: border-color var(--dur-fast);
 }
 /* Under reduced motion nothing loops, so there is nothing to pause. */
 @media (prefers-reduced-motion: reduce) {
