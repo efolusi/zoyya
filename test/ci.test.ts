@@ -74,7 +74,7 @@ describe("the workflows", () => {
   })
 
   it("check after a deploy that each page is the new page, with the page cache rule (test/check-deploy.test.ts)", () => {
-    const step = stepsOf(deploy).find((s) => /name: Check that the new pages are served at once/.test(s)) ?? ""
+    const step = stepsOf(deploy).find((s) => /name: Check that the new pages are served$/m.test(s)) ?? ""
     expect(step, "no check step after the deploy").not.toBe("")
     expect(stepsOf(deploy).indexOf(step)).toBeGreaterThan(stepsOf(deploy).findIndex((s) => /opennextjs-cloudflare deploy/.test(s)))
     expect(step).toMatch(/run: node tools\/check-deploy\.mjs https:\/\/zoyya\.efolusi\.com "\$GITHUB_SHA"\s*$/)

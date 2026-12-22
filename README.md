@@ -94,7 +94,10 @@ serve the old page once more after a deploy. `worker.ts` wraps OpenNext's Worker
 its own rule, and those under `/_next/static` change their names with their content.
 
 After the deploy, `tools/check-deploy.mjs` waits until `/healthz` names the tag's commit, then reads `/`, `/id`,
-`/pricing` and `/docs` until each is the page of that commit, and checks that each has that rule. A new deployment
+`/pricing` and `/docs` until each is the page of that commit, and checks that each has that rule. It tries each
+address 30 times, 5 s apart; an error answer or a failed request is tried again within that wait. A new deployment
 takes up to a few seconds to reach every Cloudflare location, and until then a request may still be answered by the
 version before ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)), so
-one new `/healthz` does not make the next page new. A page that stays old fails the deploy.
+one new `/healthz` does not make the next page new. A page that stays old fails the deploy, naming the path and its
+last answer or error. A page with `Cf-Cache-Status` `HIT`, `STALE`, `UPDATING` or `REVALIDATED` fails at once: a
+Cloudflare cache answered it, not the Worker.

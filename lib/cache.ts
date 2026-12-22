@@ -9,8 +9,8 @@
  *
  * Cloudflare itself keeps no copy of a Worker's answer (no `cache` block in wrangler.jsonc, no Cf-Cache-Status
  * on a page). A page that is still the old one in the first seconds after a deploy comes from the version
- * before, which some locations still run until the deployment has reached them (version skew); the deploy
- * check waits that out (tools/check-deploy.mjs).
+ * before, which some locations still run until the deployment has reached them (version skew). The deploy
+ * check waits that out, and fails a page a Cloudflare cache answered (tools/check-deploy.mjs).
  */
 export const PAGE_CACHE_CONTROL = "public, max-age=0, must-revalidate"
 

@@ -40,7 +40,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # /healthz must name this commit, then each page must be the page of this commit, with the page cache
-      # rule of lib/cache.ts (tools/check-deploy.mjs, tested in test/check-deploy.test.ts).
-      - name: Check that the new pages are served at once
+      # /healthz must name this commit, then each page must become the page of this commit within the wait (a
+      # new deployment takes a few seconds to reach every location), with the page cache rule of lib/cache.ts
+      # and no Cloudflare cache in front (tools/check-deploy.mjs, tested in test/check-deploy.test.ts).
+      - name: Check that the new pages are served
         run: node tools/check-deploy.mjs https://zoyya.efolusi.com "$GITHUB_SHA"
