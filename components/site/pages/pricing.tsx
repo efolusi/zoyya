@@ -12,7 +12,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display enter">{t("zoyya pricing: free on your own computer", "Harga zoyya: gratis di komputer Anda sendiri")}</h1>
+            <h1 className="t-display">{t("zoyya pricing: free on your own computer", "Harga zoyya: gratis di komputer Anda sendiri")}</h1>
             <p className="t-lead enter">
               {t(
                 "The command line and its service cost nothing, for any purpose, at home or at work. The apps and zoyya Cloud are the paid plan.",

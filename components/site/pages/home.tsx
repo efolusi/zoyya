@@ -53,7 +53,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="hero" data-enter="">
         <div className="wrap grid">
           <div className="hero-copy hero-text">
-            <h1 className="t-display enter">{t("The per-program firewall for you and your AI agents", "Firewall per program untuk Anda dan agen AI Anda")}</h1>
+            <h1 className="t-display">{t("The per-program firewall for you and your AI agents", "Firewall per program untuk Anda dan agen AI Anda")}</h1>
             <p className="t-lead enter">
               {t(
                 "zoyya sees which program talks to which host and writes each connection down. Allow, deny or ask for each one: Coming soon. From the command line, on your own computer, with one rule file you can read.",

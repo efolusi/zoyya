@@ -39,7 +39,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display enter">{t("zoyya docs, from the first command on", "Dokumentasi zoyya, dari perintah pertama")}</h1>
+            <h1 className="t-display">{t("zoyya docs, from the first command on", "Dokumentasi zoyya, dari perintah pertama")}</h1>
             <p className="t-lead enter">
               {t("Ask any level of zoyya for its next words with --help. These pages hold the rest.", "Tanyakan kata berikutnya di tingkat mana pun di zoyya dengan --help. Halaman ini memuat sisanya.")}
             </p>

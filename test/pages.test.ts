@@ -18,6 +18,13 @@ describe("every page", () => {
     for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1], `${p.path}: h${levels[i - 1]} then h${levels[i]}`).toBeLessThanOrEqual(1)
   })
 
+  it.each(SITE.map((p) => [p.path, p] as const))("shows its h1 from the first frame, outside the entrance (%s)", (_path, p) => {
+    // The h1 is the phone LCP element: faded in from opacity 0, it put LCP near 4 s. The lines below it keep the entrance.
+    const h1 = /<h1\b[^>]*>/.exec(p.html)?.[0] ?? ""
+    expect(h1, p.path).not.toMatch(/\bclass="[^"]*\benter(-art)?\b/)
+    expect(p.html, p.path).toMatch(/<[a-z]+ class="[^"]*\benter\b/)
+  })
+
   it.each(SITE.map((p) => [p.path, p] as const))("links only to pages and sections that exist (%s)", (_path, p) => {
     for (const href of attrs(p.html, "href")) {
       if (/^https?:\/\//.test(href)) continue

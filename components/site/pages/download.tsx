@@ -12,7 +12,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display enter">{t("Get the zoyya command line", "Dapatkan baris perintah zoyya")}</h1>
+            <h1 className="t-display">{t("Get the zoyya command line", "Dapatkan baris perintah zoyya")}</h1>
             <p className="t-lead enter">
               {t(
                 "Build zoyya and zoyyad from source with Go. The packages and the apps: Coming soon.",

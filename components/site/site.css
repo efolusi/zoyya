@@ -677,7 +677,8 @@ h2 + .t-lead,
   background: var(--surface-card);
 }
 
-/* the motion layer: one entrance, hover lift on linked cards, the flow on the pictures */
+/* the motion layer: one entrance, hover lift on linked cards, the flow on the pictures. The h1 takes no part in the
+   entrance: it is the phone LCP text, so it stands in place from the first frame and the lines below it enter. */
 @media (prefers-reduced-motion: no-preference) {
   .m-enter [data-enter] .enter {
     animation: zy-enter 600ms var(--ease-enter) both;
