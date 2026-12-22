@@ -12,11 +12,120 @@ import type { Lang } from "../lib/landing/copy"
  */
 
 export type Source = { file: string; text: string }
-export type Text = { title: string; body: string }
+export type Text = { title: string; body: string; output?: string }
 export type Fact = { en: Text; id: Text; source: readonly Source[] }
 
-/** What the plan promises. Each row is a line of the repository's README, in other words. */
-export const PLAN_ROWS: readonly Fact[] = [
+/** The labels a part that is not built yet carries, and nothing else carries. */
+export const SOON: Record<Lang, string> = { en: "Coming soon", id: "Segera hadir" }
+
+/** What works at CHECKED_COMMIT: the "Works today" column. */
+export const WORKS_ROWS: readonly Fact[] = [
+  {
+    en: {
+      title: "Connections on Linux",
+      body: "The service, `zoyyad`, sees each outgoing TCP and UDP connection and records the account, the program and its parents, the address, the port, the protocol and the host name from DNS.",
+    },
+    id: {
+      title: "Sambungan di Linux",
+      body: "Layanannya, `zoyyad`, melihat setiap sambungan keluar lewat TCP dan UDP, lalu mencatat akun, program beserta proses induknya, alamat, port, protokol, dan nama host dari DNS.",
+    },
+    source: [
+      { file: "README.md", text: "On Linux `zoyyad` also runs the sensor" },
+      { file: "README.md", text: "see each outgoing connect over TCP and UDP" },
+      { file: "README.md", text: "writes a log row with the account, the program, its parents, the address, the port and the protocol" },
+      { file: "README.md", text: "Host names come from DNS answers only." },
+    ],
+  },
+  {
+    en: {
+      title: "One command line",
+      body: "It builds from source with Go and opens its help with this line. Every command answers in text at a terminal and in one JSON envelope when piped.",
+      output: "A per-program firewall and network monitor",
+    },
+    id: {
+      title: "Satu baris perintah",
+      body: "Baris perintahnya dibangun dari kode sumber dengan Go dan membuka bantuannya dengan baris ini. Setiap perintah menjawab dengan teks di terminal dan dengan satu amplop JSON saat keluarannya disalurkan ke program lain.",
+      output: "A per-program firewall and network monitor",
+    },
+    source: [
+      { file: "README.md", text: "Needs Go (see `go.mod`)." },
+      { file: "README.md", text: "The output is plain text at a terminal and one JSON envelope when piped." },
+      { file: "internal/cli/table.go", text: '"": "A per-program firewall and network monitor"' },
+    ],
+  },
+  {
+    en: {
+      title: "Status and health checks",
+      body: "The status and doctor commands show what the service is doing and what the sensor found, with a fix for each fault.",
+    },
+    id: {
+      title: "Status dan pemeriksaan kesehatan",
+      body: "Perintah status dan doctor menunjukkan apa yang sedang dikerjakan layanan dan apa yang ditemukan sensor, beserta perbaikan untuk setiap gangguan.",
+    },
+    source: [
+      { file: "README.md", text: "Only `zoyya version`, `zoyya schema`, `zoyya status`, `zoyya doctor`" },
+      { file: "README.md", text: "gives a fix for each fault and lists what the sensor found on Linux" },
+    ],
+  },
+  {
+    en: { title: "Licence and policy", body: "AGPL-3.0, a commercial licence on request, and a security policy with private reporting." },
+    id: { title: "Lisensi dan kebijakan", body: "AGPL-3.0, lisensi komersial atas permintaan, dan kebijakan keamanan dengan pelaporan privat." },
+    source: [
+      { file: "README.md", text: "(AGPL-3.0)" },
+      { file: "COMMERCIAL_LICENSE.md", text: "you can buy a **commercial license** instead." },
+      { file: "SECURITY.md", text: "Use GitHub's private reporting" },
+    ],
+  },
+]
+
+/**
+ * What is not built at CHECKED_COMMIT: the "Coming soon" column. The first row says what a person
+ * must know about a firewall that does not decide yet: every connection goes through.
+ */
+export const COMING_ROWS: readonly Fact[] = [
+  {
+    en: {
+      title: "Allow, deny and ask",
+      body: "Rules per program, host, port and protocol, and a question for each connection that no rule covers. Until then, every connection goes through.",
+    },
+    id: {
+      title: "Izinkan, tolak, dan tanya",
+      body: "Aturan per program, host, port, dan protokol, serta pertanyaan untuk setiap sambungan yang tidak diatur oleh aturan mana pun. Sampai saat itu, setiap sambungan tetap diteruskan.",
+    },
+    source: [
+      { file: "README.md", text: "no firewall command is built yet" },
+      { file: "README.md", text: 'It blocks nothing yet: every program on the cgroup tree returns "allow"' },
+    ],
+  },
+  {
+    en: { title: "The connection list", body: "A command that lists and follows the connections the service records." },
+    id: { title: "Daftar sambungan", body: "Perintah yang menampilkan dan mengikuti sambungan yang dicatat layanan." },
+    source: [{ file: "README.md", text: "Every other command answers `NOT_BUILT` (exit 1) until its work lands." }],
+  },
+  {
+    en: { title: "macOS and Windows", body: "The sensor on macOS and Windows, and the service on Windows." },
+    id: { title: "macOS dan Windows", body: "Sensor di macOS dan Windows, serta layanannya di Windows." },
+    source: [
+      { file: "README.md", text: "on macOS, that the platform sensor is not installed yet" },
+      { file: "README.md", text: "On other systems it stops with `PLATFORM_UNSUPPORTED`." },
+    ],
+  },
+  {
+    en: { title: "Installer", body: "A release, an installer and packages that set up the service for you. Today it builds from source." },
+    id: {
+      title: "Pemasang",
+      body: "Rilis, pemasang, dan paket yang menyiapkan layanannya untuk Anda. Saat ini baris perintahnya dibangun dari kode sumber.",
+    },
+    // test/cli-source.test.ts also checks that the checkout holds no release file.
+    source: [{ file: "README.md", text: "It is not installed as a service yet." }],
+  },
+]
+
+/**
+ * What zoyya does: the features block. Each row is a line of the repository's README, in other
+ * words. `soon` marks a row that is not built yet: its title ends in " · Coming soon".
+ */
+export const PLAN_ROWS: readonly (Fact & { soon?: true })[] = [
   {
     en: { title: "See every connection", body: "Which program connects to which host, on which port and protocol, on your own machine." },
     id: { title: "Lihat setiap sambungan", body: "Program mana tersambung ke host mana, lewat port dan protokol apa, di komputer Anda sendiri." },
@@ -28,17 +137,18 @@ export const PLAN_ROWS: readonly Fact[] = [
   },
   {
     en: {
-      title: "Decide each one",
-      body: "Allow, deny or ask, per program and per host, port or protocol. A connection that no rule covers is meant to wait for your answer.",
+      title: "Decide each one · Coming soon",
+      body: "Allow, deny or ask, per program and per host, port or protocol. A connection that no rule covers waits for your answer.",
     },
     id: {
-      title: "Putuskan satu per satu",
-      body: "Izinkan, tolak, atau tanya, per program dan per host, port, atau protokol. Sambungan yang tidak diatur oleh aturan mana pun dirancang untuk menunggu jawaban Anda.",
+      title: "Putuskan satu per satu · Segera hadir",
+      body: "Izinkan, tolak, atau tanya, per program dan per host, port, atau protokol. Sambungan yang tidak diatur oleh aturan mana pun menunggu jawaban Anda.",
     },
     source: [
       { file: "README.md", text: "allow, deny or ask for each one" },
       { file: "README.md", text: "unknown ones wait for your answer" },
     ],
+    soon: true,
   },
   {
     en: { title: "The same for people and agents", body: "One command line for a person and for an AI agent, with stable JSON output." },
@@ -49,42 +159,6 @@ export const PLAN_ROWS: readonly Fact[] = [
     en: { title: "Three systems, one tool", body: "macOS, Linux and Windows, as the same command line." },
     id: { title: "Tiga sistem, satu alat", body: "macOS, Linux, dan Windows, sebagai baris perintah yang sama." },
     source: [{ file: "README.md", text: "Mac, Linux or Windows machine" }],
-  },
-]
-
-/**
- * The first item of what exists: the Go project and its gate. The steps in brackets are the `gate:`
- * line of the Makefile; test/cli-source.test.ts derives them from the checkout, this pin keeps them
- * from changing on a machine that has none.
- */
-export const GO_PROJECT: Record<Lang, Text> = {
-  en: {
-    title: "A Go project",
-    body: "A Go module and one entry point, `cmd/zoyya`, with a test gate (format, vet, tests, build) that runs on every change.",
-  },
-  id: {
-    title: "Proyek Go",
-    body: "Modul Go dan satu titik masuk, `cmd/zoyya`, dengan gerbang pengujian (format, vet, tes, build) yang berjalan pada setiap perubahan.",
-  },
-}
-
-/** What the page says is not built. */
-export const MISSING_ROWS: readonly Fact[] = [
-  {
-    en: { title: "Protection", body: "Nothing is protected today. Do not rely on it to block anything." },
-    id: { title: "Perlindungan", body: "Belum ada yang terlindungi. Jangan mengandalkannya untuk memblokir apa pun." },
-    source: [{ file: "README.md", text: "no working command yet" }],
-  },
-  {
-    en: { title: "Any working command", body: "Nothing shows a connection, and nothing allows or denies one." },
-    id: { title: "Perintah yang berfungsi", body: "Belum ada yang menampilkan sambungan, dan belum ada yang mengizinkan atau menolaknya." },
-    source: [{ file: "README.md", text: "no working command yet" }],
-  },
-  {
-    en: { title: "A release", body: "There is no tag, no installer, no package and no download." },
-    id: { title: "Rilis", body: "Belum ada tag, pemasang, paket, ataupun unduhan." },
-    // Nothing in the files says "no release": test/cli-source.test.ts checks that none of its files exists.
-    source: [],
   },
 ]
 
@@ -101,7 +175,7 @@ export const FAQ_ROWS: readonly { en: { q: string; a: string }; id: { q: string;
     },
     source: [
       { file: "README.md", text: "Open source" },
-      { file: "COMMERCIAL-LICENSE.md", text: "a commercial licence is available" },
+      { file: "COMMERCIAL_LICENSE.md", text: "you can buy a **commercial license** instead." },
       { file: "AGENTS.md", text: "Paid code never enters this repository." },
     ],
   },
@@ -120,11 +194,11 @@ export const FAQ_ROWS: readonly { en: { q: string; a: string }; id: { q: string;
   {
     en: {
       q: "How do I follow along, or report a problem?",
-      a: "The open issues on GitHub are the plan. For a security problem, use the private reporting that the security policy describes, not a public issue.",
+      a: "Watch the repository on GitHub: its open issues list the work that comes next. For a security problem, use the private reporting that the security policy describes, not a public issue.",
     },
     id: {
       q: "Bagaimana mengikuti perkembangannya, atau melaporkan masalah?",
-      a: "Isu yang terbuka di GitHub adalah rencananya. Untuk masalah keamanan, gunakan pelaporan privat yang dijelaskan di kebijakan keamanan, bukan isu publik.",
+      a: "Pantau repositorinya di GitHub: isu yang terbuka berisi pekerjaan berikutnya. Untuk masalah keamanan, gunakan pelaporan privat yang dijelaskan di kebijakan keamanan, bukan isu publik.",
     },
     source: [
       { file: "README.md", text: "The planned work is in the [issues]" },
@@ -133,16 +207,6 @@ export const FAQ_ROWS: readonly { en: { q: string; a: string }; id: { q: string;
     ],
   },
 ]
-
-/**
- * The steps of the gate, as the page names them in brackets after "test gate" / "gerbang pengujian".
- * test/cli-source.test.ts derives the list from the `gate:` line of the Makefile, so a step added
- * to or taken out of the gate fails here until the page says so too.
- */
-export const GATE_STEP_WORDS: Record<Lang, Record<string, string>> = {
-  en: { "fmt-check": "format", vet: "vet", test: "tests", build: "build" },
-  id: { "fmt-check": "format", vet: "vet", test: "tes", build: "build" },
-}
 
 /** The systems the repository names. The page names no other. */
 export const SYSTEMS = ["macOS", "Linux", "Windows"] as const
