@@ -27,16 +27,6 @@ export function Ready({ children }: { children: ReactNode }) {
   )
 }
 
-/** Meridian's Badge, dashed: a sample value, such as a price that is not set yet. */
-export function Sample({ children, icon = false }: { children: ReactNode; icon?: boolean }) {
-  return (
-    <Badge variant="outline" className="badge badge-sample">
-      {icon ? <I name="info" size={12} /> : null}
-      {children}
-    </Badge>
-  )
-}
-
 /** A large button with an icon: Meridian's Button, drawn as the design. */
 export function Btn({ href, icon, kind, children }: { href: string; icon: string; kind: "primary" | "secondary"; children: ReactNode }) {
   return (
@@ -74,7 +64,7 @@ export function Win({
 }) {
   return (
     <div className={`win ${className}`.trim()} data-ui="">
-      <div className="bar">
+      <div className={badge ? "bar bar--badge" : "bar"}>
         <span className="name">
           <I name={icon} size={14} />
           {name}

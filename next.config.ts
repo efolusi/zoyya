@@ -24,7 +24,8 @@ import type { NextConfig } from "next"
  * static.cloudflareinsights.com and cloudflareinsights.com belong to Cloudflare Web Analytics, the
  * one analytics the products use (cookieless, no personal data). If it is switched on in the
  * Cloudflare dashboard, Cloudflare adds its beacon to the HTML and the beacon posts to its own
- * host; both must be allowed or it fills the console with violations. It is not on today.
+ * host; both must be allowed or it fills the console with violations. It is on: read 2026-12-23, the live
+ * page loads static.cloudflareinsights.com/beacon.min.js after the load event and posts to /cdn-cgi/rum.
  *
  * Tests pin every directive (test/next-config.test.ts) and fail when a page would need more than
  * this allows (test/csp.test.ts). `pnpm run check:build` reads the same policy from a build.

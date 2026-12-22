@@ -27,7 +27,7 @@ export function NotFoundPage() {
   const en = NOTICE.en.notFound
   const id = NOTICE.id.notFound
   return (
-    <div className="zy">
+    <>
       <Bar lang="en" />
       <main id="main" tabIndex={-1}>
         <section className="notice">
@@ -53,7 +53,7 @@ export function NotFoundPage() {
           </div>
         </section>
       </main>
-    </div>
+    </>
   )
 }
 
@@ -67,7 +67,7 @@ export function ErrorBody({ lang, error, reset }: { lang: Lang; error: Error & {
     console.error("[zoyya site] unhandled error:", error)
   }, [error])
   return (
-    <div className="zy">
+    <>
       <Bar lang={lang} />
       <main id="main" tabIndex={-1}>
         <section className="notice">
@@ -85,6 +85,6 @@ export function ErrorBody({ lang, error, reset }: { lang: Lang; error: Error & {
           </div>
         </section>
       </main>
-    </div>
+    </>
   )
 }

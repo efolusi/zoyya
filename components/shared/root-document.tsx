@@ -24,7 +24,7 @@ import { THEME_SCRIPT } from "@/lib/theme"
 export function RootDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
     <html lang={lang} data-page-transition="off" suppressHydrationWarning>
-      <body suppressHydrationWarning>
+      <body className="zy" suppressHydrationWarning>
         {/* First in <body>, so it runs before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <SkipLink className="skip-link">{SKIP_LABEL[lang]}</SkipLink>

@@ -1,7 +1,7 @@
 import { Art } from "../art"
 import { tr } from "../chrome"
 import { I } from "../icon"
-import { Btn, Ready, Sample, SOON, Soon } from "../parts"
+import { Btn, Ready, SOON, Soon } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { COMMERCIAL_LICENSE_URL } from "@/lib/addresses"
 
@@ -20,7 +20,6 @@ export function PricingPage({ lang }: { lang: Lang }) {
               )}
             </p>
             <div className="badges enter">
-              <Sample icon>{t("Sample prices", "Harga contoh")}</Sample>
               <Soon lang={lang} text={t(`Paid plan: ${SOON.en}`, `Paket berbayar: ${SOON.id}`)} />
             </div>
           </div>
@@ -89,10 +88,8 @@ export function PricingPage({ lang }: { lang: Lang }) {
                 <h3 className="t-h3">{t("Personal", "Pribadi")}</h3>
                 <Soon lang={lang} />
               </div>
-              <div className="price">
-                <b>$5</b>
-                <span>{t("a month", "per bulan")}</span>
-                <Sample>{t("Sample price", "Harga contoh")}</Sample>
+              <div className="price price-later">
+                <span>{t("The price is set when the plan ships.", "Harganya ditetapkan saat paket ini dirilis.")}</span>
               </div>
               <ul className="list-check">
                 {(
@@ -122,10 +119,8 @@ export function PricingPage({ lang }: { lang: Lang }) {
                 <h3 className="t-h3">{t("Office", "Kantor")}</h3>
                 <Soon lang={lang} />
               </div>
-              <div className="price">
-                <b>$4</b>
-                <span>{t("a device a month", "per perangkat per bulan")}</span>
-                <Sample>{t("Sample price", "Harga contoh")}</Sample>
+              <div className="price price-later">
+                <span>{t("The price is set when the plan ships.", "Harganya ditetapkan saat paket ini dirilis.")}</span>
               </div>
               <ul className="list-check">
                 {(
@@ -151,8 +146,8 @@ export function PricingPage({ lang }: { lang: Lang }) {
           <p className="note">
             <I name="info" size={16} />
             {t(
-              "Sample prices: the paid plan is Coming soon, and its prices are set when it ships.",
-              "Harga contoh: paket berbayar segera hadir, dan harganya ditetapkan saat paket itu dirilis.",
+              "The paid plan is Coming soon; its prices are set when it ships.",
+              "Paket berbayar segera hadir; harganya ditetapkan saat paket itu dirilis.",
             )}
           </p>
         </div>

@@ -146,11 +146,11 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
 /** Every page: the header, its main content, the footer. The home page also loads its two moments. */
 export function SitePage({ lang, page, children, moments = false }: { lang: Lang; page: Page; children: ReactNode; moments?: boolean }) {
   return (
-    <div className="zy">
+    <>
       <Header lang={lang} page={page} />
       <main id="main">{children}</main>
       <Footer lang={lang} page={page} />
       {moments ? <Moments /> : null}
-    </div>
+    </>
   )
 }

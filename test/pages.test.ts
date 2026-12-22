@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest"
 import { ART } from "../components/site/art-data"
 import { SOON } from "../components/site/parts"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
-import { ALL_PATHS } from "../lib/site/meta"
-import { LANGS, otherLang, pathOf } from "../lib/site/i18n"
+import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
+import { LANGS, otherLang, PAGES, pathOf } from "../lib/site/i18n"
 import { attrs, elementsWith, SITE, sentencesOf, textOf } from "./site"
 
 const page = (lang: "en" | "id", name: string) => SITE.find((p) => p.lang === lang && p.page === name)!
@@ -51,8 +51,13 @@ describe("every page", () => {
       const id = /\sid="([^"]+)"/.exec(div)?.[1] ?? (div.includes("world") ? "world" : "")
       expect(controlled, `${p.path}: ${div}`).toContain(id)
     }
-    // The flow lines run only inside such a picture.
-    expect(readFileSync("components/site/site.css", "utf8")).toMatch(/\.flow\.paused \.flow-line \{\s*animation-play-state: paused;/)
+    // The flow lines stop under the element the control names, whichever box of the picture that is (the hero's
+    // names its stage, which holds the flow): the design's own rule needed the flow box itself and missed it.
+    expect(readFileSync("components/site/site.css", "utf8")).toMatch(/\n  \.paused \.flow-line \{\s*animation-play-state: paused;/)
+    for (const id of controlled) {
+      const target = elementsWith(p.html, "id").find((e) => e.value === id)
+      expect(target?.inner ?? "", `${p.path}: #${id} holds no flow line`).toContain('class="flow-line"')
+    }
   })
 
   it("is the same page in both languages: the same elements in the same order", () => {
@@ -113,6 +118,14 @@ describe("the copy", () => {
       /\b(early|skeleton|in development|design stage|planned|roadmap|meant to|being built|not built|no date|beta)\b|tahap awal|masih awal|kerangka|rencana|sedang dibangun|belum dibangun|belum berfungsi/i
     expect(text(lang)).not.toMatch(BUZZ)
     expect(text(lang)).not.toMatch(UNFINISHED)
+  })
+
+  it.each(LANGS)("calls nothing a sample or planned, on the pages and in their titles and descriptions (%s)", (lang) => {
+    // Owner's audit of the live sites, 2026-12-23: a part not built yet says "Coming soon", nothing else. A price
+    // that is not set is said so in words, never shown as a "sample" number.
+    const meta = PAGES.map((page) => `${PAGE_META[page][lang].title}\n${PAGE_META[page][lang].description}`).join("\n")
+    for (const words of [text(lang), meta]) expect(words).not.toMatch(/\b(samples?|planned|plans? to|contoh|direncanakan)\b/i)
+    for (const p of SITE.filter((q) => q.lang === lang)) expect(p.html, p.path).not.toMatch(/\$[1-9]|Rp\s?[1-9]/) // the free plan's $0 is a fact
   })
 
   it.each(LANGS)("has no waitlist, no sign-up and no form (%s)", (lang) => {
