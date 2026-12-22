@@ -102,5 +102,13 @@ checks of the site wait for `load`, not for network idle.
 Next marks a prerendered page `s-maxage=31536000` and OpenNext adds `stale-while-revalidate`, so a cache in front could
 serve the old page once more after a deploy. `worker.ts` wraps OpenNext's Worker and answers every page with
 `Cache-Control: public, max-age=0, must-revalidate` (`lib/cache.ts`); static files come from the asset binding with
-its own rule, and those under `/_next/static` change their names with their content. After the deploy, the workflow waits until `/healthz` names the tag's commit and then checks that the
-first request of `/`, `/id`, `/pricing` and `/docs` is the new page, with that rule.
+its own rule, and those under `/_next/static` change their names with their content.
+
+After the deploy, `tools/check-deploy.mjs` waits until `/healthz` names the tag's commit, then reads `/`, `/id`,
+`/pricing` and `/docs` until each is the page of that commit, and checks that each has that rule. It tries each
+address 30 times, 5 s apart; an error answer or a failed request is tried again within that wait. A new deployment
+takes up to a few seconds to reach every Cloudflare location, and until then a request may still be answered by the
+version before ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)), so
+one new `/healthz` does not make the next page new. A page that stays old fails the deploy, naming the path and its
+last answer or error. A page with `Cf-Cache-Status` `HIT`, `STALE`, `UPDATING` or `REVALIDATED` fails at once: a
+Cloudflare cache answered it, not the Worker.

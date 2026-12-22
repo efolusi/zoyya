@@ -40,19 +40,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # A deploy is served at once (lib/cache.ts). Wait until /healthz names this commit (the new version
-      # has reached the edge), then the first plain request of each page must be the new page, with the
-      # page cache rule: a page that is still the old one fails the deploy.
-      - name: Check that the new pages are served at once
-        run: |
-          site=https://zoyya.efolusi.com
-          for i in $(seq 1 30); do
-            curl -fsS --max-time 20 "$site/healthz" | grep -q "\"release\":\"$GITHUB_SHA\"" && break
-            [ "$i" = 30 ] && { echo "/healthz never named $GITHUB_SHA"; exit 1; }
-            sleep 5
-          done
-          for path in / /id /pricing /docs; do
-            curl -fsS --max-time 20 -D headers.txt -o page.html "$site$path"
-            grep -q "<meta name=\"release\" content=\"$GITHUB_SHA\"" page.html || { echo "$path is not the page of $GITHUB_SHA"; exit 1; }
-            grep -qi '^cache-control: public, max-age=0, must-revalidate' headers.txt || { echo "$path lacks the page cache rule"; cat headers.txt; exit 1; }
-          done
+      # /healthz must name this commit, then each page must become the page of this commit within the wait (a
+      # new deployment takes a few seconds to reach every location), with the page cache rule of lib/cache.ts
+      # and no Cloudflare cache in front (tools/check-deploy.mjs, tested in test/check-deploy.test.ts).
+      - name: Check that the new pages are served
+        run: node tools/check-deploy.mjs https://zoyya.efolusi.com "$GITHUB_SHA"
