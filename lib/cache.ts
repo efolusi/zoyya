@@ -6,6 +6,11 @@
  * deploy is seen at once. Static files (/_next/static, /assets, /brands) do not pass through the Worker: the
  * asset binding serves them with its own rule (public, max-age=0, must-revalidate, read under wrangler dev
  * on 2026-12-23), and the files under /_next/static change their names with their content.
+ *
+ * Cloudflare itself keeps no copy of a Worker's answer (no `cache` block in wrangler.jsonc, no Cf-Cache-Status
+ * on a page). A page that is still the old one in the first seconds after a deploy comes from the version
+ * before, which some locations still run until the deployment has reached them (version skew); the deploy
+ * check waits that out (tools/check-deploy.mjs).
  */
 export const PAGE_CACHE_CONTROL = "public, max-age=0, must-revalidate"
 

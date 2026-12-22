@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { PAGE_CACHE_CONTROL, withPageCache } from "../lib/cache"
 
-// After v0.1.2 the first request to / after a deploy still served the old page: Next marks a prerendered
-// page `s-maxage=31536000` and OpenNext adds `stale-while-revalidate`, so a cache in front may serve it once
-// more. The Worker now answers every page with a rule that keeps no copy (lib/cache.ts); the deploy workflow
-// checks it from outside (test/ci.test.ts).
+// Next marks a prerendered page `s-maxage=31536000` and OpenNext adds `stale-while-revalidate`, so a shared
+// cache between the visitor and the Worker could keep the old page after a deploy. The Worker answers every
+// page with a rule that keeps no copy (lib/cache.ts); the deploy workflow checks it from outside
+// (tools/check-deploy.mjs). An old page in the first seconds after a deploy is not a cache: it is the
+// version before, still answering in some locations (version skew, test/check-deploy.test.ts).
 describe("the cache rule of a page", () => {
   const response = (type: string, cache = "s-maxage=31536000, stale-while-revalidate=2592000") =>
     new Response("x", { status: 200, headers: { "content-type": type, "cache-control": cache, "x-other": "kept" } })
