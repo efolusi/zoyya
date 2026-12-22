@@ -72,7 +72,7 @@ describe("the landing page", () => {
     const out = SESSION.filter((line) => line.kind === "out")
     expect(markup.match(/<span class="kl-out[ "]/g)).toHaveLength(out.length)
     expect(markup.match(/<span class="kl-out kl-out--key">/g)).toHaveLength(1)
-    expect(markup).toContain('<span class="kl-out kl-out--key">zoyya: not built yet</span>')
+    expect(markup).toContain(`<span class="kl-out kl-out--key">${SESSION.find((line) => line.key)?.text}</span>`)
     // A line is one text node: nothing splits a command or a line of output.
     expect(markup).toContain('<span class="kl-line"><span class="kl-prompt" aria-hidden="true">$ </span>cd zoyya &amp;&amp; make build</span>')
   })
@@ -98,7 +98,7 @@ describe("the landing page", () => {
   it.each(LANGS)("shows in the ledger the line the program prints, once, beside the sentence that talks about it (%s)", (lang) => {
     const markup = html(lang)
     const proof = markup.match(/<code class="kl-proof">([^<]*)<\/code>/g) ?? []
-    expect(proof).toEqual(['<code class="kl-proof">zoyya: not built yet</code>'])
+    expect(proof).toEqual([`<code class="kl-proof">${SESSION.find((line) => line.key)?.text}</code>`])
     // It stands inside the item of the program, after its sentence and before the next item.
     expect(markup).toMatch(new RegExp(`<dt>${COPY[lang].today.exists.items[1].title}</dt><dd>[^]*?<code class="kl-proof">[^]*?</dd></div>`))
   })

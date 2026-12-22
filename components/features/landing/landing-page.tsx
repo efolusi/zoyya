@@ -11,20 +11,20 @@ import "./landing.css"
 /**
  * Public landing page, shown at "/" (English) and "/id" (Indonesian).
  *
- * Reading this as: product landing for a command-line firewall that is only a design and a project
- * skeleton, for developers and the people who run AI agents, in the family language of the Efolusi
+ * Reading this as: product landing for a command-line firewall that records each program's
+ * connections today and decides them soon, for developers and the people who run AI agents, in the family language of the Efolusi
  * flagship page (Meridian), dial ENERGY 1 / RHYTHM 3 / MOTION 1. Calm because the product is a
  * security tool and an overstated claim is the worst thing it could make; the rhythm changes from
  * section to section because each says a different kind of thing (a real terminal run, a ledger of
- * what exists and what does not, a plan, a few questions). The page is short on purpose: it has
+ * what works and what is coming soon, the features, a few questions). The page is short on purpose: it has
  * four blocks because the repository gives it four things to say.
  *
  * POSITIONING: the one real product surface today is the public repository, built and run in a
  * terminal, so that run is the hero's visual (SESSION in lib/landing/copy.ts, every word of it read
- * from the repository by test/cli-source.test.ts). Everything else is the plan, said in the plan
- * form. The page has no install line, no date, no price, no sign-in, no waitlist and no form,
+ * from the repository by test/cli-source.test.ts). A part that is not built yet carries a "Coming
+ * soon" label. The page has no install line, no date, no price, no sign-in, no waitlist and no form,
  * because none exists.
- * IDENTITY MOTIF: a solid rule for what exists, a dashed rule for what is only planned.
+ * IDENTITY MOTIF: a solid rule for what works, a dashed rule for what is coming soon.
  *
  * Links on this page are plain anchors, not next/link, on purpose: "/" and "/id"
  * have different root layouts (app/(en), app/(id)), each with its own `<html

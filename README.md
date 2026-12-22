@@ -3,10 +3,9 @@
 The website of zoyya: the landing page of the open-source command line (https://github.com/sgnd/zoyya).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `zoyya` (`wrangler.jsonc`) on `zoyya.efolusi.com`.
 
-zoyya is early. The command line has a project skeleton and no working command, no release and no tag, so the page
-says that plainly: what exists today, what it is being built to do, and what it will not do. It names the commit it
-was checked against (`CHECKED_COMMIT`), shows a real terminal run of that commit, and offers no install line, no price,
-no sign-in, no waitlist and no form, because none of them exists.
+The page shows zoyya as the product it is, in the present tense: what the command line does at one commit
+(`CHECKED_COMMIT`), a real terminal run of that commit, and, with a "Coming soon" label, each part that is not built
+yet. It offers no install line, no price, no sign-in, no waitlist and no form, because none of them exists.
 
 The landing page is English at `/` and Indonesian at `/id`. All its text is in `lib/landing/copy.ts`. Every line of the
 terminal session on the page, and every statement about the repository, is read from the files of that commit by
@@ -27,10 +26,11 @@ a price or a cloud. They come when the command line has something to document.
 ## When the command line changes
 
 The page is true of one commit. When the command line moves on, read the page against the new files, change every
-sentence that is no longer true (most of "What exists today", the terminal session and the FAQ), then move
+sentence that is no longer true (the "Works today" and "Coming soon" columns, the features, the terminal session and the
+FAQ), and move a part from "Coming soon" to "Works today" when it ships. Then move
 `CHECKED_COMMIT` and `CHECKED_COMMIT_FULL` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together.
 `test/ci.test.ts` keeps the three in step, and `test/cli-source.test.ts` fails where the files no longer say what the
-page says. The first release of the command line makes most of the page false: rewrite it then, do not patch it.
+page says.
 
 ## Develop
 

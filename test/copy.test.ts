@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CHECKED_COMMIT, CHECKED_COMMIT_FULL, COPY, LANGS, SESSION } from "../lib/landing/copy"
-import { FAQ_ROWS, GO_PROJECT, MISSING_ROWS, OTHER_SYSTEMS, PLAN_ROWS, SYSTEMS } from "./facts"
+import { COMING_ROWS, FAQ_ROWS, OTHER_SYSTEMS, PLAN_ROWS, SOON, SYSTEMS, WORKS_ROWS } from "./facts"
 import { leaves, sentences, shape } from "./support"
 
 describe("copy", () => {
@@ -51,23 +51,12 @@ describe("copy", () => {
 })
 
 /**
- * zoyya is a firewall, and a firewall page that says "protects" before a line of it works is the
- * worst thing this page could do. These tests read the words of a claim. They cannot read meaning:
- * a promise phrased with none of these words passes, and a denial that uses one needs an entry in
- * DENIALS. The copy was read by a person for what they cannot see (the review text says so).
+ * zoyya is a firewall that records today and decides later, and a firewall page that says
+ * "protects" or "blocks" before a line of it does is the worst thing this page could do. These
+ * tests read the words of a claim. They cannot read meaning: a promise phrased with none of these
+ * words passes. The copy was read by a person for what they cannot see (the review text says so).
  */
-describe("the page promises nothing that does not exist", () => {
-  // The sentences that deny a claim. Each is the whole sentence, so a promise cannot hide in one.
-  const DENIALS = [
-    "Protection", // the title of the line below: it names what is missing
-    "Perlindungan",
-    "Nothing is protected today",
-    "Do not rely on it to block anything.",
-    "Belum ada yang terlindungi",
-    "Jangan mengandalkannya untuk memblokir apa pun.",
-    "Nothing shows a connection, and nothing allows or denies one.",
-    "Belum ada yang menampilkan sambungan, dan belum ada yang mengizinkan atau menolaknya.",
-  ]
+describe("the page promises nothing that does not work", () => {
   const CLAIM = {
     en: /\b(protect\w*|secur(e|es|ed|ity)|safe|safely|safety|guarantee\w*|prevent\w*|block(s|ed|ing)?|stop(s|ped)?|shield\w*|defen[cs]e\w*|defend\w*|detect\w*|catch(es)?|keeps? you|keeps? your|complete\w*|comprehensive|100%|bulletproof|military|enterprise[- ]grade)\b/i,
     id: /\b(melindungi|perlindungan|terlindungi|aman|mengamankan|keamanan|menjamin|jaminan|mencegah|memblokir|menahan|menghentikan|menangkal|mendeteksi|lengkap|menyeluruh|100%|antipeluru)\b/i,
@@ -81,57 +70,103 @@ describe("the page promises nothing that does not exist", () => {
   ]
   const BUZZ = /\b(seamless\w*|powerful|revolutionary|cutting[- ]edge|next[- ]generation|effortless\w*|supercharge\w*|ai[- ]powered|game[- ]changer|world[- ]class)\b|revolusioner|canggih|terdepan|inovatif/i
 
-  function claims(lang: "en" | "id") {
-    const out: [string, string][] = []
+  it.each(LANGS)("uses none of the words of a protection or detection claim (%s)", (lang) => {
     for (const [path, value] of leaves(COPY[lang])) {
       if (path.startsWith("footer.") || path.startsWith("header.")) continue
       for (const sentence of sentences(value)) {
-        if (DENIALS.some((denial) => sentence.startsWith(denial.replace(/\.$/, "")))) continue
-        out.push([path, ALLOWED.reduce((text, rule) => text.replace(rule, ""), sentence)])
+        expect(ALLOWED.reduce((text, rule) => text.replace(rule, ""), sentence), `${lang} ${path}`).not.toMatch(CLAIM[lang])
       }
     }
-    return out
-  }
-
-  it.each(LANGS)("uses none of the words of a protection or detection claim (%s)", (lang) => {
-    for (const [path, sentence] of claims(lang)) expect(sentence, `${lang} ${path}`).not.toMatch(CLAIM[lang])
   })
 
   it.each(LANGS)("uses no marketing buzzword (%s)", (lang) => {
     for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(BUZZ)
   })
 
-  it("keeps the denials it relies on: each is a sentence of the copy, in the right language", () => {
-    const all = (lang: "en" | "id") => leaves(COPY[lang]).flatMap(([, value]) => sentences(value))
-    for (const denial of DENIALS) {
-      const lang = /Belum|Jangan|Perlindungan/.test(denial) ? "id" : "en"
-      expect(all(lang).some((sentence) => sentence.startsWith(denial.replace(/\.$/, ""))), denial).toBe(true)
+  it("says in both languages, first under Coming soon, that every connection goes through until rules work", () => {
+    expect(COPY.en.today.missing.items[0].body).toMatch(/Until then, every connection goes through\.$/)
+    expect(COPY.id.today.missing.items[0].body).toMatch(/Sampai saat itu, setiap sambungan tetap diteruskan\.$/)
+  })
+})
+
+/**
+ * The product is shown as it is meant to be, in the present tense, and a part that is not built yet
+ * carries a "Coming soon" label (owner's rule, 2026-12-22). The page never calls itself early, a
+ * skeleton or a plan, and never says that deciding or installing works.
+ */
+describe("the page shows the product as ready, with Coming soon on what is not built", () => {
+  const values = (lang: "en" | "id") => leaves(COPY[lang]).filter(([path]) => !path.endsWith(".href"))
+
+  /** The one sentence of the hero that names what is coming. */
+  const heroSoon = (lang: "en" | "id") => sentences(COPY[lang].hero.sub).filter((sentence) => sentence.startsWith(`${SOON[lang]}:`))
+
+  /** Is this sentence, at this path, about a part the page labels Coming soon? */
+  function labelled(lang: "en" | "id", path: string, sentence: string) {
+    if (path.startsWith("today.missing.")) return true
+    const row = /^plan\.rows\.(\d+)\./.exec(path)
+    if (row) return COPY[lang].plan.rows[Number(row[1])].title.endsWith(` · ${SOON[lang]}`)
+    return path === "hero.sub" && heroSoon(lang).includes(sentence)
+  }
+
+  it.each(LANGS)("uses no word of an unfinished product: early, skeleton, plan, being built (%s)", (lang) => {
+    const UNFINISHED =
+      /\b(early|skeleton|in development|design stage|plan|planned|roadmap|meant to|being built|not built|not work\w*|nothing to install|no date)\b|tahap awal|masih awal|kerangka|rencana|dirancang untuk|sedang dibangun|belum dibangun|belum berfungsi|belum ada yang bisa dipasang/i
+    for (const [path, value] of values(lang)) expect(value, `${lang} ${path}`).not.toMatch(UNFINISHED)
+  })
+
+  it.each(LANGS)("writes Coming soon only as a label: the column title, a plan row title, the one hero sentence (%s)", (lang) => {
+    const places = values(lang)
+      .filter(([, value]) => new RegExp(SOON[lang], "i").test(value))
+      .map(([path]) => path)
+    const rows = COPY[lang].plan.rows.flatMap((row, index) => (row.title.endsWith(` · ${SOON[lang]}`) ? [`plan.rows.${index}.title`] : []))
+    expect(places.sort()).toEqual(["hero.sub", "today.missing.title", ...rows].sort())
+    expect(COPY[lang].today.missing.title).toBe(SOON[lang])
+    expect(heroSoon(lang)).toHaveLength(1)
+    // The other language's label never shows up.
+    const other = lang === "en" ? SOON.id : SOON.en
+    for (const [path, value] of values(lang)) expect(value, `${lang} ${path}`).not.toContain(other)
+  })
+
+  it.each(LANGS)("labels Coming soon exactly the plan rows that are not built (%s)", (lang) => {
+    expect(COPY[lang].plan.rows.map((row) => row.title.endsWith(` · ${SOON[lang]}`))).toEqual(PLAN_ROWS.map((row) => Boolean(row.soon)))
+  })
+
+  it.each(LANGS)("says allow, deny, ask or block only of a part labelled Coming soon (%s)", (lang) => {
+    const DECIDE = {
+      en: /\b(allow\w*|deny|denies|denied|ask\w*|block\w*|enforc\w*|decid\w*)\b/i,
+      id: /izinkan|mengizinkan|tolak|menolak|tanya|menanyakan|blokir|memblokir|putuskan|memutuskan/i,
+    } as const
+    for (const [path, value] of values(lang)) {
+      if (path.startsWith("footer.") || path.startsWith("header.") || path.startsWith("faq.")) continue
+      for (const sentence of sentences(value)) {
+        if (DECIDE[lang].test(sentence)) expect(labelled(lang, path, sentence), `${lang} ${path}: ${sentence}`).toBe(true)
+      }
     }
   })
 
-  it("says in both languages, first in the list of what is not built, that nothing is protected today", () => {
-    expect(COPY.en.today.missing.items[0]).toEqual({ title: "Protection", body: "Nothing is protected today. Do not rely on it to block anything." })
-    expect(COPY.id.today.missing.items[0]).toEqual({
-      title: "Perlindungan",
-      body: "Belum ada yang terlindungi. Jangan mengandalkannya untuk memblokir apa pun.",
-    })
+  it.each(LANGS)("says that a person can see, show or list connections only of a part labelled Coming soon (%s)", (lang) => {
+    // The service records connections today; no command shows them yet (`zoyya connection list` is NOT_BUILT).
+    const SHOW = {
+      en: /\b(see|sees|seen|seeing|show\w*|list\w*|view\w*|watch\w*)\b/i,
+      id: /\b(lihat|melihat|dilihat|menampilkan\w*|tampilkan|ditampilkan|pantau|memantau)\b/i,
+    } as const
+    const CONNECTION = { en: /\bconnect\w*/i, id: /sambungan|tersambung/i } as const
+    for (const [path, value] of values(lang)) {
+      if (path.startsWith("footer.") || path.startsWith("header.") || path.startsWith("faq.")) continue
+      for (const sentence of sentences(value)) {
+        if (SHOW[lang].test(sentence) && CONNECTION[lang].test(sentence)) expect(labelled(lang, path, sentence), `${lang} ${path}: ${sentence}`).toBe(true)
+      }
+    }
   })
 
-  it("describes the product in the plan form where it describes what it will do", () => {
-    // The hero and the plan never use the present tense for a thing that does not work yet.
-    expect(COPY.en.hero.sub).toContain("is meant to show")
-    expect(COPY.id.hero.sub).toContain("dirancang untuk menunjukkan")
-    expect(COPY.en.plan.lede).toContain("does not work yet")
-    expect(COPY.id.plan.lede).toContain("belum berfungsi")
-    expect(COPY.en.plan.title).toBe("What it is being built to do")
-    expect(COPY.id.plan.title).toBe("Yang sedang dibangun")
-  })
-
-  it("says plainly, in both languages, that there is nothing to install and no release", () => {
-    expect(COPY.en.hero.sub).toContain("there is nothing to install yet")
-    expect(COPY.id.hero.sub).toContain("belum ada yang bisa dipasang")
-    expect(COPY.en.today.missing.items.map((item) => item.title)).toContain("A release")
-    expect(COPY.id.today.missing.items.map((item) => item.title)).toContain("Rilis")
+  it.each(LANGS)("mentions a release, an installer or a package only under Coming soon (%s)", (lang) => {
+    const INSTALL = /\b(install\w*|download\w*|release|packages?|brew|apt|winget|snap|pasang|dipasang|pemasang|unduh\w*|rilis|paket)\b/i
+    for (const [path, value] of values(lang)) {
+      if (path.startsWith("footer.")) continue
+      for (const sentence of sentences(value)) {
+        if (INSTALL.test(sentence)) expect(path, `${lang} ${path}: ${sentence}`).toMatch(/^today\.missing\./)
+      }
+    }
   })
 })
 
@@ -143,12 +178,12 @@ describe("what the page says about the public repository", () => {
     expect(COPY[lang].plan.rows).toEqual(PLAN_ROWS.map((row) => row[lang]))
   })
 
-  it.each(LANGS)("describes the Go project and its gate as the Makefile does (%s)", (lang) => {
-    expect(COPY[lang].today.exists.items[0]).toEqual(GO_PROJECT[lang])
+  it.each(LANGS)("has the list of what works today, and no other (%s)", (lang) => {
+    expect(COPY[lang].today.exists.items).toEqual(WORKS_ROWS.map((row) => row[lang]))
   })
 
-  it.each(LANGS)("has the list of what is not built, and no other (%s)", (lang) => {
-    expect(COPY[lang].today.missing.items).toEqual(MISSING_ROWS.map((row) => row[lang]))
+  it.each(LANGS)("has the list of what is coming soon, and no other (%s)", (lang) => {
+    expect(COPY[lang].today.missing.items).toEqual(COMING_ROWS.map((row) => row[lang]))
   })
 
   it.each(LANGS)("has the answers of the questions block, and no other (%s)", (lang) => {
@@ -190,20 +225,9 @@ describe("what the page does not offer, because none of it exists", () => {
     }
   })
 
-  it.each(LANGS)("has no waitlist, no sign-up, no coming-soon line (%s)", (lang) => {
+  it.each(LANGS)("has no waitlist and no sign-up (%s)", (lang) => {
     for (const [path, value] of ALL(lang)) {
-      expect(value, `${lang} ${path}`).not.toMatch(/wait ?list|daftar tunggu|sign[ -]?up|subscribe|newsletter|coming soon|segera hadir|early access|akses awal|notify me|beritahu saya/i)
-    }
-  })
-
-  it.each(LANGS)("mentions install, download or a package manager only to say there is none (%s)", (lang) => {
-    const NEGATION = /\b(no|nothing|not|neither)\b|belum|tidak|bukan/i
-    for (const [path, value] of ALL(lang)) {
-      for (const sentence of sentences(value)) {
-        if (/\b(install\w*|download\w*|brew|apt|winget|snap|pasang|dipasang|pemasang|unduh\w*)\b/i.test(sentence)) {
-          expect(sentence, `${lang} ${path}`).toMatch(NEGATION)
-        }
-      }
+      expect(value, `${lang} ${path}`).not.toMatch(/wait ?list|daftar tunggu|sign[ -]?up|subscribe|newsletter|early access|akses awal|notify me|beritahu saya/i)
     }
   })
 
@@ -220,11 +244,11 @@ describe("what the page does not offer, because none of it exists", () => {
 })
 
 describe("the numbers on the page", () => {
-  // A number on the page is one the repository states, never a made-up one: the exit code of the program
-  // and the licence version. A commit is hexadecimal and never a bare number.
-  const ALLOWED_NUMBERS = new Set(["1", "3.0"])
+  // A number on the page is one the repository states, never a made-up one: the licence version.
+  // A commit is hexadecimal and never a bare number.
+  const ALLOWED_NUMBERS = new Set(["3.0"])
 
-  it.each(LANGS)("are the exit code and the licence version, and nothing else (%s)", (lang) => {
+  it.each(LANGS)("are the licence version, and nothing else (%s)", (lang) => {
     for (const [path, value] of leaves(COPY[lang])) {
       if (path.startsWith("footer.")) continue
       for (const match of value.matchAll(/(?<![\w.-])\d+(?:\.\d+)?(?![\w-])/g)) {
@@ -239,10 +263,13 @@ describe("the terminal session", () => {
     expect(SESSION.filter((line) => line.kind === "cmd").map((line) => line.text)).toEqual([
       "git clone https://github.com/sgnd/zoyya.git",
       "cd zoyya && make build",
-      "./bin/zoyya; echo $?",
+      "./bin/zoyya --help",
     ])
-    expect(SESSION.at(-2)).toEqual({ kind: "out", text: "zoyya: not built yet", key: true })
-    expect(SESSION.at(-1)).toEqual({ kind: "out", text: "1" })
+    expect(SESSION.slice(-3)).toEqual([
+      { kind: "out", text: "usage: zoyya <command> [flags]" },
+      { kind: "out", text: "A per-program firewall and network monitor", key: true },
+      { kind: "out", text: "..." },
+    ])
     expect(SESSION.filter((line) => line.key)).toHaveLength(1)
   })
 
