@@ -1,6 +1,6 @@
 /**
  * The Worker: OpenNext's, with one change on the way out. Every page leaves with the cache rule of
- * lib/cache.ts, so a deploy is served at once (the deploy workflow checks it). wrangler.jsonc names this
+ * lib/cache.ts, so no cache keeps an old page (the deploy workflow checks it). wrangler.jsonc names this
  * file as `main`; OpenNext builds .open-next/worker.js before wrangler bundles this one.
  */
 // @ts-ignore -- .open-next/worker.js is written by `opennextjs-cloudflare build` and has no types.

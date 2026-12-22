@@ -73,14 +73,11 @@ describe("the workflows", () => {
     expect(deploy).toContain("group: zoyya-deploy")
   })
 
-  it("check after a deploy that the first request of each page is the new page, with the page cache rule", () => {
-    const step = stepsOf(deploy).find((s) => /name: Check that the new pages are served at once/.test(s)) ?? ""
+  it("check after a deploy that each page is the new page, with the page cache rule (test/check-deploy.test.ts)", () => {
+    const step = stepsOf(deploy).find((s) => /name: Check that the new pages are served$/m.test(s)) ?? ""
     expect(step, "no check step after the deploy").not.toBe("")
     expect(stepsOf(deploy).indexOf(step)).toBeGreaterThan(stepsOf(deploy).findIndex((s) => /opennextjs-cloudflare deploy/.test(s)))
-    expect(step).toContain('\\"release\\":\\"$GITHUB_SHA\\"')
-    expect(step).toContain('<meta name=\\"release\\" content=\\"$GITHUB_SHA\\"')
-    expect(step).toContain("cache-control: public, max-age=0, must-revalidate")
-    for (const path of ["/", "/id", "/pricing", "/docs"]) expect(step).toMatch(new RegExp(`for path in [^\\n]*${path.replace("/", "\\/")}( |;)`))
+    expect(step).toMatch(/run: node tools\/check-deploy\.mjs https:\/\/zoyya\.efolusi\.com "\$GITHUB_SHA"\s*$/)
   })
 
   it("run the checks of the site, on a GitHub-hosted runner", () => {
