@@ -142,18 +142,18 @@ const en: Copy = {
     sessionNote: `Run from a clone of the public repository at commit ${CHECKED_COMMIT}.`,
   },
   today: {
-    title: "What works today",
+    title: "Today",
     lede: `Checked against the public repository at commit ${CHECKED_COMMIT}.`,
     exists: {
       title: "Works today",
       items: [
         {
           title: "Connections on Linux",
-          body: "The service, `zoyyad`, sees each outgoing TCP and UDP connection and records the account, the program and its parents, the address, the port, the protocol and the host name from DNS.",
+          body: "The service, `zoyyad`, records each outgoing TCP and UDP connection: the account, the program and its parents, the address, the port, the protocol and the host name from DNS.",
         },
         {
           title: "One command line",
-          body: "It builds from source with Go and opens its help with this line. Every command answers in text at a terminal and in one JSON envelope when piped.",
+          body: "It builds from source with Go, and its help starts with this line. Every command answers in text at a terminal and in one JSON envelope when piped.",
           output: "A per-program firewall and network monitor",
         },
         {
@@ -184,8 +184,8 @@ const en: Copy = {
     lede: "Per program, on your own machine, for a person and for an AI agent.",
     rows: [
       {
-        title: "See every connection",
-        body: "Which program connects to which host, on which port and protocol, on your own machine.",
+        title: "See every connection · Coming soon",
+        body: "On Linux the service records which program connects to which host, on which port and protocol. A command lists them for you.",
       },
       {
         title: "Decide each one · Coming soon",
@@ -197,7 +197,7 @@ const en: Copy = {
       },
       {
         title: "Three systems, one tool",
-        body: "macOS, Linux and Windows, as the same command line.",
+        body: "One command line for macOS, Linux and Windows. The sensor runs on Linux today.",
       },
     ],
   },
@@ -291,18 +291,18 @@ const id: Copy = {
     sessionNote: `Dijalankan dari hasil kloning repositori publik pada commit ${CHECKED_COMMIT}.`,
   },
   today: {
-    title: "Yang berfungsi saat ini",
+    title: "Saat ini",
     lede: `Diperiksa terhadap repositori publik pada commit ${CHECKED_COMMIT}.`,
     exists: {
       title: "Berfungsi saat ini",
       items: [
         {
           title: "Sambungan di Linux",
-          body: "Layanannya, `zoyyad`, melihat setiap sambungan keluar lewat TCP dan UDP, lalu mencatat akun, program beserta proses induknya, alamat, port, protokol, dan nama host dari DNS.",
+          body: "Layanannya, `zoyyad`, mencatat setiap sambungan keluar lewat TCP dan UDP: akun, program beserta proses induknya, alamat, port, protokol, dan nama host dari DNS.",
         },
         {
           title: "Satu baris perintah",
-          body: "Baris perintahnya dibangun dari kode sumber dengan Go dan membuka bantuannya dengan baris ini. Setiap perintah menjawab dengan teks di terminal dan dengan satu amplop JSON saat keluarannya disalurkan ke program lain.",
+          body: "Baris perintahnya dibangun dari kode sumber dengan Go. Bantuannya diawali dengan baris ini. Setiap perintah menjawab dengan teks di terminal dan dengan satu amplop JSON saat keluarannya disalurkan ke program lain.",
           output: "A per-program firewall and network monitor",
         },
         {
@@ -333,8 +333,8 @@ const id: Copy = {
     lede: "Per program, di komputer Anda sendiri, untuk orang dan untuk agen AI.",
     rows: [
       {
-        title: "Lihat setiap sambungan",
-        body: "Program mana tersambung ke host mana, lewat port dan protokol apa, di komputer Anda sendiri.",
+        title: "Lihat setiap sambungan · Segera hadir",
+        body: "Di Linux, layanannya mencatat program mana yang tersambung ke host mana, lewat port dan protokol apa. Sebuah perintah menampilkannya untuk Anda.",
       },
       {
         title: "Putuskan satu per satu · Segera hadir",
@@ -346,7 +346,7 @@ const id: Copy = {
       },
       {
         title: "Tiga sistem, satu alat",
-        body: "macOS, Linux, dan Windows, sebagai baris perintah yang sama.",
+        body: "Satu baris perintah untuk macOS, Linux, dan Windows. Sensornya berjalan di Linux saat ini.",
       },
     ],
   },

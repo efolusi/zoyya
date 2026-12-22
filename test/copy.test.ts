@@ -144,6 +144,21 @@ describe("the page shows the product as ready, with Coming soon on what is not b
     }
   })
 
+  it.each(LANGS)("says that a person can see, show or list connections only of a part labelled Coming soon (%s)", (lang) => {
+    // The service records connections today; no command shows them yet (`zoyya connection list` is NOT_BUILT).
+    const SHOW = {
+      en: /\b(see|sees|seen|seeing|show\w*|list\w*|view\w*|watch\w*)\b/i,
+      id: /\b(lihat|melihat|dilihat|menampilkan\w*|tampilkan|ditampilkan|pantau|memantau)\b/i,
+    } as const
+    const CONNECTION = { en: /\bconnect\w*/i, id: /sambungan|tersambung/i } as const
+    for (const [path, value] of values(lang)) {
+      if (path.startsWith("footer.") || path.startsWith("header.") || path.startsWith("faq.")) continue
+      for (const sentence of sentences(value)) {
+        if (SHOW[lang].test(sentence) && CONNECTION[lang].test(sentence)) expect(labelled(lang, path, sentence), `${lang} ${path}: ${sentence}`).toBe(true)
+      }
+    }
+  })
+
   it.each(LANGS)("mentions a release, an installer or a package only under Coming soon (%s)", (lang) => {
     const INSTALL = /\b(install\w*|download\w*|release|packages?|brew|apt|winget|snap|pasang|dipasang|pemasang|unduh\w*|rilis|paket)\b/i
     for (const [path, value] of values(lang)) {

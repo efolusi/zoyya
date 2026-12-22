@@ -23,11 +23,11 @@ export const WORKS_ROWS: readonly Fact[] = [
   {
     en: {
       title: "Connections on Linux",
-      body: "The service, `zoyyad`, sees each outgoing TCP and UDP connection and records the account, the program and its parents, the address, the port, the protocol and the host name from DNS.",
+      body: "The service, `zoyyad`, records each outgoing TCP and UDP connection: the account, the program and its parents, the address, the port, the protocol and the host name from DNS.",
     },
     id: {
       title: "Sambungan di Linux",
-      body: "Layanannya, `zoyyad`, melihat setiap sambungan keluar lewat TCP dan UDP, lalu mencatat akun, program beserta proses induknya, alamat, port, protokol, dan nama host dari DNS.",
+      body: "Layanannya, `zoyyad`, mencatat setiap sambungan keluar lewat TCP dan UDP: akun, program beserta proses induknya, alamat, port, protokol, dan nama host dari DNS.",
     },
     source: [
       { file: "README.md", text: "On Linux `zoyyad` also runs the sensor" },
@@ -39,12 +39,12 @@ export const WORKS_ROWS: readonly Fact[] = [
   {
     en: {
       title: "One command line",
-      body: "It builds from source with Go and opens its help with this line. Every command answers in text at a terminal and in one JSON envelope when piped.",
+      body: "It builds from source with Go, and its help starts with this line. Every command answers in text at a terminal and in one JSON envelope when piped.",
       output: "A per-program firewall and network monitor",
     },
     id: {
       title: "Satu baris perintah",
-      body: "Baris perintahnya dibangun dari kode sumber dengan Go dan membuka bantuannya dengan baris ini. Setiap perintah menjawab dengan teks di terminal dan dengan satu amplop JSON saat keluarannya disalurkan ke program lain.",
+      body: "Baris perintahnya dibangun dari kode sumber dengan Go. Bantuannya diawali dengan baris ini. Setiap perintah menjawab dengan teks di terminal dan dengan satu amplop JSON saat keluarannya disalurkan ke program lain.",
       output: "A per-program firewall and network monitor",
     },
     source: [
@@ -127,13 +127,15 @@ export const COMING_ROWS: readonly Fact[] = [
  */
 export const PLAN_ROWS: readonly (Fact & { soon?: true })[] = [
   {
-    en: { title: "See every connection", body: "Which program connects to which host, on which port and protocol, on your own machine." },
-    id: { title: "Lihat setiap sambungan", body: "Program mana tersambung ke host mana, lewat port dan protokol apa, di komputer Anda sendiri." },
+    en: { title: "See every connection · Coming soon", body: "On Linux the service records which program connects to which host, on which port and protocol. A command lists them for you." },
+    id: { title: "Lihat setiap sambungan · Segera hadir", body: "Di Linux, layanannya mencatat program mana yang tersambung ke host mana, lewat port dan protokol apa. Sebuah perintah menampilkannya untuk Anda." },
     source: [
       { file: "README.md", text: "Every connection is visible" },
-      { file: "README.md", text: "Rules per program, host, port and protocol" },
-      { file: "README.md", text: "for your own Mac, Linux or Windows machine" },
+      { file: "README.md", text: "On Linux `zoyyad` also runs the sensor" },
+      { file: "README.md", text: "the address, the port and the protocol" },
     ],
+    // `zoyya connection list` answers NOT_BUILT at CHECKED_COMMIT: the records exist, the command that lists them does not.
+    soon: true,
   },
   {
     en: {
@@ -156,9 +158,12 @@ export const PLAN_ROWS: readonly (Fact & { soon?: true })[] = [
     source: [{ file: "README.md", text: "The same commands for a person and for an AI agent, with a stable JSON output" }],
   },
   {
-    en: { title: "Three systems, one tool", body: "macOS, Linux and Windows, as the same command line." },
-    id: { title: "Tiga sistem, satu alat", body: "macOS, Linux, dan Windows, sebagai baris perintah yang sama." },
-    source: [{ file: "README.md", text: "Mac, Linux or Windows machine" }],
+    en: { title: "Three systems, one tool", body: "One command line for macOS, Linux and Windows. The sensor runs on Linux today." },
+    id: { title: "Tiga sistem, satu alat", body: "Satu baris perintah untuk macOS, Linux, dan Windows. Sensornya berjalan di Linux saat ini." },
+    source: [
+      { file: "README.md", text: "Mac, Linux or Windows machine" },
+      { file: "README.md", text: "on macOS, that the platform sensor is not installed yet" },
+    ],
   },
 ]
 
