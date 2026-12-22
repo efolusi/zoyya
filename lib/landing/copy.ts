@@ -285,7 +285,7 @@ const id: Copy = {
     accent: "setiap program",
     after: ", dibangun secara terbuka.",
     sub: "Baris perintah untuk Mac, Linux, atau Windows Anda sendiri, untuk orang dan untuk agen AI. Di Linux, zoyya mencatat program mana yang tersambung ke host mana, lewat port dan protokol apa. Segera hadir: aturan yang mengizinkan, menolak, atau menanyakan setiap sambungan.",
-    follow: "Dapatkan kode sumbernya di GitHub",
+    follow: "Buka kode sumber di GitHub",
     today: "Lihat yang berfungsi saat ini",
     sessionLabel: "Sesi terminal: membangun baris perintah lalu membuka bantuannya",
     sessionNote: `Dijalankan dari hasil kloning repositori publik pada commit ${CHECKED_COMMIT}.`,
