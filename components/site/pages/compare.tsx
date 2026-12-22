@@ -17,7 +17,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display enter">{t("zoyya next to Little Snitch and LuLu", "zoyya di samping Little Snitch dan LuLu")}</h1>
+            <h1 className="t-display">{t("zoyya next to Little Snitch and LuLu", "zoyya di samping Little Snitch dan LuLu")}</h1>
             <p className="t-lead enter">
               {t(
                 "Three firewalls that work per program. The facts below come from each product's own pages; nothing here is a judgement.",

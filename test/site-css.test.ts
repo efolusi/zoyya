@@ -76,6 +76,16 @@ describe("the site's stylesheets", () => {
     expect(readFileSync("components/site/pages/docs.tsx", "utf8")).not.toMatch(/<a[^>]*className="[^"]*step/)
   })
 
+  it("animate no h1: the heading is the LCP text and stands from the first frame", () => {
+    // A rule that moves or fades an h1 (by tag, by its .t-display class, or by its hero's text column) brings LCP back
+    // to the end of the animation on a phone.
+    const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+    const moving = rules.filter(([, , body]) => /\banimation(-name)?\s*:/.test(body)).map(([, selector]) => selector.trim())
+    expect(moving.length).toBeGreaterThan(0)
+    for (const selector of moving) expect(selector).not.toMatch(/\bh1\b|\.t-display\b|\.hero-text\b|\.(hero|ph)-copy\b/)
+    expect(rule(".m-enter [data-enter] .enter", "(prefers-reduced-motion: no-preference)")).toContain("animation: zy-enter")
+  })
+
   it("keep each pause control inside its picture", () => {
     expect(rule(".pic > .pause")).toMatch(/right: 32px;\s*bottom: 32px;/)
   })

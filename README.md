@@ -50,6 +50,17 @@ ZOYYA_CLI_DIR=$PWD/zoyya-cli pnpm test # names every page that must change
 A command that ships moves from "Coming soon" to "Available" on its own where the page reads the table (the docs page,
 the help block); elsewhere the test names the place. `test/ci.test.ts` keeps the pin and CI in step.
 
+## Motion
+
+The motion layer is at the end of `site.css`, inside `prefers-reduced-motion: no-preference`; under reduced motion
+nothing moves.
+
+- Each page's hero enters once: the lines below the heading (`.enter`) rise and sharpen, the picture (`.enter-art`)
+  follows. The h1 takes no part: it is the LCP text on a phone, so it stands in place from the first frame. Faded in
+  from opacity 0, it held LCP near 4 s. `test/pages.test.ts` and `test/site-css.test.ts` fail when an h1 gets the
+  entrance again.
+- The flow lines of the pictures loop; each picture that holds them has a Pause motion control.
+
 ## Develop
 
 Node 26.13.1 and pnpm 11.24.0 (`npm install -g pnpm@11.24.0`).

@@ -22,7 +22,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display enter">{t("zoyya security: an agent can help, never loosen", "Keamanan zoyya: agen boleh membantu, tidak pernah melonggarkan")}</h1>
+            <h1 className="t-display">{t("zoyya security: an agent can help, never loosen", "Keamanan zoyya: agen boleh membantu, tidak pernah melonggarkan")}</h1>
             <p className="t-lead enter">
               {t(
                 "Every command carries a safety tier. zoyyad checks it for each call, against a caller it reads from the kernel.",
