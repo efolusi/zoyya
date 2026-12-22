@@ -6,6 +6,20 @@ import { I } from "./icon"
 import { useTheme } from "@/components/shared/theme-provider"
 
 /**
+ * Writes a code block to the clipboard without its `$ ` prompts. "done" only when the browser took it;
+ * "failed" when it was refused (an insecure origin, a denied permission) or there is no clipboard.
+ */
+export async function copyText(clipboard: Pick<Clipboard, "writeText"> | undefined, block: string): Promise<"done" | "failed"> {
+  try {
+    if (!clipboard) return "failed"
+    await clipboard.writeText(block.replace(/^\$ /gm, ""))
+    return "done"
+  } catch {
+    return "failed"
+  }
+}
+
+/**
  * The copy button of a code window: Meridian's Button, size M, secondary. It copies the text of the element
  * named by `target`, without the `$ ` prompts. Its icon swaps to a check and its label to `copied` for
  * 1.6 s; the label sits in a live region, so a screen reader hears the change. When the clipboard is
@@ -17,15 +31,8 @@ export function CopyButton({ target, label, copied, failed }: { target: string; 
   useEffect(() => () => clearTimeout(timer.current), [])
 
   async function copy() {
-    const text = document.getElementById(target)?.innerText.replace(/^\$ /gm, "") ?? ""
-    let ok = false
-    try {
-      await navigator.clipboard.writeText(text)
-      ok = true
-    } catch {
-      ok = false
-    }
-    setState(ok ? "done" : "failed")
+    const text = document.getElementById(target)?.innerText ?? ""
+    setState(await copyText(navigator.clipboard, text))
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setState("idle"), 1600)
   }
@@ -45,21 +52,27 @@ export function CopyButton({ target, label, copied, failed }: { target: string; 
   )
 }
 
+/** Marks a picture paused or playing: its flow lines stop under `.paused` (site.css). */
+export function setPaused(picture: { classList: { toggle(name: string, force: boolean): unknown } } | null, paused: boolean) {
+  picture?.classList.toggle("paused", paused)
+}
+
 /**
  * The pause control of a looping picture (WCAG 2.2.2: anything that moves for more than 5 s can be
- * paused). It toggles `paused` on the picture named by `target`, which stops its flow lines.
+ * paused). A toggle button: its name stays "Pause motion" and `aria-pressed` says whether it is on; the
+ * icon shows what a press does next. It marks the picture named by `target` paused.
  */
-export function PauseButton({ target, pause, play }: { target: string; pause: string; play: string }) {
-  const [paused, setPaused] = useState(false)
+export function PauseButton({ target, label }: { target: string; label: string }) {
+  const [paused, setPausedState] = useState(false)
   function toggle() {
     const next = !paused
-    document.getElementById(target)?.classList.toggle("paused", next)
-    setPaused(next)
+    setPaused(document.getElementById(target), next)
+    setPausedState(next)
   }
   return (
     <button className="pause" type="button" aria-controls={target} aria-pressed={paused} onClick={toggle}>
       <I name={paused ? "play" : "pause"} size={16} />
-      <span className="lbl">{paused ? play : pause}</span>
+      <span className="lbl">{label}</span>
     </button>
   )
 }

@@ -90,6 +90,6 @@ checks of the site wait for `load`, not for network idle.
 
 Next marks a prerendered page `s-maxage=31536000` and OpenNext adds `stale-while-revalidate`, so a cache in front could
 serve the old page once more after a deploy. `worker.ts` wraps OpenNext's Worker and answers every page with
-`Cache-Control: public, max-age=0, must-revalidate` (`lib/cache.ts`); the hashed files under `/_next/static` keep their
-year-long rule. After the deploy, the workflow waits until `/healthz` names the tag's commit and then checks that the
+`Cache-Control: public, max-age=0, must-revalidate` (`lib/cache.ts`); static files come from the asset binding with
+its own rule, and those under `/_next/static` change their names with their content. After the deploy, the workflow waits until `/healthz` names the tag's commit and then checks that the
 first request of `/`, `/id`, `/pricing` and `/docs` is the new page, with that rule.

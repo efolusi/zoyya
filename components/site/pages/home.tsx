@@ -23,14 +23,14 @@ function HeroChips({ lang }: { lang: Lang }) {
         <I name="circle-check" size={14} />
         <b>npm</b> {t("to github.com", "ke github.com")} <span className="v v-allow">{t("seen, logged", "terlihat, tercatat")}</span>
       </Tag>
-      <Tag className={cls("left", "ask", true)} data-chip="ask">
+      <Tag className={cls("left", "ask", true)} data-chip="ask" data-soon-block="">
         <span className="chip-row">
           <I name="circle-help" size={14} />
           <b>Codex</b> <span className="chip-to">{t("to a new host", "ke host baru")}</span> <span className="v v-ask">{t("asks you", "bertanya")}</span>
         </span>
         <Soon lang={lang} />
       </Tag>
-      <Tag className={cls("right", "deny", true)} data-chip="deny">
+      <Tag className={cls("right", "deny", true)} data-chip="deny" data-soon-block="">
         <span className="chip-row">
           <I name="ban" size={14} />
           <b>Spotify</b> <span className="v v-deny">{t("denied", "ditolak")}</span>
@@ -47,7 +47,7 @@ function HeroChips({ lang }: { lang: Lang }) {
 
 export function HomePage({ lang }: { lang: Lang }) {
   const t = tr(lang)
-  const pause = { pause: t("Pause motion", "Jeda gerak"), play: t("Play motion", "Putar gerak") }
+  const pause = { label: t("Pause motion", "Jeda gerak") }
   return (
     <>
       <section className="hero" data-enter="">
@@ -56,8 +56,8 @@ export function HomePage({ lang }: { lang: Lang }) {
             <h1 className="t-display enter">{t("The per-program firewall for you and your AI agents", "Firewall per program untuk Anda dan agen AI Anda")}</h1>
             <p className="t-lead enter">
               {t(
-                "zoyya shows which program talks to which host, and lets you allow, deny or ask for each one. From the command line, on your own computer, with one rule file you can read.",
-                "zoyya menunjukkan program mana yang berbicara dengan host mana, dan memungkinkan Anda mengizinkan, menolak, atau ditanya untuk masing-masing. Dari baris perintah, di komputer Anda sendiri, dengan satu berkas aturan yang bisa Anda baca.",
+                "zoyya sees which program talks to which host and writes each connection down. Allow, deny or ask for each one: Coming soon. From the command line, on your own computer, with one rule file you can read.",
+                "zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Izinkan, tolak, atau tanya untuk masing-masing: Segera hadir. Dari baris perintah, di komputer Anda sendiri, dengan satu berkas aturan yang bisa Anda baca.",
               )}
             </p>
             <div className="actions enter">
@@ -93,20 +93,20 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="hero"
                 label={t(
-                  "A Linux computer with three programs: npm, an AI agent and a terminal. Below them the kernel layer, where the zoyya sensor sees each connection. npm's connection passes the zoyya gate to github.com and is written to the log. The agent's question at the gate and the bar that denies the third program are Coming soon.",
-                  "Komputer Linux dengan tiga program: npm, agen AI, dan terminal. Di bawahnya lapisan kernel, tempat sensor zoyya melihat setiap sambungan. Sambungan npm melewati gerbang zoyya ke github.com dan dicatat di log. Pertanyaan agen di gerbang dan palang yang menolak program ketiga segera hadir.",
+                  "A Linux computer with three programs: npm, an AI agent and a terminal. Below them the kernel layer, where the zoyya sensor sees each connection. npm's connection passes the zoyya gate to github.com and is written to the log. The agent's question at the gate and the bar that denies the third program: Coming soon.",
+                  "Komputer Linux dengan tiga program: npm, agen AI, dan terminal. Di bawahnya lapisan kernel, tempat sensor zoyya melihat setiap sambungan. Sambungan npm melewati gerbang zoyya ke github.com dan dicatat di log. Pertanyaan agen di gerbang dan palang yang menolak program ketiga: Segera hadir.",
                 )}
               />
               <HeroChips lang={lang} />
             </div>
-            <PauseButton target="world" {...pause} />
+            <PauseButton target="world" label={pause.label} />
           </div>
         </div>
       </section>
 
       <section className="agents" id="agents">
         <div className="wrap grid">
-          <div className="agents-copy">
+          <div className="agents-copy" data-soon-block="">
             <h2 className="t-h2">{t("zoyya knows the AI agent behind each call", "zoyya mengenali agen AI di balik setiap panggilan")}</h2>
             <p className="t-lead">
               {t(
@@ -114,6 +114,9 @@ export function HomePage({ lang }: { lang: Lang }) {
                 "zoyya membaca akun dan proses pemanggil dari kernel, tidak pernah dari permintaannya. Permintaan bisa menyebut dirinya dari agen; permintaan tidak bisa menyebut dirinya manusia.",
               )}
             </p>
+            <div className="badges">
+              <Soon lang={lang} text={t(`Telling each agent apart: ${SOON.en}`, `Mengenali tiap agen: ${SOON.id}`)} />
+            </div>
           </div>
           <div className="agent-panel" data-ui="">
             {(
@@ -126,7 +129,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             ).map(([file, name]) => (
               <div className="agent-tile" key={file}>
                 <span className="logo-chip">
-                  <Brand name={file} title={name} size={36} />
+                  <Brand name={file} title={name} size={36} named />
                 </span>
                 <b>{name}</b>
               </div>
@@ -140,8 +143,8 @@ export function HomePage({ lang }: { lang: Lang }) {
           <h2 className="mo-la__type">{t("Ask before it leaves.", "Tanya sebelum keluar.")}</h2>
           <p className="mo-la__sub">
             {t(
-              "The zoyya promise: every program, every host, every port. One file of rules decides, and every change to it is written down.",
-              "Janji zoyya: setiap program, setiap host, setiap port. Satu berkas aturan yang memutuskan, dan setiap perubahannya dicatat.",
+              "The zoyya promise: every program, every host, every port. One file holds the rules, and every change to it is written down.",
+              "Janji zoyya: setiap program, setiap host, setiap port. Satu berkas memuat aturannya, dan setiap perubahannya dicatat.",
             )}
           </p>
         </div>
@@ -197,7 +200,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               </li>
             </ul>
             <div className="badges">
-              <Ready>{t("Linux 5.8 and later", "Linux 5.8 dan yang lebih baru")}</Ready>
+              <Ready>{t("Linux 5.9 and later", "Linux 5.9 dan yang lebih baru")}</Ready>
               <Soon lang={lang} text={`macOS: ${SOON[lang]}`} />
               <Soon lang={lang} text={`Windows: ${SOON[lang]}`} />
             </div>
@@ -211,7 +214,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   "Sembilan program di sebuah komputer, di antaranya peramban, pengelola paket, agen, dan terminal. Di bawahnya lapisan kernel, dengan kait sensor untuk setiap baris. Setiap sambungan keluar dalam satu garis netral dan berakhir di log, satu baris untuk masing-masing: sensor hanya melihat dan mencatat.",
                 )}
               />
-              <PauseButton target="sensor-pic" {...pause} />
+              <PauseButton target="sensor-pic" label={pause.label} />
             </div>
           </div>
         </div>
@@ -259,7 +262,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             </ul>
           </div>
           <div className="vis-col stack">
-            <Win lang={lang} icon="file" name="/etc/zoyya/rules.toml" copy="rules-file" badge={<Soon lang={lang} />}>
+            <Win lang={lang} icon="file" name="/etc/zoyya/rules.toml" copy="rules-file" badge={<Soon lang={lang} />} soon>
               <pre id="rules-file" data-rules="">
                 <span className="c">mode</span> = <span className="g">&quot;ask&quot;</span>
                 {"\n\n"}
@@ -295,7 +298,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   ],
                 ] as const
               ).map(([icon, mode, en, id, ready]) => (
-                <div className="mode" role="listitem" key={mode} data-mode={mode}>
+                <div className="mode" role="listitem" key={mode} data-mode={mode} data-soon-block={ready ? undefined : ""}>
                   <span className="disc">
                     <I name={icon} size={18} />
                   </span>
@@ -311,7 +314,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="sec run" id="run" data-moment="iris-opens" data-moment-opts='{"from": "base"}'>
+      <section className="sec run" id="run" data-moment="iris-opens" data-moment-opts='{"from": "base"}' data-soon-block="">
         <div className="wrap grid split">
           <div className="copy-col">
             <h2 className="t-h2">{t("zoyya run lets a command reach only the hosts you name", "zoyya run membuat perintah hanya bisa menjangkau host yang Anda sebut")}</h2>
@@ -355,15 +358,15 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="run"
                 label={t(
-                  "A laptop inside a low fence with one gap. Through the gap a single path reaches github.com; two other paths stop at the fence, and a second server and a globe stay out of reach. zoyya run is Coming soon.",
-                  "Laptop di dalam pagar rendah dengan satu celah. Melalui celah itu satu jalur mencapai github.com; dua jalur lain berhenti di pagar, dan server kedua serta sebuah globe tetap tak terjangkau. zoyya run segera hadir.",
+                  "A laptop inside a low fence with one gap. Through the gap a single path reaches github.com; two other paths stop at the fence, and a second server and a globe stay out of reach. zoyya run: Coming soon.",
+                  "Laptop di dalam pagar rendah dengan satu celah. Melalui celah itu satu jalur mencapai github.com; dua jalur lain berhenti di pagar, dan server kedua serta sebuah globe tetap tak terjangkau. zoyya run: Segera hadir.",
                 )}
               />
               <span className="chip up chip--host" data-chip="host">
                 <I name="globe" size={14} />
                 <b>github.com</b>
               </span>
-              <PauseButton target="run-pic" {...pause} />
+              <PauseButton target="run-pic" label={pause.label} />
             </div>
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="run-cmd">
               <pre id="run-cmd" data-cmd="run" data-state="soon">
@@ -393,8 +396,8 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <b>{t("A hash chain", "Rantai hash")}</b>
                   <span>
                     {t(
-                      "zoyya audit check names the first row that was changed, removed, moved or cut off the end.",
-                      "zoyya audit check menyebut baris pertama yang diubah, dihapus, dipindah, atau terpotong dari ujungnya.",
+                      "zoyyad checks the chain at each start and names the first row that was changed, removed, moved or cut off the end.",
+                      "zoyyad memeriksa rantainya setiap kali mulai dan menyebut baris pertama yang diubah, dihapus, dipindah, atau terpotong dari ujungnya.",
                     )}
                   </span>
                 </div>
@@ -443,7 +446,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               />
               <span className="chip up chip--audit" data-chip="audit">
                 <I name="shield-check" size={14} />
-                <b>audit check</b>
+                <b>{t("checked at start", "diperiksa saat mulai")}</b>
               </span>
             </div>
           </div>
@@ -538,7 +541,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   ],
                 ] as const
               ).map(([icon, title, body, ready]) => (
-                <div className="card fam" key={icon}>
+                <div className="card fam" key={icon} data-soon-block={ready ? undefined : ""}>
                   <span className="disc">
                     <I name={icon} size={22} />
                   </span>
@@ -556,11 +559,11 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="suite"
                 label={t(
-                  "zoyyad at the centre, linked to a laptop with the command line, a Mac, an iPhone, an iPad and the cloud. The command line and zoyyad are available; the apps and zoyya Cloud are Coming soon.",
-                  "zoyyad di tengah, terhubung ke laptop dengan baris perintah, Mac, iPhone, iPad, dan cloud. Baris perintah dan zoyyad tersedia; aplikasi dan zoyya Cloud segera hadir.",
+                  "zoyyad at the centre, linked to a laptop with the command line, a Mac, an iPhone, an iPad and the cloud. The command line and zoyyad are available; the apps and zoyya Cloud: Coming soon.",
+                  "zoyyad di tengah, terhubung ke laptop dengan baris perintah, Mac, iPhone, iPad, dan cloud. Baris perintah dan zoyyad tersedia; aplikasi dan zoyya Cloud: Segera hadir.",
                 )}
               />
-              <PauseButton target="suite-pic" {...pause} />
+              <PauseButton target="suite-pic" label={pause.label} />
             </div>
           </div>
         </div>
@@ -608,8 +611,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               </summary>
               <p>
                 {t(
-                  "No. An agent may read and add a deny rule. Every command that loosens is for a person only, and no flag opens it for an agent.",
-                  "Tidak. Agen boleh membaca dan menambah aturan deny. Setiap perintah yang melonggarkan hanya untuk manusia, dan tidak ada flag yang membukanya untuk agen.",
+                  "No. An agent may read. Every command that loosens is for a person only, and no flag opens it for an agent.",
+                  "Tidak. Agen boleh membaca. Setiap perintah yang melonggarkan hanya untuk manusia, dan tidak ada flag yang membukanya untuk agen.",
                 )}
               </p>
             </details>
@@ -620,8 +623,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               </summary>
               <p>
                 {t(
-                  "The sensor runs on Linux 5.8 and later with kernel BTF and cgroup v2. macOS and Windows: Coming soon.",
-                  "Sensornya berjalan di Linux 5.8 dan yang lebih baru dengan BTF kernel dan cgroup v2. macOS dan Windows: Segera hadir.",
+                  "The sensor runs on Linux 5.9 and later with kernel BTF and cgroup v2. macOS and Windows: Coming soon.",
+                  "Sensornya berjalan di Linux 5.9 dan yang lebih baru dengan BTF kernel dan cgroup v2. macOS dan Windows: Segera hadir.",
                 )}
               </p>
             </details>
@@ -632,8 +635,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               </summary>
               <p>
                 {t(
-                  "zoyya works from a terminal, keeps its rules in one file and adds zoyya run.",
-                  "zoyya bekerja dari terminal, menyimpan aturannya dalam satu berkas, dan menambahkan zoyya run.",
+                  "zoyya works from a terminal and keeps its rules in one file. zoyya run: Coming soon.",
+                  "zoyya bekerja dari terminal dan menyimpan aturannya dalam satu berkas. zoyya run: Segera hadir.",
                 )}{" "}
                 <a className="link" href={pathOf(lang, "compare")}>
                   {t("See the comparison", "Lihat perbandingannya")}

@@ -74,8 +74,16 @@ function scene(o = {}) {
     if (kind === 'web') { const ce = T(11, 11); items.push(`<circle cx="${f(ce[0])}" cy="${f(ce[1]-3)}" r="5.6" fill="none" stroke-width="1.3"/><ellipse cx="${f(ce[0])}" cy="${f(ce[1]-3)}" rx="2.4" ry="5.6" fill="none" stroke-width="1.1"/><path d="M${f(ce[0]-5.6)} ${f(ce[1]-3)} H${f(ce[0]+5.6)}" stroke-width="1.1"/>`); }
     return p(x + 11, y + 11, 14);
   };
-  // the zoyya gate: two olive pillars, a lintel carrying the Z with its broken diagonal, a light curtain
-  const gate = (gx, y1, y2, pw = 14, h = 70) => {
+  // the zoyya gate: two olive pillars, a lintel carrying the Z with its broken diagonal, a light curtain.
+  // `zoyya = false` draws the gate of another firewall: neutral, with no mark of zoyya on it.
+  const gate = (gx, y1, y2, pw = 14, h = 70, zoyya = true) => {
+    if (!zoyya) {
+      items.push('<g data-gate="neutral"></g>');
+      box(gx, y1, 0, pw, pw, h, N);
+      box(gx, y2, 0, pw, pw, h, N);
+      box(gx - 2, y1 - 2, h, pw + 4, y2 - y1 + pw + 4, 10, N);
+      return { top: p(gx + pw / 2, (y1 + y2 + pw) / 2, h + 10), mid: (yy) => p(gx + pw / 2, yy, 0) };
+    }
     box(gx, y1, 0, pw, pw, h, Z);
     const xm = gx + pw / 2;
     poly([p(xm, y1 + pw, 0), p(xm, y2, 0), p(xm, y2, h - 2), p(xm, y1 + pw, h - 2)], 'var(--z-curtain)', ' stroke="var(--z-line)" stroke-opacity="0.45" stroke-dasharray="3 4"');
@@ -296,12 +304,12 @@ function scene(o = {}) {
   s.laptop(100, 40, 0, 60, 46);
   s.anchor('sheets', 50, 70, 12); s.out('docs');
 }
-{ // compare: three firewalls, each with its gate; the zoyya island adds what is its own: the rule file,
-  // the command line and an AI agent beside it
+{ // compare: three firewalls, each with its gate (the other two neutral, only zoyya's with the Z); the zoyya
+  // island adds what is its own: the rule file, the command line and an AI agent beside it
   const s = scene();
   s.slab(0, 0, 70, 70, 8); s.slab(90, 0, 70, 70, 8); s.slab(180, 0, 84, 70, 8, Z);
-  s.laptop(6, 24, 0, 38, 30); s.gate(52, 6, 50, 8, 34);
-  s.laptop(96, 24, 0, 38, 30); s.gate(142, 6, 50, 8, 34);
+  s.laptop(6, 24, 0, 38, 30); s.gate(52, 6, 50, 8, 34, false);
+  s.laptop(96, 24, 0, 38, 30); s.gate(142, 6, 50, 8, 34, false);
   s.sheet(186, 4, 0, 26, 24, 4); s.program(186, 40, 'term'); s.program(214, 40, 'agent', Z);
   s.gate(244, 6, 50, 8, 34);
   s.anchor('zoyya', 225, 35, 50); s.out('compare');

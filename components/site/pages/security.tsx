@@ -161,10 +161,10 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   ],
                 ],
                 [
-                  ["btrfs hides the program's file", "btrfs menyembunyikan berkas program"],
+                  ["btrfs needs a kernel that describes it", "btrfs butuh kernel yang menjelaskannya"],
                   [
-                    "On btrfs no program is proven yet: each shows as unknown with its name, and zoyya doctor says so.",
-                    "Di btrfs belum ada program yang terbukti: masing-masing tampil sebagai tidak dikenal dengan namanya, dan zoyya doctor menyebutkannya.",
+                    "On a kernel that does not describe btrfs's types, no program on btrfs is proven, and zoyya doctor shows it as a fault with its fix.",
+                    "Di kernel yang tidak menjelaskan tipe btrfs, tidak ada program di btrfs yang terbukti, dan zoyya doctor menampilkannya sebagai gangguan beserta perbaikannya.",
                   ],
                 ],
               ] as const

@@ -52,6 +52,7 @@ export function Win({
   copy,
   badge,
   className = "",
+  soon = false,
   children,
 }: {
   lang: Lang
@@ -60,10 +61,12 @@ export function Win({
   copy?: string
   badge?: ReactNode
   className?: string
+  /** The window shows a part that is not built yet; its badge says so (test/pages.test.ts reads the mark). */
+  soon?: boolean
   children: ReactNode
 }) {
   return (
-    <div className={`win ${className}`.trim()} data-ui="">
+    <div className={`win ${className}`.trim()} data-ui="" data-soon-block={soon ? "" : undefined}>
       <div className={badge ? "bar bar--badge" : "bar"}>
         <span className="name">
           <I name={icon} size={14} />
@@ -82,7 +85,8 @@ export function Win({
 }
 
 /** A brand logo, as an image: the logo is the owner's trademark (public/brands/icons-credits.json). */
-export function Brand({ name, title, size }: { name: string; title: string; size: number }) {
+export function Brand({ name, title, size, named = false }: { name: string; title: string; size: number; named?: boolean }) {
+  // `named`: the name stands in text beside the logo, so the logo says nothing more to a screen reader
   // eslint-disable-next-line @next/next/no-img-element -- a small SVG served as is: nothing to optimise
-  return <img src={`/brands/${name}.svg`} alt={title} width={size} height={size} loading="lazy" />
+  return <img src={`/brands/${name}.svg`} alt={named ? "" : title} width={size} height={size} loading="lazy" />
 }

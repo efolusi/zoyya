@@ -64,7 +64,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 </pre>
               </Win>
             </div>
-            <div className="card way">
+            <div className="card way" data-soon-block="">
               <div className="head">
                 <span className="logo-chip">
                   <Brand name="homebrew" title="Homebrew" size={26} />
@@ -79,7 +79,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 )}
               </p>
             </div>
-            <div className="card way">
+            <div className="card way" data-soon-block="">
               <div className="head">
                 <span className="logo-chip">
                   <Brand name="linux-tux" title="Linux" size={26} />
@@ -102,13 +102,13 @@ export function DownloadPage({ lang }: { lang: Lang }) {
         <div className="wrap grid need">
           <div className="need-copy">
             <h2 className="t-h2">{t("What the zoyya sensor needs", "Yang dibutuhkan sensor zoyya")}</h2>
-            <p className="t-lead">{t("zoyya doctor checks each of these and names what is missing, with the fix.", "zoyya doctor memeriksa masing-masing dan menyebut yang kurang, beserta perbaikannya.")}</p>
+            <p className="t-lead">{t("zoyya doctor checks the service, its folders and what the sensor found, and gives a fix for each fault.", "zoyya doctor memeriksa layanan, map-mapnya, dan temuan sensor, lalu memberi perbaikan untuk setiap gangguan.")}</p>
           </div>
           <div className="need-list">
             <div className="card">
               {(
                 [
-                  ["cpu", ["Linux 5.8 or later", "Linux 5.8 atau yang lebih baru"], ["With kernel BTF and cgroup v2.", "Dengan BTF kernel dan cgroup v2."]],
+                  ["cpu", ["Linux 5.9 or later", "Linux 5.9 atau yang lebih baru"], ["With kernel BTF and cgroup v2.", "Dengan BTF kernel dan cgroup v2."]],
                   ["code", ["Go, to build", "Go, untuk membangun"], ["The version go.mod names.", "Versi yang disebut go.mod."]],
                   [
                     "key",
@@ -159,7 +159,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 ["cloud", "zoyya Cloud", "zoyya Cloud", ["Rules and profiles on all your devices, end-to-end encrypted.", "Aturan dan profil di semua perangkat Anda, terenkripsi ujung ke ujung."]],
               ] as const
             ).map(([icon, en, id, body]) => (
-              <div className="card app" key={icon}>
+              <div className="card app" key={icon} data-soon-block="">
                 <div className="head">
                   <span className="disc">
                     <I name={icon} size={22} />

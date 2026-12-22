@@ -19,11 +19,11 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
   pricing: {
     en: {
       title: "zoyya pricing: free on your own computer",
-      description: "The zoyya command line is free and open source. The apps and zoyya Cloud are the paid plan, Coming soon.",
+      description: "The zoyya command line is free and open source. The apps and zoyya Cloud are the paid plan: Coming soon.",
     },
     id: {
       title: "Harga zoyya: gratis di komputer Anda sendiri",
-      description: "Baris perintah zoyya gratis dan bersumber terbuka. Aplikasi dan zoyya Cloud adalah paket berbayar, segera hadir.",
+      description: "Baris perintah zoyya gratis dan bersumber terbuka. Aplikasi dan zoyya Cloud adalah paket berbayar: Segera hadir.",
     },
   },
   compare: {

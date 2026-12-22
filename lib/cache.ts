@@ -3,8 +3,9 @@
  * `s-maxage=31536000` (and OpenNext adds `stale-while-revalidate`): a shared cache may then keep the old
  * page for a year and serve it once more after a deploy. A page of this site is small and the Worker
  * answers it from its static assets, so nothing is gained by keeping it: every cache asks again, and a
- * deploy is seen at once. The files under /_next/static keep their own year-long, immutable rule: their
- * names change with their content.
+ * deploy is seen at once. Static files (/_next/static, /assets, /brands) do not pass through the Worker: the
+ * asset binding serves them with its own rule (public, max-age=0, must-revalidate, read under wrangler dev
+ * on 2026-12-23), and the files under /_next/static change their names with their content.
  */
 export const PAGE_CACHE_CONTROL = "public, max-age=0, must-revalidate"
 

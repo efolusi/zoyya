@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import PIN from "../cli-version.json"
 import { CLI } from "../lib/cli/table"
 import { cliDir, haveCli, source } from "./cli-checkout"
+import { CLAIMS } from "./claims"
 
 // lib/cli/command-table.json against the source of the pinned commit. CI checks sgnd/zoyya out at that
 // commit and sets ZOYYA_CLI_DIR (test/ci.test.ts keeps the two in step); on a machine with no checkout these
@@ -43,6 +44,10 @@ run("the command table of the site, against the source of the pinned commit", ()
     const doc = source("internal/rules/doc.go").replace(/\n\/\/\s*/g, " ")
     for (const key of CLI.ruleKeys.filter((k) => k !== "mode")) expect(doc, key).toMatch(new RegExp(`\\b${key}\\b`))
     expect(source("internal/rules/types.go")).toContain(`var actionNames = [...]string{"", ${CLI.ruleActions.map((a) => `"${a}"`).join(", ")}}`)
+  })
+
+  it.each(Object.entries(CLAIMS))("finds the words of the command line behind the claim: %s", (_claim, sources) => {
+    for (const src of sources) expect(source(src.file).replace(/\s+/g, " "), `${src.file}: ${src.text}`).toContain(src.text)
   })
 
   it("has the sample outputs of the source's own words", () => {

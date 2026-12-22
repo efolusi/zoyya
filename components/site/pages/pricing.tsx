@@ -80,7 +80,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
                 </Btn>
               </div>
             </div>
-            <div className="card plan">
+            <div className="card plan" data-soon-block="">
               <span className="disc">
                 <I name="laptop" size={24} />
               </span>
@@ -111,7 +111,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
                 </a>
               </div>
             </div>
-            <div className="card plan">
+            <div className="card plan" data-soon-block="">
               <span className="disc">
                 <I name="users" size={24} />
               </span>
@@ -146,8 +146,8 @@ export function PricingPage({ lang }: { lang: Lang }) {
           <p className="note">
             <I name="info" size={16} />
             {t(
-              "The paid plan is Coming soon.",
-              "Paket berbayar segera hadir.",
+              "Paid plan: Coming soon.",
+              "Paket berbayar: Segera hadir.",
             )}
           </p>
         </div>

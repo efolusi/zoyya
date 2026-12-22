@@ -5,7 +5,8 @@ import { SOON } from "../components/site/parts"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
 import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
 import { LANGS, otherLang, PAGES, pathOf } from "../lib/site/i18n"
-import { attrs, elementsWith, SITE, sentencesOf, textOf } from "./site"
+import { CLAIMS, NOT_CLAIMS } from "./claims"
+import { attrs, elementsWith, SITE, sentencesOf, textOf, withoutSoonBlocks } from "./site"
 
 const page = (lang: "en" | "id", name: string) => SITE.find((p) => p.lang === lang && p.page === name)!
 
@@ -35,7 +36,10 @@ describe("every page", () => {
   })
 
   it.each(SITE.map((p) => [p.path, p] as const))("names every picture by what it shows, and every image (%s)", (_path, p) => {
-    for (const m of p.html.matchAll(/<img\b[^>]*>/g)) expect(m[0], p.path).toMatch(/\salt="[^"]+"/)
+    // a logo whose name stands in text beside it has an empty alt (the agent tiles); every other image is named
+    for (const m of p.html.matchAll(/<img\b[^>]*>/g)) expect(m[0], p.path).toMatch(/\salt="/)
+    for (const m of p.html.matchAll(/<div class="agent-tile"><span class="logo-chip"><img [^>]*alt="([^"]*)"[^>]*><\/span><b>([^<]+)<\/b>/g)) expect(m[1], m[2]).toBe("")
+    for (const m of p.html.matchAll(/<span class="logo-chip"><img [^>]*alt="([^"]*)"[^>]*><\/span>(?!<b>)/g)) expect(m[1].length, p.path).toBeGreaterThan(0)
     for (const m of p.html.matchAll(/<svg\b[^>]*role="img"[^>]*>/g)) {
       const label = /aria-label="([^"]+)"/.exec(m[0])?.[1] ?? ""
       expect(label.length, `${p.path}: ${label}`).toBeGreaterThan(60)
@@ -175,6 +179,41 @@ describe("the copy", () => {
   })
 })
 
+describe("what the pages say zoyya does", () => {
+  // The words of a claim. A sentence with one of them, outside a block labelled Coming soon, outside a code
+  // block and outside a link, is a claim about the command line as it is: test/claims.ts lists each with the
+  // words of the command line behind it (test/cli-source.test.ts finds those words at the pinned commit).
+  const CLAIM = /\b(allow\w*|deny|denies|denied|ask(s|ed)?|block\w*|decid\w*|enforc\w*|knows|sees|seen|records?|logs?|logged|prove[ns]?|proven|checks|checked|reads|hash\w*|tighten\w*|loosen\w*|watch\w*|shows|writes|refuse[sd]?|applies)\b/i
+
+  it("makes no claim that is not read against the command line", () => {
+    const unread = new Set<string>()
+    for (const p of SITE.filter((q) => q.lang === "en")) {
+      const html = withoutSoonBlocks(p.html)
+        .replace(/<(pre|code|a)\b[\s\S]*?<\/\1>/g, "")
+        .replace(/<span class="n">\d+<\/span>/g, "")
+        .replace(/<span class="chip/g, '\n<span class="chip')
+      for (const s of sentencesOf(textOf(html))) {
+        if (!CLAIM.test(s) || s.includes(SOON.en) || s in CLAIMS || s in NOT_CLAIMS) continue
+        unread.add(`${p.path}: ${s}`)
+      }
+    }
+    expect([...unread]).toEqual([])
+  })
+
+  it.each(SITE.map((p) => [p.path, p] as const))("labels every block it marks as not built yet (%s)", (_path, p) => {
+    // A block marked data-soon-block is left out of the claims check, so its Coming soon label must be in it.
+    for (const block of elementsWith(p.html, "data-soon-block")) expect(block.inner, `${p.path}: ${block.open}`).toContain("data-soon")
+  })
+
+  it("marks as not built the parts the command line has not built: zoyya run, the agents, the modes but one, the apps", () => {
+    const home = page("en", "home").html
+    const soon = (id: string) => (elementsWith(home, "id").find((e) => e.value === id)?.open ?? "").includes("data-soon-block")
+    expect(soon("run")).toBe(true)
+    expect(home).toMatch(/<div class="agents-copy" data-soon-block="">/)
+    expect(elementsWith(home, "data-mode").filter((m) => m.open.includes("data-soon-block")).map((m) => m.value)).toEqual(["silent-deny", "ask", "block-all"])
+  })
+})
+
 describe("the illustration and truth fixes of 2026-12-22", () => {
   it.each(LANGS)("labels the question and the denial of the hero picture Coming soon, and shows only seen and logged as working (%s)", (lang) => {
     const home = page(lang, "home").html
@@ -193,9 +232,11 @@ describe("the illustration and truth fixes of 2026-12-22", () => {
     expect(ART.sensor.svg).not.toMatch(/rx="8" ry="4\.6"/)
   })
 
-  it("gives every firewall of the compare picture its gate", () => {
-    // Each gate carries the Z: its bottom bar is a path in --z-mark.
-    expect(ART.compare.svg.match(/stroke="var\(--z-mark\)"/g)?.length).toBe(4 * 3)
+  it("gives every firewall of the compare picture its gate, and the Z of zoyya only to zoyya's", () => {
+    // zoyya's gate carries the Z (four strokes in --z-mark); Little Snitch and LuLu get a gate of their own,
+    // neutral, with no mark: the picture must not draw the other two as zoyya installations.
+    expect(ART.compare.svg.match(/stroke="var\(--z-mark\)"/g)?.length).toBe(4)
+    expect(ART.compare.svg.match(/data-gate="neutral"/g)?.length).toBe(2)
   })
 
   it.each(LANGS)("labels the rule file block Coming soon (%s)", (lang) => {

@@ -47,12 +47,12 @@ jobs:
         run: |
           site=https://zoyya.efolusi.com
           for i in $(seq 1 30); do
-            curl -fsS "$site/healthz" | grep -q "\"release\":\"$GITHUB_SHA\"" && break
+            curl -fsS --max-time 20 "$site/healthz" | grep -q "\"release\":\"$GITHUB_SHA\"" && break
             [ "$i" = 30 ] && { echo "/healthz never named $GITHUB_SHA"; exit 1; }
             sleep 5
           done
           for path in / /id /pricing /docs; do
-            curl -fsS -D headers.txt -o page.html "$site$path"
+            curl -fsS --max-time 20 -D headers.txt -o page.html "$site$path"
             grep -q "<meta name=\"release\" content=\"$GITHUB_SHA\"" page.html || { echo "$path is not the page of $GITHUB_SHA"; exit 1; }
             grep -qi '^cache-control: public, max-age=0, must-revalidate' headers.txt || { echo "$path lacks the page cache rule"; cat headers.txt; exit 1; }
           done

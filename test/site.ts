@@ -42,6 +42,17 @@ export function textOf(html: string): string {
   )
 }
 
+/** The markup without the blocks a Coming soon label covers (`data-soon-block`): what is left must be true today. */
+export function withoutSoonBlocks(html: string): string {
+  let out = html
+  for (;;) {
+    const block = elementsWith(out, "data-soon-block")[0]
+    if (!block) return out
+    const at = out.indexOf(block.open)
+    out = out.slice(0, at) + out.slice(at + block.open.length + block.inner.length)
+  }
+}
+
 /** The sentences of a text, cut after . ! or ? and at line ends. */
 export function sentencesOf(text: string): string[] {
   return text

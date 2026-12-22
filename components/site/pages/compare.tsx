@@ -29,8 +29,8 @@ export function ComparePage({ lang }: { lang: Lang }) {
             <Art
               name="compare"
               label={t(
-                "Three firewalls, each on its own island with its own gate. Little Snitch and LuLu each guard a laptop. The zoyya island adds what is its own: the rule file, the command line and an AI agent beside it.",
-                "Tiga firewall, masing-masing di pulaunya sendiri dengan gerbangnya sendiri. Little Snitch dan LuLu masing-masing menjaga sebuah laptop. Pulau zoyya menambahkan miliknya sendiri: berkas aturan, baris perintah, dan agen AI di sampingnya.",
+                "Three firewalls, each on its own island with a gate of its own. Little Snitch and LuLu each guard a laptop with a plain gate. The zoyya island, the one gate with the Z, adds what is its own: the rule file, the command line and an AI agent beside it.",
+                "Tiga firewall, masing-masing di pulaunya sendiri dengan gerbangnya sendiri. Little Snitch dan LuLu masing-masing menjaga sebuah laptop dengan gerbang polos. Pulau zoyya, satu-satunya gerbang dengan huruf Z, menambahkan miliknya sendiri: berkas aturan, baris perintah, dan agen AI di sampingnya.",
               )}
             />
           </div>
@@ -105,7 +105,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 </tr>
                 <tr>
                   <th scope="row">{t("A command with named hosts only", "Perintah yang hanya ke host tertentu")}</th>
-                  <td className="z">
+                  <td className="z" data-soon-block="">
                     <span data-cmd="run" data-state="soon">
                       zoyya run --allow
                     </span>

@@ -1,9 +1,11 @@
 import { Icon } from "@efolusi/meridian"
 
 /**
- * Three glyphs the design uses that Meridian 2.16.0 does not ship (`ban`, `circle-help`, `hash`). They are
- * Lucide paths (ISC), the set Meridian's own glyphs come from, drawn in the same span Meridian's Icon
- * renders. A gap reported to the design system: when Meridian carries them, this table goes.
+ * Three glyphs the design uses that Meridian 2.16.0 does not ship (`ban`, `circle-help`, `hash`): a Meridian
+ * gap, sent to the design system through the zoyya coordinator. They stay here only until Meridian
+ * carries them; then this table goes and the
+ * three names come from Meridian's Icon like every other glyph. They are Lucide paths (ISC), the set
+ * Meridian's own glyphs come from, drawn in the same span Meridian's Icon renders.
  */
 const MERIDIAN_GAPS: Record<string, string[]> = {
   ban: ["M4.9 4.9 19.1 19.1", "M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0"],

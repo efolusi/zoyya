@@ -74,7 +74,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
             {FIRST_STEPS.map(([command, en, id], index) => {
               const ready = isBuilt(commandOf(command) ?? "")
               return (
-                <li className="card step" key={command}>
+                <li className="card step" key={command} data-soon-block={ready ? undefined : ""}>
                   <span className="n">{index + 1}</span>
                   <div>
                     <code data-cmd={commandOf(command)} data-state={ready ? "ready" : "soon"}>
