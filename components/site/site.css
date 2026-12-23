@@ -1,5 +1,5 @@
-/* The zoyya site: the approved design of 2026-12-22 (raw-archive zoyya-page-2026-12-22, html/base.css and the
-   <style> of each page), on Meridian's tokens. One system for every page.
+/* The zoyya site: the approved design of 2026-12-22 (its base stylesheet and the <style> of each page), on
+   Meridian's tokens. One system for every page.
    Grid: 1200px container, 12 columns, 24px gutters. Phone: 16px side margins, one column.
    Meridian (app/globals.css) owns the fonts, the type scale, the radii, the shadows, the motion tokens, the
    status colours and the surfaces. This file adds zoyya's accent (olive) and its pictures. Olive 50 to 500 and
@@ -708,7 +708,9 @@ h2 + .t-lead,
       transform: translateY(16px) scale(0.98);
     }
   }
+  /* while it flows a link takes the plain pattern; at rest it keeps the dashes tools/art.mjs fitted to it */
   .flow .flow-line {
+    stroke-dasharray: 5 6;
     animation: zy-flow 3s linear infinite;
   }
   /* the pause control marks the picture it names; the hero's names its stage, which holds the flow */
@@ -937,10 +939,19 @@ h2 + .t-lead,
   aspect-ratio: 1.4;
   filter: drop-shadow(0 18px 28px rgba(60, 65, 16, 0.14));
 }
-.stage .world > svg {
+.stage .world > .art {
+  width: 100%;
+}
+/* a picture with labels: its frame has the picture's own ratio (art.css), and each label stands at the top of
+   its leader */
+.art {
+  position: relative;
+}
+.art > svg {
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
 }
 .chip {
   position: absolute;
@@ -970,16 +981,17 @@ h2 + .t-lead,
   font-size: 11px;
 }
 .chip.up {
-  transform: translate(-50%, calc(-100% - 12px));
-}
-.chip.left {
-  transform: translate(calc(-100% - 16px), -50%);
-}
-.chip.right {
-  transform: translate(16px, -50%);
+  transform: translate(-50%, -100%);
 }
 .chip.down {
-  transform: translate(-50%, 16px);
+  transform: translate(-50%, 0);
+}
+/* a side label stands over its leader near one end: the leader meets the straight part of its bottom edge */
+.chip.left {
+  transform: translate(calc(-100% + 24px), -100%);
+}
+.chip.right {
+  transform: translate(-24px, -100%);
 }
 /* a label of a part that is not built yet: the badge on a second line, so the chip keeps the width of the design */
 .chip.has-soon {
@@ -994,30 +1006,6 @@ h2 + .t-lead,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-.chip--seen {
-  left: 68.4%;
-  top: 4.2%;
-}
-.chip--ask {
-  left: 52%;
-  top: 39.4%;
-}
-.chip--deny {
-  left: 66%;
-  top: 49%;
-}
-.chip--sensor {
-  left: 55.5%;
-  top: 84%;
-}
-.chip--audit {
-  left: 80%;
-  top: 30%;
-}
-.chip--host {
-  left: 86%;
-  top: 22%;
 }
 .stage-note {
   position: absolute;
@@ -1153,6 +1141,15 @@ h2 + .t-lead,
   width: 100%;
   height: 100%;
   display: block;
+}
+/* the frame of a picture with labels fits the box of the picture, at its own ratio */
+.pic:has(> .art) {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.pic > .art {
+  width: min(100cqw, calc(100cqh * var(--ratio)));
 }
 .stack {
   display: grid;
@@ -1568,6 +1565,12 @@ h2 + .t-lead,
   height: 100%;
   display: block;
 }
+/* the record picture's label needs the room of the home page; in this column the text beside it says the same,
+   so its leader goes too */
+.limits-pic [data-leader],
+.limits-pic [data-leader-dot] {
+  display: none;
+}
 .limits-list {
   display: grid;
   gap: 12px;
@@ -1722,6 +1725,57 @@ h2 + .t-lead,
   padding-top: 0;
 }
 
+/* The hero's labels stand clear of the art only with the room of the widest stage: there the picture leaves
+   room on its right and above. Narrower, they line up under the picture as a key, and the leaders go. */
+@media (min-width: 1280px) {
+  .stage .world {
+    right: 110px;
+    top: 160px;
+  }
+}
+@media (max-width: 1279px) {
+  .stage {
+    height: auto;
+    min-height: 600px;
+    padding: 104px 24px 72px;
+  }
+  .stage .world {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    aspect-ratio: auto;
+  }
+  .stage .art {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    aspect-ratio: auto;
+  }
+  .stage .art > svg {
+    flex: 0 0 100%;
+    height: auto;
+    aspect-ratio: var(--ratio);
+  }
+  .stage .art .chip {
+    position: static;
+    transform: none;
+  }
+  .stage [data-leader],
+  .stage [data-leader-dot] {
+    display: none;
+  }
+}
+/* the labels of the section pictures need the room of the widest page, as the hero's do; narrower, the text
+   beside the picture says the same and the label and its leader go */
+@media (max-width: 1279px) {
+  .pic .chip,
+  .pic [data-leader],
+  .pic [data-leader-dot] {
+    display: none;
+  }
+}
+
 /* phone */
 @media (max-width: 760px) {
   :root,
@@ -1850,6 +1904,7 @@ h2 + .t-lead,
   }
   .stage {
     height: auto;
+    min-height: 0;
     padding: 72px 0 24px;
   }
   .stage .world {
@@ -1876,24 +1931,14 @@ h2 + .t-lead,
   .chip.has-soon .chip-row {
     gap: 4px;
   }
-  .chip.has-soon .chip-to,
-  .chip.has-soon b {
+  /* a key line keeps its program's name */
+  .chip.has-soon .chip-to {
     display: none;
   }
   .chip.has-soon .badge.ef-badge {
     height: 18px;
     padding: 0 6px;
     font-size: 10px;
-  }
-  .chip--ask.has-soon {
-    left: 50%;
-    top: 30%;
-    transform: translate(-50%, -100%);
-  }
-  .chip--deny.has-soon {
-    left: 70%;
-    top: 60%;
-    transform: translate(-50%, 0);
   }
   .stage-note {
     left: 16px;
@@ -1981,5 +2026,11 @@ h2 + .t-lead,
   }
   .notice {
     padding-block: 64px;
+  }
+}
+/* on a phone the hero's key lines run wide: the pause control, shown while motion runs, gets its own row */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .stage {
+    padding-bottom: 76px;
   }
 }

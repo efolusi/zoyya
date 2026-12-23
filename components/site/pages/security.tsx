@@ -39,8 +39,8 @@ export function SecurityPage({ lang }: { lang: Lang }) {
             <Art
               name="security"
               label={t(
-                "The zoyya gate with its curtain closed and a bar across the path, beside the stack of audit rows that records each change.",
-                "Gerbang zoyya dengan tirai tertutup dan palang melintang di jalurnya, di samping tumpukan baris audit yang mencatat setiap perubahan.",
+                "The zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
+                "Gerbang zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
               )}
             />
           </div>

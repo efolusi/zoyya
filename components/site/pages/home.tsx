@@ -19,11 +19,11 @@ function HeroChips({ lang }: { lang: Lang }) {
   const cls = (where: string, name: string, soon = false) => `chip ${where} chip--${name}${soon ? " has-soon" : ""}`
   return (
     <>
-      <Tag className={cls("up", "seen")} data-chip="seen">
+      <Tag className={cls("left", "seen")} data-chip="seen">
         <I name="circle-check" size={14} />
         <b>npm</b> {t("to github.com", "ke github.com")} <span className="v v-allow">{t("seen, logged", "terlihat, tercatat")}</span>
       </Tag>
-      <Tag className={cls("left", "ask", true)} data-chip="ask" data-soon-block="">
+      <Tag className={cls("up", "ask", true)} data-chip="ask" data-soon-block="">
         <span className="chip-row">
           <I name="circle-help" size={14} />
           <b>Codex</b> <span className="chip-to">{t("to a new host", "ke host baru")}</span> <span className="v v-ask">{t("asks you", "bertanya")}</span>
@@ -96,8 +96,9 @@ export function HomePage({ lang }: { lang: Lang }) {
                   "A Linux computer with three programs: npm, an AI agent and a terminal. Below them the kernel layer, where the zoyya sensor sees each connection. npm's connection passes the zoyya gate to github.com and is written to the log. The agent's question at the gate and the bar that denies the third program: Coming soon.",
                   "Komputer Linux dengan tiga program: npm, agen AI, dan terminal. Di bawahnya lapisan kernel, tempat sensor zoyya melihat setiap sambungan. Sambungan npm melewati gerbang zoyya ke github.com dan dicatat di log. Pertanyaan agen di gerbang dan palang yang menolak program ketiga: Segera hadir.",
                 )}
-              />
-              <HeroChips lang={lang} />
+              >
+                <HeroChips lang={lang} />
+              </Art>
             </div>
             <PauseButton target="world" label={pause.label} />
           </div>
@@ -361,11 +362,12 @@ export function HomePage({ lang }: { lang: Lang }) {
                   "A laptop inside a low fence with one gap. Through the gap a single path reaches github.com; two other paths stop at the fence, and a second server and a globe stay out of reach. zoyya run: Coming soon.",
                   "Laptop di dalam pagar rendah dengan satu celah. Melalui celah itu satu jalur mencapai github.com; dua jalur lain berhenti di pagar, dan server kedua serta sebuah globe tetap tak terjangkau. zoyya run: Segera hadir.",
                 )}
-              />
-              <span className="chip up chip--host" data-chip="host">
-                <I name="globe" size={14} />
-                <b>github.com</b>
-              </span>
+              >
+                <span className="chip right chip--host" data-chip="host">
+                  <I name="globe" size={14} />
+                  <b>github.com</b>
+                </span>
+              </Art>
               <PauseButton target="run-pic" label={pause.label} />
             </div>
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="run-cmd">
@@ -443,11 +445,12 @@ export function HomePage({ lang }: { lang: Lang }) {
                   "Five audit rows stepping up, each linked to the one before by its hash, the newest in olive, beside the rule file whose changes they record.",
                   "Lima baris audit yang naik bertingkat, masing-masing terkait ke baris sebelumnya lewat hash-nya, yang terbaru berwarna zaitun, di samping berkas aturan yang perubahannya dicatat.",
                 )}
-              />
-              <span className="chip up chip--audit" data-chip="audit">
-                <I name="shield-check" size={14} />
-                <b>{t("checked at start", "diperiksa saat mulai")}</b>
-              </span>
+              >
+                <span className="chip up chip--audit" data-chip="audit">
+                  <I name="shield-check" size={14} />
+                  <b>{t("checked at start", "diperiksa saat mulai")}</b>
+                </span>
+              </Art>
             </div>
           </div>
         </div>
@@ -578,8 +581,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="security"
                 label={t(
-                  "The zoyya gate with its curtain closed and a bar across the path, beside the stack of audit rows that records each change.",
-                  "Gerbang zoyya dengan tirai tertutup dan palang melintang di jalurnya, di samping tumpukan baris audit yang mencatat setiap perubahan.",
+                  "The zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
+                  "Gerbang zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
                 )}
               />
             </div>
