@@ -36,6 +36,27 @@ function NavLinks({ lang, page }: { lang: Lang; page: Page }) {
   )
 }
 
+/**
+ * The same page in the other language, as efolusi.com's header does it: a plain link (Enter follows it), named
+ * for the language it leads to. With `header` it is the globe button beside the theme; without, the menu row.
+ */
+function LangLink({ lang, page, header = false }: { lang: Lang; page: Page; header?: boolean }) {
+  const other = otherLang(lang)
+  const name = other === "id" ? "Bahasa Indonesia" : "English"
+  if (!header)
+    return (
+      <a href={pathOf(other, page)} hrefLang={other} lang={other}>
+        {name}
+      </a>
+    )
+  return (
+    <a className="icon-btn lang hide-s" href={pathOf(other, page)} hrefLang={other} lang={other} aria-label={`${other.toUpperCase()}, ${name}`}>
+      <I name="globe" size={16} />
+      {other.toUpperCase()}
+    </a>
+  )
+}
+
 function Header({ lang, page }: { lang: Lang; page: Page }) {
   const t = tr(lang)
   return (
@@ -49,6 +70,7 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
           <NavLinks lang={lang} page={page} />
         </nav>
         <div className="head-actions">
+          <LangLink lang={lang} page={page} header />
           <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
           <Button href={REPO_URL} variant="secondary" size="md" className="btn btn-m btn-secondary hide-s">
             <I name="github" size={16} />
@@ -61,6 +83,7 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
           <MobileMenu label={t("Menu", "Menu")}>
             <nav aria-label={t("Main", "Utama")}>
               <NavLinks lang={lang} page={page} />
+              <LangLink lang={lang} page={page} />
             </nav>
             <div className="mnav-actions">
               <Button href={pathOf(lang, "download")} variant="primary" className="btn btn-primary">
