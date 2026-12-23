@@ -159,7 +159,10 @@ describe("the copy", () => {
       "zoyya security: an agent can help, never loosen", // the title of that page
       "The zoyya safety tiers", // the CLI's own name for them
       "Every command carries a safety tier.", // internal/tier
-      "Every rule, mode and safety tier", // what the free plan holds
+      "Every safety tier; rules and the other modes: Coming soon", // what the free plan holds, rules labelled Coming soon
+      "Rules that ask or block: Coming soon.", // the promise, labelled Coming soon
+      "Blocking", // the row of the comparison that says zoyya blocks nothing yet
+      "Blocking: Coming soon", // ditto
       "protected", // the name of a tier, printed by the CLI
       "It changes a protected target.", // the CLI's tier sentence
       "It turns off a check of zoyya. It needs a person's yes.", // ditto
@@ -177,8 +180,8 @@ describe("the copy", () => {
       "The docs and the security page hold the long ones.", // the name of the page
       // the command line's own output, word for word (lib/cli/command-table.json)
       "hostlist     Lists of blocked or allowed hosts: add, list, update, remove",
-      "silent-deny   block it and log it",
-      "block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm",
+      "silent-deny   block it and log it (comes in v0.2.0; until then every connection passes)",
+      "block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm (comes in v0.2.0; until then every connection passes)",
     ]
     const hits = SITE.filter((p) => p.lang === "en").flatMap((p) => sentencesOf(textOf(p.html)).filter((s) => CLAIM.test(s)).map((s) => `${p.path}: ${s}`))
     const unread = [...new Set(hits.map((h) => h.replace(/^[^:]+: /, "")))].filter((s) => !READ.includes(s))

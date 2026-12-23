@@ -1,6 +1,6 @@
 {
   "repository": "sgnd/zoyya",
-  "commit": "158fc965f54eda0bdf430daba3c721f9b1107efc",
+  "commit": "79ef15e09aa37eabdfd04c74fc1618e637d70bfd",
   "globalFlags": [
     "output",
     "help",
@@ -603,7 +603,16 @@
     "doctor",
     "config show",
     "config get",
-    "config set"
+    "config set",
+    "service install",
+    "service uninstall",
+    "service start",
+    "service stop",
+    "service read",
+    "connection list",
+    "connection show",
+    "audit list",
+    "audit check"
   ],
   "exits": {
     "CANCELLED": 1,
@@ -624,6 +633,7 @@
     "HOSTLIST_NOT_FOUND": 3,
     "GROUP_NOT_FOUND": 3,
     "SENSOR_MISSING": 3,
+    "SERVICE_MISSING": 3,
     "SERVICE_UNREACHABLE": 4,
     "LIST_UNREACHABLE": 4,
     "SERVICE_DENIED": 5,
@@ -680,11 +690,11 @@
     "protected": "It changes a protected target. It needs a person's yes.",
     "dangerous": "It cannot be undone. It needs a person's yes.",
     "safety": "It turns off a check of zoyya. It needs a person's yes.",
-    "person": "Only a person runs it. No flag opens it for an agent."
+    "person": "Only a person runs it. No flag opens it for an agent. zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal."
   },
-  "help": "usage: zoyya <command> [flags]\n\nA per-program firewall and network monitor\n\nStart here:\n  zoyya service install\n  zoyya status\n  zoyya connection list --follow\n  zoyya config set mode\n  zoyya rule create\n\nBuilt-in:\n  status       Show the state of zoyya now\n  config       Settings of zoyya: show, get, set\n  run          Run a command that may reach only the hosts you name\n  export       Write the configuration to a file\n  import       Load a file of rules or settings (person only)\n  update       Update zoyya to the newest version\n  version      Show the zoyya version\n  schema       Print every command with its flags and safety tier\n\nzoyya's own:\n  service      The service on this computer: install, start, stop, read log\n  connection   Connections zoyya has seen: list, show, record traffic\n  request      Questions that wait for an answer: list, allow, deny\n  rule         Rules for programs and hosts: create, edit, list, check\n  profile      Named rule sets: create, edit, list, show\n  hostlist     Lists of blocked or allowed hosts: add, list, update, remove\n  dns          Encrypted DNS: the resolvers and the lookups\n\nAbout zoyya:\n  agent        AI agent support: install the skill, run the MCP server\n  audit        The record of every change: list, show, export, check\n  doctor       Check the installation and say how to fix it\n\nRun `zoyya COMMAND --help` for the next words of a command.",
+  "help": "usage: zoyya <command> [flags]\n\nA per-program firewall and network monitor\n\nStart here:\n  sudo zoyya service install\n  zoyya status\n  zoyya connection list --follow\n  zoyya connection list --group program\n  zoyya doctor\n\nBuilt-in:\n  status       Show the state of zoyya now\n  config       Settings of zoyya: show, get, set\n  run          Run a command that may reach only the hosts you name\n  export       Write the configuration to a file\n  import       Load a file of rules or settings (person only)\n  update       Update zoyya to the newest version\n  version      Show the zoyya version\n  schema       Print every command with its flags and safety tier\n\nzoyya's own:\n  service      The service on this computer: install, start, stop, read log\n  connection   Connections zoyya has seen: list, show, record traffic\n  request      Questions that wait for an answer: list, allow, deny\n  rule         Rules for programs and hosts: create, edit, list, check\n  profile      Named rule sets: create, edit, list, show\n  hostlist     Lists of blocked or allowed hosts: add, list, update, remove\n  dns          Encrypted DNS: the resolvers and the lookups\n\nAbout zoyya:\n  agent        AI agent support: install the skill, run the MCP server\n  audit        The record of every change: list, show, export, check\n  doctor       Check the installation and say how to fix it\n\nRun `zoyya COMMAND --help` for the next words of a command.",
   "outputs": {
-    "zoyya config set mode": "mode: What zoyya does with a connection that no rule decides\n  silent-allow  let it pass and log it\n  silent-deny   block it and log it\n  ask           hold it and ask you\n  block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm\nafter install: silent-allow",
+    "zoyya config set mode": "mode: What zoyya does with a connection that no rule decides\n  silent-allow  let it pass and log it\n  silent-deny   block it and log it (comes in v0.2.0; until then every connection passes)\n  ask           hold it and ask you (comes in v0.3.0; until then every connection passes)\n  block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm (comes in v0.2.0; until then every connection passes)\nafter install: silent-allow",
     "zoyya version, piped": "{\"ok\":true,\"command\":\"version\",\"data\":{\"version\":\"dev\"},\"meta\":{\"contract\":1,\"version\":\"dev\",\"duration_ms\":0}}"
   }
 }

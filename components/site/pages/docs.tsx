@@ -6,25 +6,54 @@ import type { Lang } from "@/lib/site/i18n"
 import { commandOf, isBuilt, OUTPUT } from "@/lib/cli/table"
 import { README_URL } from "@/lib/addresses"
 
-/** The five commands of the first use, in the order `zoyya --help` gives them, with what each does. */
+/**
+ * The five commands of the first use: the lines under "Start here" of `zoyya --help`, word for word and in
+ * its order (test/cli-table.test.ts holds them to the help), with what each does.
+ */
 export const FIRST_STEPS = [
-  ["zoyya service install", "Install the service and its sensor.", "Memasang layanan dan sensornya."],
+  ["sudo zoyya service install", "Enables zoyyad at boot and starts it, with its sensor.", "Mengaktifkan zoyyad saat boot dan menjalankannya, beserta sensornya."],
   [
     "zoyya status",
     "The mode, the profile, the rules in force, the log and who zoyyad takes you for.",
     "Mode, profil, aturan yang berlaku, log, dan siapa Anda menurut zoyyad.",
   ],
   ["zoyya connection list --follow", "The connections zoyya has seen, live.", "Sambungan yang dilihat zoyya, secara langsung."],
-  ["zoyya config set mode", "With no value it prints the four modes; with one, it sets it.", "Tanpa nilai, perintah ini mencetak empat mode; dengan nilai, perintah ini menyetelnya."],
-  ["zoyya rule create", "A rule for a program, a host or a port.", "Aturan untuk program, host, atau port."],
+  ["zoyya connection list --group program", "The connections, one row per program.", "Sambungan, satu baris per program."],
+  ["zoyya doctor", "The service, its folders and the sensor, with a fix for each fault.", "Layanan, map-mapnya, dan sensornya, dengan perbaikan untuk setiap gangguan."],
+] as const
+
+/** What the command line does today beyond the first five commands, each with the command to try. */
+export const TODAY = [
+  ["zoyya", "Alone, it opens a short menu for a person.", "Tanpa argumen, perintah ini membuka menu singkat untuk manusia."],
+  [
+    "zoyya connection show",
+    "One connection with its program, its parents and the SHA-256 of its file.",
+    "Satu sambungan dengan programnya, induknya, dan SHA-256 dari berkasnya.",
+  ],
+  [
+    "zoyya audit list",
+    "The record of every change, every answer of the person check and the reads by AI agents.",
+    "Catatan setiap perubahan, setiap jawaban pemeriksaan manusia, dan pembacaan oleh agen AI.",
+  ],
+  ["zoyya audit check", "Walks the hash chain of the audit and names the first row that does not fit.", "Menelusuri rantai hash audit dan menyebut baris pertama yang tidak cocok."],
+  [
+    "zoyya config set retention",
+    "How long the log keeps connections: 30 days by default. zoyyad prunes at start and every 5 minutes, and keeps the log under 1 GiB.",
+    "Berapa lama log menyimpan sambungan: bawaannya 30 hari. zoyyad memangkas saat mulai dan setiap 5 menit, dan menjaga log di bawah 1 GiB.",
+  ],
+  [
+    "sudo zoyya service stop",
+    "Needs a person's yes: an admin's password through polkit, or a code typed at the terminal where polkit cannot ask. A caller with an AI agent above it is refused.",
+    "Butuh persetujuan manusia: kata sandi admin lewat polkit, atau kode yang diketik di terminal bila polkit tidak bisa bertanya. Pemanggil dengan agen AI di atasnya ditolak.",
+  ],
 ] as const
 
 /** Exit codes and the error codes the page names for each, checked against the command line's catalog. */
 export const EXIT_ROWS = [
   [0, "Done", "Selesai", []],
   [1, "A local failure", "Kegagalan lokal", ["NOT_BUILT"]],
-  [2, "Usage, invalid, unsupported", "Penggunaan salah, tidak valid, tidak didukung", ["USAGE", "RULE_INVALID"]],
-  [3, "Not found", "Tidak ditemukan", ["RULE_NOT_FOUND", "SENSOR_MISSING"]],
+  [2, "Usage, invalid, unsupported", "Penggunaan salah, tidak valid, tidak didukung", ["USAGE", "RULE_INVALID", "AUDIT_INVALID", "PLATFORM_UNSUPPORTED"]],
+  [3, "Not found", "Tidak ditemukan", ["RULE_NOT_FOUND", "SENSOR_MISSING", "CONNECTION_NOT_FOUND"]],
   [4, "Unreachable", "Tidak terjangkau", ["SERVICE_UNREACHABLE"]],
   [5, "Denied, failed", "Ditolak, gagal", ["SERVICE_DENIED", "LOG_FAILED"]],
   [6, "An approval is needed", "Perlu persetujuan", ["NEEDS_PERSON", "ADMIN_REQUIRED"]],
@@ -90,10 +119,34 @@ export function DocsPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="sec sunken" id="rules">
+      <section className="sec sunken" id="today">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 className="t-h2">{t("What zoyya does today", "Yang dilakukan zoyya hari ini")}</h2>
+            <p className="t-lead">{t("Beyond the first five commands.", "Selain lima perintah pertama.")}</p>
+          </div>
+          <ul className="steps today sec-body">
+            {TODAY.map(([command, en, id]) => (
+              <li className="card step" key={command}>
+                <div>
+                  <code data-cmd={commandOf(command)} data-state={commandOf(command) ? "ready" : undefined}>
+                    {command}
+                  </code>
+                  <p className="t-small">{t(en, id)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="sec" id="rules">
         <div className="wrap grid docs-split">
-          <div className="docs-copy">
+          <div className="docs-copy" data-soon-block="">
             <h2 className="t-h2">{t("The zoyya rule file", "Berkas aturan zoyya")}</h2>
+            <div className="badges">
+              <Soon lang={lang} />
+            </div>
             <p className="t-lead">
               {t(
                 "/etc/zoyya/rules.toml holds a mode and a list of rules. Each rule names what it matches and one action.",
@@ -127,7 +180,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="sec" id="agents">
+      <section className="sec sunken" id="agents">
         <div className="wrap grid docs-split">
           <div className="docs-copy">
             <h2 className="t-h2">{t("zoyya for AI agents", "zoyya untuk agen AI")}</h2>

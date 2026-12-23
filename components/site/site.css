@@ -1687,6 +1687,11 @@ h2 + .t-lead,
 .way .win {
   margin-top: auto;
 }
+.verify {
+  display: grid;
+  gap: 16px;
+  max-width: 72ch;
+}
 .need-list .card {
   display: grid;
   gap: 0;
@@ -2033,4 +2038,13 @@ h2 + .t-lead,
   .stage {
     padding-bottom: 76px;
   }
+}
+
+/* Docs, "What zoyya does today": the rows of .step without a number or a badge, so one column. */
+.today .step {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A file name in a terminal window breaks only between words, never at its own hyphen. */
+.win pre .fn {
+  white-space: nowrap;
 }

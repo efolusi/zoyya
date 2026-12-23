@@ -77,9 +77,21 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 </tr>
                 <tr>
                   <th scope="row">{t("Traffic", "Lalu lintas")}</th>
-                  <td className="z">{t("Outgoing; rules name out, in or any", "Keluar; aturan menyebut keluar, masuk, atau keduanya")}</td>
+                  <td className="z">
+                    {t("Outgoing", "Keluar")}
+                    {soon(t(`Rules by direction: ${SOON.en}`, `Aturan per arah: ${SOON.id}`))}
+                  </td>
                   <td>{t("Outgoing and incoming", "Keluar dan masuk")}</td>
                   <td>{t("Outgoing", "Keluar")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("Blocking", "Pemblokiran")}</th>
+                  <td className="z">
+                    {t("Sees and records every connection", "Melihat dan mencatat setiap sambungan")}
+                    {soon(t(`Blocking: ${SOON.en}`, `Pemblokiran: ${SOON.id}`))}
+                  </td>
+                  <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
+                  <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
                 </tr>
                 <tr>
                   <th scope="row">{t("Way to use it", "Cara memakainya")}</th>
@@ -91,7 +103,10 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 </tr>
                 <tr>
                   <th scope="row">{t("Rules", "Aturan")}</th>
-                  <td className="z">{t("One text file, rules.toml, fit for git", "Satu berkas teks, rules.toml, cocok untuk git")}</td>
+                  <td className="z">
+                    {t("One text file, rules.toml, fit for git", "Satu berkas teks, rules.toml, cocok untuk git")}
+                    {soon()}
+                  </td>
                   <td>{t("Rules, profiles and blocklists in the app", "Aturan, profil, dan daftar blokir di aplikasi")}</td>
                   <td>{t("Rules in the app", "Aturan di aplikasi")}</td>
                 </tr>

@@ -3,7 +3,7 @@ import { tr } from "../chrome"
 import { I } from "../icon"
 import { Brand, Btn, Ready, Soon, Win } from "../parts"
 import type { Lang } from "@/lib/site/i18n"
-import { REPO_URL } from "@/lib/addresses"
+import { RELEASE_TAG, RELEASE_URL, REPO_URL } from "@/lib/addresses"
 
 export function DownloadPage({ lang }: { lang: Lang }) {
   const t = tr(lang)
@@ -15,13 +15,13 @@ export function DownloadPage({ lang }: { lang: Lang }) {
             <h1 className="t-display">{t("Get the zoyya command line", "Dapatkan baris perintah zoyya")}</h1>
             <p className="t-lead enter">
               {t(
-                "Build zoyya and zoyyad from source with Go. The packages and the apps: Coming soon.",
-                "Bangun zoyya dan zoyyad dari kode sumber dengan Go. Paket dan aplikasinya: Segera hadir.",
+                "Install zoyya on Linux from a deb or rpm package, for amd64 or arm64. macOS, Windows and the apps: Coming soon.",
+                "Pasang zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64. macOS, Windows, dan aplikasinya: Segera hadir.",
               )}
             </p>
             <div className="actions enter">
-              <Btn href="#build" icon="terminal" kind="primary">
-                {t("Build from source", "Bangun dari kode sumber")}
+              <Btn href={RELEASE_URL} icon="download" kind="primary">
+                {t(`Download ${RELEASE_TAG}`, `Unduh ${RELEASE_TAG}`)}
               </Btn>
               <Btn href={REPO_URL} icon="github" kind="secondary">
                 {t("View the source", "Lihat kode sumber")}
@@ -32,8 +32,8 @@ export function DownloadPage({ lang }: { lang: Lang }) {
             <Art
               name="download"
               label={t(
-                "A laptop and the zoyya package beside it, with the path from the package into the laptop: the command line, built from its source.",
-                "Laptop dan paket zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dibangun dari kode sumbernya.",
+                "A laptop and the zoyya package beside it, with the path from the package into the laptop: the command line, installed from its package.",
+                "Laptop dan paket zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dipasang dari paketnya.",
               )}
             />
           </div>
@@ -43,9 +43,43 @@ export function DownloadPage({ lang }: { lang: Lang }) {
       <section className="sec" id="build">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("Three ways to install zoyya", "Tiga cara memasang zoyya")}</h2>
+            <h2 className="t-h2">{t("Ways to install zoyya", "Cara memasang zoyya")}</h2>
           </div>
           <div className="cards3 sec-body ways">
+            <div className="card way">
+              <div className="head">
+                <span className="logo-chip">
+                  <Brand name="linux-tux" title="Linux" size={26} />
+                </span>
+                <Ready>{t("Available", "Tersedia")}</Ready>
+              </div>
+              <h3 className="t-h3">Linux</h3>
+              <p className="t-small">
+                {t(
+                  "A deb or an rpm, then the service. The package starts nothing until you run service install.",
+                  "Paket deb atau rpm, lalu layanannya. Paket tidak menjalankan apa pun sampai Anda menjalankan service install.",
+                )}
+              </p>
+              <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="pkg-cmd">
+                <pre id="pkg-cmd">
+                  <span className="c"># Debian, Ubuntu</span>
+                  {"\n"}
+                  <span className="p">$</span> sudo apt install <span className="fn">./zoyya_0.1.1_amd64.deb</span>{"\n"}
+                  <span className="c">
+                    # {t("on arm64:", "di arm64:")} <span className="fn">./zoyya_0.1.1_arm64.deb</span>
+                  </span>
+                  {"\n"}
+                  <span className="c"># Fedora, RHEL</span>
+                  {"\n"}
+                  <span className="p">$</span> sudo dnf install <span className="fn">./zoyya-0.1.1-1.x86_64.rpm</span>{"\n"}
+                  <span className="c">
+                    # {t("on arm64:", "di arm64:")} <span className="fn">./zoyya-0.1.1-1.aarch64.rpm</span>
+                  </span>
+                  {"\n"}
+                  <span className="p">$</span> sudo zoyya service install
+                </pre>
+              </Win>
+            </div>
             <div className="card way">
               <div className="head">
                 <span className="logo-chip">
@@ -54,7 +88,12 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 <Ready>{t("Available", "Tersedia")}</Ready>
               </div>
               <h3 className="t-h3">{t("From source", "Dari kode sumber")}</h3>
-              <p className="t-small">{t("make gate builds the command line; go build builds the service.", "make gate membangun baris perintah; go build membangun layanannya.")}</p>
+              <p className="t-small">
+                {t(
+                  "With Go, the release go.mod names. make gate builds the command line; go build builds the service.",
+                  "Dengan Go, versi yang disebut go.mod. make gate membangun baris perintah; go build membangun layanannya.",
+                )}
+              </p>
               <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="src-cmd">
                 <pre id="src-cmd">
                   <span className="p">$</span> git clone {REPO_URL}
@@ -71,29 +110,32 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 </span>
                 <Soon lang={lang} />
               </div>
-              <h3 className="t-h3">macOS</h3>
+              <h3 className="t-h3">{t("macOS and Windows", "macOS dan Windows")}</h3>
               <p className="t-small">
                 {t(
-                  "The command line by Homebrew, with a small signed host app that turns on the network filter. You approve it once in System Settings.",
-                  "Baris perintah lewat Homebrew, dengan aplikasi induk kecil bertanda tangan yang menyalakan filter jaringan. Anda menyetujuinya sekali di Pengaturan Sistem.",
+                  "The command line by Homebrew, with a small signed host app that turns on the network filter. One installer and one Windows service.",
+                  "Baris perintah lewat Homebrew, dengan aplikasi induk kecil bertanda tangan yang menyalakan filter jaringan. Satu pemasang dan satu layanan Windows.",
                 )}
               </p>
             </div>
-            <div className="card way" data-soon-block="">
-              <div className="head">
-                <span className="logo-chip">
-                  <Brand name="linux-tux" title="Linux" size={26} />
+          </div>
+          <div className="sec-body verify">
+            <h3 className="t-h3">{t("Check the download first", "Periksa unduhan lebih dulu")}</h3>
+            <p className="t-small">
+              {t(
+                "Each package is attested by the release workflow of the repository; it is not yet signed with a package key. Compare its sum with SHA256SUMS, then verify where it was built.",
+                "Setiap paket membawa atestasi asal build dari alur kerja rilis repositori; paket belum ditandatangani dengan kunci paket. Cocokkan checksum-nya dengan SHA256SUMS, lalu verifikasi tempat paket itu dibangun.",
+              )}
+            </p>
+            <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="verify-cmd">
+              <pre id="verify-cmd">
+                <span className="p">$</span> sha256sum -c --ignore-missing SHA256SUMS{"\n"}
+                <span className="p">$</span> gh attestation verify <span className="fn">zoyya_0.1.1_amd64.deb</span> --repo sgnd/zoyya --signer-workflow sgnd/zoyya/.github/workflows/release.yml{"\n"}
+                <span className="c">
+                  # {t("on arm64:", "di arm64:")} <span className="fn">zoyya_0.1.1_arm64.deb</span>
                 </span>
-                <Soon lang={lang} />
-              </div>
-              <h3 className="t-h3">{t("Linux and Windows", "Linux dan Windows")}</h3>
-              <p className="t-small">
-                {t(
-                  "One package and one systemd unit on Linux. One installer and one Windows service.",
-                  "Satu paket dan satu unit systemd di Linux. Satu pemasang dan satu layanan Windows.",
-                )}
-              </p>
-            </div>
+              </pre>
+            </Win>
           </div>
         </div>
       </section>
@@ -109,7 +151,14 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               {(
                 [
                   ["cpu", ["Linux 5.9 or later", "Linux 5.9 atau yang lebih baru"], ["With kernel BTF and cgroup v2.", "Dengan BTF kernel dan cgroup v2."]],
-                  ["code", ["Go, to build", "Go, untuk membangun"], ["The version go.mod names.", "Versi yang disebut go.mod."]],
+                  [
+                    "user",
+                    ["systemd, and polkit 125 or newer", "systemd, dan polkit 125 atau yang lebih baru"],
+                    [
+                      "systemd runs zoyyad. polkit asks for an admin's password before a change that loosens; without it, zoyya asks for a typed code.",
+                      "systemd menjalankan zoyyad. polkit meminta kata sandi admin sebelum perubahan yang melonggarkan; tanpa polkit, zoyya meminta kode yang diketik.",
+                    ],
+                  ],
                   [
                     "key",
                     ["Root for zoyyad", "Root untuk zoyyad"],

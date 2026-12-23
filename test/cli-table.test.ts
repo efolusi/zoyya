@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import PIN from "../cli-version.json"
-import { EXIT_ROWS, FIRST_STEPS } from "../components/site/pages/docs"
+import { EXIT_ROWS, FIRST_STEPS, TODAY } from "../components/site/pages/docs"
 import { TIERS } from "../components/site/pages/security"
 import { SOON } from "../components/site/parts"
-import { CLI, commandOf, homeHelp, isBuilt, OUTPUT } from "../lib/cli/table"
+import { CLI, commandOf, type HelpLine, homeHelp, isBuilt, OUTPUT } from "../lib/cli/table"
 import { decode, elementsWith, SITE, textOf } from "./site"
 
 /**
@@ -19,6 +19,8 @@ const TOP = [...new Set(CLI.commands.map((c) => c.command.split(" ")[0]))]
 const FLAGS = new Set([...CLI.globalFlags, ...CLI.commands.flatMap((c) => c.flags)])
 // Names of things that start like a command but are prose: "the zoyya rule file", "the zoyya audit record".
 const PROSE = /^(rule file|audit record)\b/
+// Flags of the other tools the download page runs to check a package: sha256sum and gh attestation verify.
+const OTHER_TOOLS = ["ignore-missing", "repo", "signer-workflow"]
 const flagsOf = (command: string) => new Set([...CLI.globalFlags, ...(CLI.commands.find((c) => c.command === command)?.flags ?? [])])
 
 describe("the pin", () => {
@@ -46,7 +48,10 @@ describe("every command and flag a page names", () => {
       expect(commandOf(m[1]), `${p.path}: "zoyya ${m[1]}"`).toBeDefined()
     }
     // Every --flag on the page is a flag of the command line.
-    for (const m of text.matchAll(/(?<![\w-])--([a-z][a-z-]+)/g)) expect(FLAGS.has(m[1]), `${p.path}: --${m[1]}`).toBe(true)
+    for (const m of text.matchAll(/(?<![\w-])--([a-z][a-z-]+)/g)) {
+      if (p.page === "download" && OTHER_TOOLS.includes(m[1])) continue
+      expect(FLAGS.has(m[1]), `${p.path}: --${m[1]}`).toBe(true)
+    }
   })
 
   it.each(SITE.map((p) => [p.path, p] as const))("is given with flags of its own command in a command line (%s)", (_path, p) => {
@@ -90,18 +95,23 @@ describe("the samples of the command line's output", () => {
       const real = CLI.help.split("\n")
       for (const line of help.filter((l) => l.kind === "text")) expect(real, line.text).toContain(line.text)
       const heads = help.map((l, i) => [l, i] as const).filter(([l]) => l.kind === "head")
-      expect(heads.map(([l]) => l.text)).toEqual(["Start here:", `${SOON[lang]}:`, `zoyya's own, ${SOON[lang]}:`])
-      const block = (n: number) => help.slice(heads[n][1] + 1, heads[n + 1]?.[1]).filter((l) => l.text.trim())
-      const commandsIn = (n: number) => block(n).map((l) => commandOf(l.text.trim().split(/\s{2,}/)[0]) ?? l.text.trim())
-      for (const c of commandsIn(0)) expect(isBuilt(c), `Start here: ${c}`).toBe(true)
-      for (const c of commandsIn(1)) expect(isBuilt(c), `${SOON[lang]}: ${c}`).toBe(false)
-      // "zoyya's own": no command of these groups is built.
-      for (const line of block(2)) {
-        const name = line.text.trim().split(/\s+/)[0]
-        expect(CLI.built.some((b) => b.split(" ")[0] === name), `zoyya's own: ${name}`).toBe(false)
+      const block = (head: string) => {
+        const n = heads.findIndex(([l]) => l.text === head)
+        return n === -1 ? [] : help.slice(heads[n][1] + 1, heads[n + 1]?.[1]).filter((l) => l.text.trim())
+      }
+      const commandsIn = (head: string) => block(head).map((l) => commandOf(l.text.trim().split(/\s{2,}/)[0]) ?? l.text.trim())
+      expect(heads[0][0].text).toBe("Start here:")
+      for (const [l] of heads) expect(["Start here:", `${SOON[lang]}:`, "zoyya's own:", `zoyya's own, ${SOON[lang]}:`]).toContain(l.text)
+      for (const c of commandsIn("Start here:")) expect(isBuilt(c), `Start here: ${c}`).toBe(true)
+      for (const c of commandsIn(`${SOON[lang]}:`)) expect(isBuilt(c), `${SOON[lang]}: ${c}`).toBe(false)
+      // "zoyya's own": a group with a built command stays under the plain heading, one with none under Coming soon.
+      const noun = (l: HelpLine) => l.text.trim().split(/\s+/)[0]
+      for (const line of block("zoyya's own:")) expect(CLI.built.some((b) => b.split(" ")[0] === noun(line)), `zoyya's own: ${noun(line)}`).toBe(true)
+      for (const line of block(`zoyya's own, ${SOON[lang]}:`)) {
+        expect(CLI.built.some((b) => b.split(" ")[0] === noun(line)), `zoyya's own, Coming soon: ${noun(line)}`).toBe(false)
       }
       // Nothing of the five first commands is lost: built or Coming soon, every one is listed.
-      expect([...commandsIn(0), ...commandsIn(1)].sort()).toEqual(FIRST_STEPS.map(([c]) => commandOf(c)).sort())
+      expect([...commandsIn("Start here:"), ...commandsIn(`${SOON[lang]}:`)].sort()).toEqual(FIRST_STEPS.map(([c]) => commandOf(c)).sort())
     }
   })
 
@@ -153,9 +163,21 @@ describe("the exit codes and the safety tiers", () => {
     for (const [, name, en] of TIERS) expect(en).toBe(CLI.tiers[name])
   })
 
+  it("take the five first commands from Start here of zoyya --help, word for word and in its order", () => {
+    const lines = CLI.help.split("\n")
+    const start = lines.indexOf("Start here:") + 1
+    const end = lines.findIndex((line, i) => i >= start && line.trim() === "")
+    expect(FIRST_STEPS.map(([c]) => c)).toEqual(lines.slice(start, end).map((line) => line.trim()))
+  })
+
+  it("name on the docs page, under what zoyya does today, only built commands", () => {
+    for (const [command] of TODAY) if (command !== "zoyya") expect(isBuilt(commandOf(command) ?? ""), command).toBe(true)
+  })
+
   it("show each of the five first commands as built or Coming soon by the table", () => {
     const docs = SITE.find((p) => p.lang === "en" && p.page === "docs")!
-    const shown = elementsWith(docs.html, "data-cmd").map((e) => e.value)
+    // The five come first on the page; the commands of "What zoyya does today" follow them.
+    const shown = elementsWith(docs.html, "data-cmd").map((e) => e.value).slice(0, FIRST_STEPS.length)
     expect(shown).toEqual(FIRST_STEPS.map(([c]) => commandOf(c)))
   })
 })

@@ -18,7 +18,7 @@ export function isBuilt(command: string): boolean {
 
 /** A command of the table by the words a person types, without the flags and the values after it. */
 export function commandOf(typed: string): string | undefined {
-  const words = typed.replace(/^zoyya\s+/, "").split(/\s+/).filter((w) => !w.startsWith("-"))
+  const words = typed.replace(/^(sudo\s+)?zoyya\s+/, "").split(/\s+/).filter((w) => !w.startsWith("-"))
   for (let n = words.length; n > 0; n--) {
     const name = words.slice(0, n).join(" ")
     if (CLI.commands.some((c) => c.command === name)) return name
@@ -33,9 +33,11 @@ export type HelpLine = { kind: "head" | "text"; text: string }
 
 /**
  * The help of `zoyya --help`, as the home page shows it: the real lines, regrouped so that "Start here"
- * holds only the commands that are built, the others of that list come under the Coming soon heading, and
- * the group "zoyya's own" (none of it built) says so on its heading. The headings are the site's words
- * (`soon` is the label in the language of the page); every other line is a line of the real help.
+ * holds only the commands that are built and the others of that list come under the Coming soon heading,
+ * and the group "zoyya's own" is split the same way: a line whose noun has a built command stays under its
+ * heading, the rest come under "zoyya's own, Coming soon". A heading with no line under it is left out. The
+ * headings are the site's words (`soon` is the label in the language of the page); every other line is a
+ * line of the real help.
  */
 export function homeHelp(soon: string): HelpLine[] {
   const lines = CLI.help.split("\n")
@@ -46,13 +48,14 @@ export function homeHelp(soon: string): HelpLine[] {
     const end = lines.findIndex((line, i) => i >= start && line.trim() === "")
     return lines.slice(start, end === -1 ? undefined : end)
   }
-  out.push(...lines.slice(0, at("Start here:")).map((text) => ({ kind: "text" as const, text })))
+  const text = (line: string) => ({ kind: "text" as const, text: line })
+  const block = (head: string, body: string[]) => (body.length ? [{ kind: "head" as const, text: head }, ...body.map(text)] : [])
+  out.push(...lines.slice(0, at("Start here:")).map(text))
   const start = group("Start here:")
   const ready = start.filter((line) => isBuilt(commandOf(line.trim()) ?? ""))
-  const later = start.filter((line) => !ready.includes(line))
-  out.push({ kind: "head", text: "Start here:" }, ...ready.map((text) => ({ kind: "text" as const, text })))
-  out.push({ kind: "head", text: `${soon}:` }, ...later.map((text) => ({ kind: "text" as const, text })))
+  out.push(...block("Start here:", ready), ...block(`${soon}:`, start.filter((line) => !ready.includes(line))))
   const own = group("zoyya's own:")
-  out.push({ kind: "text", text: "" }, { kind: "head", text: `zoyya's own, ${soon}:` }, ...own.map((text) => ({ kind: "text" as const, text })))
+  const nounBuilt = (line: string) => CLI.built.some((b) => b.split(" ")[0] === line.trim().split(/\s+/)[0])
+  out.push(text(""), ...block("zoyya's own:", own.filter(nounBuilt)), ...block(`zoyya's own, ${soon}:`, own.filter((l) => !nounBuilt(l))))
   return out
 }
