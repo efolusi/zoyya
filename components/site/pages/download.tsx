@@ -2,8 +2,12 @@ import { Art } from "../art"
 import { tr } from "../chrome"
 import { I } from "../icon"
 import { Brand, Btn, Ready, Soon, Win } from "../parts"
+import { InstallTabs } from "../install-tabs"
+import { fileOf } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
 import { RELEASE_DOWNLOAD as RELEASE, RELEASE_TAG, RELEASE_URL, REPO_URL } from "@/lib/addresses"
+
+const DEB = fileOf("deb", "amd64")
 
 export function DownloadPage({ lang }: { lang: Lang }) {
   const t = tr(lang)
@@ -45,8 +49,8 @@ export function DownloadPage({ lang }: { lang: Lang }) {
           <div className="sec-head">
             <h2 className="t-h2">{t("Ways to install zoyya", "Cara memasang zoyya")}</h2>
           </div>
-          <div className="cards3 sec-body ways">
-            <div className="card way">
+          <div className="sec-body ways">
+            <div className="card way way-linux">
               <div className="head">
                 <span className="logo-chip">
                   <Brand name="linux-tux" title="Linux" size={26} />
@@ -56,28 +60,11 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               <h3 className="t-h3">Linux</h3>
               <p className="t-small">
                 {t(
-                  "A deb or an rpm, then the service. The package starts nothing until you run service install.",
-                  "Paket deb atau rpm, lalu layanannya. Paket tidak menjalankan apa pun sampai Anda menjalankan service install.",
+                  "A deb, an rpm or the archive, for amd64 or arm64: download, check the sum, install, then start the service. The package starts nothing until you run service install.",
+                  "Paket deb, rpm, atau arsip, untuk amd64 atau arm64: unduh, cocokkan checksum, pasang, lalu jalankan layanannya. Paket tidak menjalankan apa pun sampai Anda menjalankan service install.",
                 )}
               </p>
-              <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="pkg-cmd">
-                <pre id="pkg-cmd">
-                  <span className="p">$</span> R={RELEASE}{"\n"}
-                  <span className="c"># Debian, Ubuntu {t("(on arm64: arm64 for amd64)", "(di arm64: arm64 untuk amd64)")}</span>
-                  {"\n"}
-                  <span className="p">$</span> curl -LO $R/<span className="fn">zoyya_0.1.1_amd64.deb</span>{"\n"}
-                  <span className="p">$</span> sudo apt install <span className="fn">./zoyya_0.1.1_amd64.deb</span>{"\n"}
-                  <span className="c"># Fedora, RHEL {t("(on arm64: aarch64 for x86_64)", "(di arm64: aarch64 untuk x86_64)")}</span>
-                  {"\n"}
-                  <span className="p">$</span> curl -LO $R/<span className="fn">zoyya-0.1.1-1.x86_64.rpm</span>{"\n"}
-                  <span className="p">$</span> sudo dnf install <span className="fn">./zoyya-0.1.1-1.x86_64.rpm</span>{"\n"}
-                  <span className="p">$</span> sudo zoyya service install{"\n"}
-                  <span className="c"># {t("Any Linux, the archive (on arm64: linux_arm64)", "Linux apa pun, arsipnya (di arm64: linux_arm64)")}</span>
-                  {"\n"}
-                  <span className="p">$</span> curl -LO $R/<span className="fn">zoyya_0.1.1_linux_amd64.tar.gz</span>{"\n"}
-                  <span className="p">$</span> tar -xzf <span className="fn">zoyya_0.1.1_linux_amd64.tar.gz</span>
-                </pre>
-              </Win>
+              <InstallTabs lang={lang} />
             </div>
             <div className="card way">
               <div className="head">
@@ -94,7 +81,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 )}
               </p>
               <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="src-cmd">
-                <pre id="src-cmd">
+                <pre id="src-cmd" className="nowrap" tabIndex={0}>
                   <span className="p">$</span> git clone {REPO_URL}
                   {"\n"}
                   <span className="p">$</span> cd zoyya &amp;&amp; make gate{"\n"}
@@ -141,14 +128,15 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               {t("Signing with a package key", "Penandatanganan dengan kunci paket")} <Soon lang={lang} />
             </p>
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="verify-cmd">
-              <pre id="verify-cmd">
+              <pre id="verify-cmd" className="nowrap" tabIndex={0}>
                 <span className="p">$</span> R={RELEASE}{"\n"}
                 <span className="p">$</span> curl -LO $R/SHA256SUMS{"\n"}
-                <span className="p">$</span> curl -LO $R/<span className="fn">zoyya_0.1.1_amd64.deb</span>{"\n"}
+                <span className="p">$</span> curl -LO $R/<span className="fn">{DEB}</span>{"\n"}
                 <span className="p">$</span> sha256sum -c --ignore-missing SHA256SUMS{"\n"}
-                <span className="p">$</span> gh attestation verify <span className="fn">zoyya_0.1.1_amd64.deb</span> --repo sgnd/zoyya --signer-workflow sgnd/zoyya/.github/workflows/release.yml{"\n"}
+                <span className="p">$</span> gh attestation verify <span className="fn">{DEB}</span> --repo sgnd/zoyya \{"\n"}
+                {"    "}--signer-workflow sgnd/zoyya/.github/workflows/release.yml{"\n"}
                 <span className="c">
-                  # {t("on arm64:", "di arm64:")} <span className="fn">zoyya_0.1.1_arm64.deb</span>
+                  # {t("on arm64:", "di arm64:")} <span className="fn">{fileOf("deb", "arm64")}</span>
                 </span>
               </pre>
             </Win>
