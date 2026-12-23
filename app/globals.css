@@ -1,15 +1,9 @@
 /* Meridian owns the tokens (colour, radius, type, motion), the three font faces and the element
-   defaults (body, headings, paragraphs, links, box sizing). The site loads those, not Meridian's
-   components.css (320 KB of every part): the parts it uses (Button, Badge, Icon, SkipLink) are
-   drawn as the approved design in the site's own sheet (components/site/site.css), loaded after
-   this one. There is no Tailwind here. The order is Meridian's own styles.css, without its last line. */
-@import "@efolusi/meridian/tokens/layers.css";
-@import "@efolusi/meridian/tokens/fonts.css";
-@import "@efolusi/meridian/tokens/colors.css";
-@import "@efolusi/meridian/tokens/typography.css";
-@import "@efolusi/meridian/tokens/spacing.css";
-@import "@efolusi/meridian/tokens/effects.css";
-@import "@efolusi/meridian/tokens/base.css";
+   defaults (body, headings, paragraphs, links, box sizing): base.css. The site loads no Meridian
+   component stylesheet: the parts it uses (Button, Badge, Icon, SkipLink) are drawn as the approved
+   design in the site's own sheet (components/site/site.css), loaded after this one. There is no
+   Tailwind here. */
+@import "@efolusi/meridian/base.css";
 
 html {
   -webkit-text-size-adjust: 100%;

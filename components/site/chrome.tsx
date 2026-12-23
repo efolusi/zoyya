@@ -1,4 +1,4 @@
-import { Button } from "@efolusi/meridian"
+import { Button } from "@efolusi/meridian/forms/Button.js"
 import type { ReactNode } from "react"
 import { FlowReplay, MobileMenu, Moments, ThemeButton } from "./controls"
 import { I } from "./icon"

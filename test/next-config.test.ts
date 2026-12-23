@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import config, { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, releaseOf } from "../next.config"
 import { parsePolicy } from "../lib/csp-test-support"
@@ -146,6 +146,8 @@ describe("the global 404", () => {
 
 describe("the Meridian package", () => {
   it("is imported module by module, so a page loads only the part it uses, not the whole package", () => {
-    expect(config.experimental?.optimizePackageImports).toContain("@efolusi/meridian")
+    const files = readdirSync("components", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx")).map((f) => `components/${f}`)
+    expect(files.length).toBeGreaterThan(5)
+    for (const file of [...files, "app/globals.css"]) expect(readFileSync(file, "utf8"), file).not.toMatch(/from "@efolusi\/meridian"|meridian\/(styles|components)\.css/)
   })
 })
