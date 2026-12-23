@@ -49,7 +49,7 @@ function LangLink({ lang, page, header = false }: { lang: Lang; page: Page; head
       </a>
     )
   return (
-    <a className="icon-btn lang hide-s" href={pathOf(other, page)} hrefLang={other} lang={other} aria-label={name}>
+    <a className="icon-btn lang hide-s" href={pathOf(other, page)} hrefLang={other} lang={other} aria-label={`${other.toUpperCase()}, ${name}`}>
       <I name="globe" size={16} />
       {other.toUpperCase()}
     </a>
