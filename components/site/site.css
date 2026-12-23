@@ -1671,7 +1671,7 @@ h2 + .t-lead,
   height: 30px;
 }
 .docs-copy .badges {
-  margin-top: 24px;
+  margin-block: 24px;
 }
 
 /* ===== download ===== */
@@ -1679,13 +1679,37 @@ h2 + .t-lead,
 .apps {
   align-items: stretch;
 }
+/* head, title, text, terminal: each card a subgrid of the same four rows, so the terminals start at one height */
 .way {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 20px;
+  align-content: start;
 }
-.way .win {
-  margin-top: auto;
+.soon-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  align-content: start;
+  border-top: 1px solid var(--border-default);
+}
+.soon-rows li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--border-default);
+}
+.soon-rows .name {
+  flex: 1;
+}
+.soon-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .verify {
   display: grid;

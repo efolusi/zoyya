@@ -5,7 +5,7 @@ import { I } from "../icon"
 import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { homeHelp, OUTPUT } from "@/lib/cli/table"
-import { REPO_URL } from "@/lib/addresses"
+import { RELEASE_DOWNLOAD, REPO_URL } from "@/lib/addresses"
 import { BrandMark } from "@/components/shared/brand-mark"
 
 /**
@@ -690,6 +690,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="close-vis">
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
               <pre id="build-cmd">
+                <span className="p">$</span> curl -LO {RELEASE_DOWNLOAD}/zoyya_0.1.1_amd64.deb{"\n"}
                 <span className="p">$</span> sudo apt install ./zoyya_0.1.1_amd64.deb{"\n"}
                 <span className="p">$</span> sudo zoyya service install
               </pre>

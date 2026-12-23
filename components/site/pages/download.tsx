@@ -3,7 +3,7 @@ import { tr } from "../chrome"
 import { I } from "../icon"
 import { Brand, Btn, Ready, Soon, Win } from "../parts"
 import type { Lang } from "@/lib/site/i18n"
-import { RELEASE_TAG, RELEASE_URL, REPO_URL } from "@/lib/addresses"
+import { RELEASE_DOWNLOAD as RELEASE, RELEASE_TAG, RELEASE_URL, REPO_URL } from "@/lib/addresses"
 
 export function DownloadPage({ lang }: { lang: Lang }) {
   const t = tr(lang)
@@ -62,21 +62,20 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               </p>
               <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="pkg-cmd">
                 <pre id="pkg-cmd">
-                  <span className="c"># Debian, Ubuntu</span>
+                  <span className="p">$</span> R={RELEASE}{"\n"}
+                  <span className="c"># Debian, Ubuntu {t("(on arm64: arm64 for amd64)", "(di arm64: arm64 untuk amd64)")}</span>
                   {"\n"}
+                  <span className="p">$</span> curl -LO $R/<span className="fn">zoyya_0.1.1_amd64.deb</span>{"\n"}
                   <span className="p">$</span> sudo apt install <span className="fn">./zoyya_0.1.1_amd64.deb</span>{"\n"}
-                  <span className="c">
-                    # {t("on arm64:", "di arm64:")} <span className="fn">./zoyya_0.1.1_arm64.deb</span>
-                  </span>
+                  <span className="c"># Fedora, RHEL {t("(on arm64: aarch64 for x86_64)", "(di arm64: aarch64 untuk x86_64)")}</span>
                   {"\n"}
-                  <span className="c"># Fedora, RHEL</span>
-                  {"\n"}
+                  <span className="p">$</span> curl -LO $R/<span className="fn">zoyya-0.1.1-1.x86_64.rpm</span>{"\n"}
                   <span className="p">$</span> sudo dnf install <span className="fn">./zoyya-0.1.1-1.x86_64.rpm</span>{"\n"}
-                  <span className="c">
-                    # {t("on arm64:", "di arm64:")} <span className="fn">./zoyya-0.1.1-1.aarch64.rpm</span>
-                  </span>
+                  <span className="p">$</span> sudo zoyya service install{"\n"}
+                  <span className="c"># {t("Any Linux, the archive (on arm64: linux_arm64)", "Linux apa pun, arsipnya (di arm64: linux_arm64)")}</span>
                   {"\n"}
-                  <span className="p">$</span> sudo zoyya service install
+                  <span className="p">$</span> curl -LO $R/<span className="fn">zoyya_0.1.1_linux_amd64.tar.gz</span>{"\n"}
+                  <span className="p">$</span> tar -xzf <span className="fn">zoyya_0.1.1_linux_amd64.tar.gz</span>
                 </pre>
               </Win>
             </div>
@@ -108,7 +107,6 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 <span className="logo-chip">
                   <Brand name="homebrew" title="Homebrew" size={26} />
                 </span>
-                <Soon lang={lang} />
               </div>
               <h3 className="t-h3">{t("macOS and Windows", "macOS dan Windows")}</h3>
               <p className="t-small">
@@ -117,18 +115,36 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                   "Baris perintah lewat Homebrew, dengan aplikasi induk kecil bertanda tangan yang menyalakan filter jaringan. Satu pemasang dan satu layanan Windows.",
                 )}
               </p>
+              <ul className="soon-rows">
+                <li>
+                  <I name="laptop" size={20} />
+                  <span className="name">macOS, Homebrew</span>
+                  <Soon lang={lang} />
+                </li>
+                <li>
+                  <I name="laptop" size={20} />
+                  <span className="name">{t("Windows, installer", "Windows, pemasang")}</span>
+                  <Soon lang={lang} />
+                </li>
+              </ul>
             </div>
           </div>
           <div className="sec-body verify">
             <h3 className="t-h3">{t("Check the download first", "Periksa unduhan lebih dulu")}</h3>
             <p className="t-small">
               {t(
-                "Each package is attested by the release workflow of the repository; it is not yet signed with a package key. Compare its sum with SHA256SUMS, then verify where it was built.",
-                "Setiap paket membawa atestasi asal build dari alur kerja rilis repositori; paket belum ditandatangani dengan kunci paket. Cocokkan checksum-nya dengan SHA256SUMS, lalu verifikasi tempat paket itu dibangun.",
+                "Each package is attested by the release workflow of the repository, and its sum is in SHA256SUMS. Compare the sum, then verify where it was built.",
+                "Setiap paket membawa atestasi dari alur kerja rilis repositori, dan checksum-nya ada di SHA256SUMS. Cocokkan checksum-nya, lalu verifikasi tempat paket itu dibangun.",
               )}
+            </p>
+            <p className="t-small soon-line">
+              {t("Signing with a package key", "Penandatanganan dengan kunci paket")} <Soon lang={lang} />
             </p>
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="verify-cmd">
               <pre id="verify-cmd">
+                <span className="p">$</span> R={RELEASE}{"\n"}
+                <span className="p">$</span> curl -LO $R/SHA256SUMS{"\n"}
+                <span className="p">$</span> curl -LO $R/<span className="fn">zoyya_0.1.1_amd64.deb</span>{"\n"}
                 <span className="p">$</span> sha256sum -c --ignore-missing SHA256SUMS{"\n"}
                 <span className="p">$</span> gh attestation verify <span className="fn">zoyya_0.1.1_amd64.deb</span> --repo sgnd/zoyya --signer-workflow sgnd/zoyya/.github/workflows/release.yml{"\n"}
                 <span className="c">
