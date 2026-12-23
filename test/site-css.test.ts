@@ -18,9 +18,8 @@ describe("the site's stylesheets", () => {
     // components.css also removes the outline of parts the site never shows (dialog, input group), which the
     // taste checker reads as a page that hides focus.
     expect(globals).not.toMatch(/@import "@efolusi\/meridian\/styles\.css"|components\.css/)
-    for (const file of ["layers", "fonts", "colors", "typography", "spacing", "effects", "base"]) {
-      expect(globals).toContain(`@import "@efolusi/meridian/tokens/${file}.css";`)
-    }
+    expect(globals).toContain(`@import "@efolusi/meridian/base.css";`)
+    expect(globals).not.toMatch(/@import "@efolusi\/meridian\/(tokens\/|[a-z]+\/[A-Z])/)
   })
 
   it("hide the skip link until it has the focus, and ring it as every control is ringed", () => {

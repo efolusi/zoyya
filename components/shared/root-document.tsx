@@ -1,4 +1,4 @@
-import { SkipLink } from "@efolusi/meridian"
+import { SkipLink } from "@efolusi/meridian/navigation/SkipLink.js"
 import type { ReactNode } from "react"
 import "@/app/globals.css"
 import "@/components/site/site.css"

@@ -1,4 +1,5 @@
-import { Badge, Button } from "@efolusi/meridian"
+import { Badge } from "@efolusi/meridian/display/Badge.js"
+import { Button } from "@efolusi/meridian/forms/Button.js"
 import type { ReactNode } from "react"
 import { CopyButton } from "./controls"
 import { I } from "./icon"

@@ -1104,6 +1104,10 @@ h2 + .t-lead,
 .split .badges {
   margin-top: 32px;
 }
+/* A badge row between a heading and its lead keeps the lead off it. */
+.split .badges + .t-lead {
+  margin-top: 16px;
+}
 .pic {
   position: relative;
   border-radius: var(--radius-xl);
@@ -2065,8 +2069,26 @@ h2 + .t-lead,
     font-size: var(--text-4xl);
   }
   /* compare */
+  /* The first two columns, the fact and zoyya, fit a 390 px screen whole; the other two scroll in. */
   .cmp {
-    min-width: 720px;
+    min-width: 728px;
+    table-layout: fixed;
+  }
+  .cmp th:first-child {
+    width: 128px;
+  }
+  .cmp td,
+  .cmp th:not(:first-child) {
+    width: 200px;
+  }
+  /* A mode's badge goes under its words, so the words keep the row's width. */
+  .mode {
+    grid-template-columns: 40px minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .mode .badge {
+    grid-column: 2;
+    justify-self: start;
   }
   /* security */
   .limits-pic {

@@ -1,6 +1,6 @@
 "use client"
 
-import { Button } from "@efolusi/meridian"
+import { Button } from "@efolusi/meridian/forms/Button.js"
 import { useEffect, useRef, useState } from "react"
 import { I } from "./icon"
 import { useTheme } from "@/components/shared/theme-provider"

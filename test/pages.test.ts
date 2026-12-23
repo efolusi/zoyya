@@ -25,6 +25,13 @@ describe("every page", () => {
     expect(p.html, p.path).toMatch(/<[a-z]+ class="[^"]*\benter\b/)
   })
 
+  it.each(SITE.map((p) => [p.path, p] as const))("draws every icon it names: none is an empty frame (%s)", (_path, p) => {
+    // Meridian draws a bare name only inside IconNames; components/site/icon.tsx imports each glyph instead.
+    const icons = [...p.html.matchAll(/<span[^>]*data-slot="icon"[^>]*>([\s\S]*?)<\/span>/g)]
+    expect(icons.length, p.path).toBeGreaterThan(0)
+    for (const [whole, inner] of icons) expect(inner, `${p.path}: ${whole.slice(0, 120)}`).toMatch(/<(path|circle|rect|line|polyline|polygon|ellipse)\b/)
+  })
+
   it.each(SITE.map((p) => [p.path, p] as const))("links only to pages and sections that exist (%s)", (_path, p) => {
     for (const href of attrs(p.html, "href")) {
       if (/^https?:\/\//.test(href)) continue
