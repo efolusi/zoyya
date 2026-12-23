@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { ART } from "../components/site/art-data"
 import { SOON } from "../components/site/parts"
@@ -54,21 +53,9 @@ describe("every page", () => {
     }
   })
 
-  it.each(SITE.map((p) => [p.path, p] as const))("gives every looping picture a pause control (%s)", (_path, p) => {
-    // WCAG 2.2.2: the flow lines loop; each picture that holds them has its own Pause motion button.
-    const looping = [...p.html.matchAll(/<div class="[^"]*\bflow\b[^"]*"[^>]*>/g)].map((m) => m[0])
-    const controlled = attrs(p.html, "aria-controls").filter((id) => id !== "mnav")
-    for (const div of looping) {
-      const id = /\sid="([^"]+)"/.exec(div)?.[1] ?? (div.includes("world") ? "world" : "")
-      expect(controlled, `${p.path}: ${div}`).toContain(id)
-    }
-    // The flow lines stop under the element the control names, whichever box of the picture that is (the hero's
-    // names its stage, which holds the flow): the design's own rule needed the flow box itself and missed it.
-    expect(readFileSync("components/site/site.css", "utf8")).toMatch(/\n  \.paused \.flow-line \{\s*animation-play-state: paused;/)
-    for (const id of controlled) {
-      const target = elementsWith(p.html, "id").find((e) => e.value === id)
-      expect(target?.inner ?? "", `${p.path}: #${id} holds no flow line`).toContain('class="flow-line"')
-    }
+  it.each(SITE.map((p) => [p.path, p] as const))("shows no control that starts or pauses motion (%s)", (_path, p) => {
+    // Owner, 2026-12-24: no start or pause button on any page; the flow rests within 5 s instead (site-css.test.ts).
+    expect(p.html).not.toMatch(/class="pause"|Pause motion|Jeda gerak/)
   })
 
   it("is the same page in both languages: the same elements in the same order", () => {

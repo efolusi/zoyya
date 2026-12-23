@@ -73,6 +73,18 @@ describe("the workflows", () => {
     expect(deploy).toContain("group: zoyya-deploy")
   })
 
+  it("refuse a tag older than the live release before the deploy; a rollback only by hand (tools/check-deploy.sh)", () => {
+    const all = stepsOf(deploy)
+    const step = all.find((s) => /name: No deploy backwards$/m.test(s)) ?? ""
+    expect(step, "no guard step").not.toBe("")
+    expect(all.indexOf(step)).toBeLessThan(all.findIndex((s) => /opennextjs-cloudflare build/.test(s)))
+    expect(deploy).toMatch(/fetch-depth: 0/)
+    expect(step).toContain("https://zoyya.efolusi.com/healthz")
+    expect(step).toContain('sh tools/check-deploy.sh "$TAG" --live-file live.txt "$@"')
+    expect(step).toContain("github.event_name == 'workflow_dispatch' && inputs.rollback || false")
+    expect(step).toContain("github.event_name == 'workflow_dispatch' && inputs.nothing_live")
+  })
+
   it("check after a deploy that each page is the new page, with the page cache rule (test/check-deploy.test.ts)", () => {
     const step = stepsOf(deploy).find((s) => /name: Check that the new pages are served$/m.test(s)) ?? ""
     expect(step, "no check step after the deploy").not.toBe("")

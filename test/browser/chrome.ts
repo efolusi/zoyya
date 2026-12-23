@@ -15,7 +15,7 @@ const CHROME_PATHS: Record<string, string> = {
 type Message = { id?: number; method?: string; params?: Record<string, unknown>; sessionId?: string; result?: unknown; error?: { message: string } }
 
 /** A width, a theme, and optionally motion left on. */
-export type View = { width: number; theme: "light" | "dark"; motion?: boolean }
+export type View = { width: number; height?: number; theme: "light" | "dark"; motion?: boolean }
 
 export class Tab {
   constructor(
@@ -94,7 +94,7 @@ export class Chrome {
     const { sessionId } = await this.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true })
     const tab = new Tab(this, sessionId, targetId)
     await tab.send("Page.enable")
-    await tab.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.width < 600 ? 844 : 900, deviceScaleFactor: 1, mobile: view.width < 600 })
+    await tab.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.height ?? (view.width < 600 ? 844 : 900), deviceScaleFactor: 1, mobile: view.width < 600 })
     await tab.send("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-color-scheme", value: view.theme },
