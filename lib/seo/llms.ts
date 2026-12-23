@@ -26,7 +26,7 @@ export function llmsTxt(): string {
     `- Source: ${REPO_URL}`,
     `- Security: ${SECURITY_URL}`,
     `- Issues: ${ISSUES_URL}`,
-    `- The command line: by ${CLI_HOLDER}`,
+    `- The command line: Made and published by ${CLI_HOLDER}`,
     `- The site, the apps and zoyya Cloud: by ${LEGAL_ENTITY} (${EFOLUSI_URL})`,
     "",
     "## Pages",

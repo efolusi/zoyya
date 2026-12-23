@@ -12,12 +12,13 @@ type Node = Record<string, unknown>
 const graph = (lang: Lang, page: Page, modified?: string) => (pageJsonLd(lang, page, modified)["@graph"] as Node[])
 const ofType = (nodes: Node[], type: string) => nodes.find((n) => n["@type"] === type)
 const ORG = { "@id": "https://efolusi.com/#organization" }
+const HOLDER = { "@id": "https://efolusi.com/#holder" }
 
 // The shared shape of every Efolusi site: the company is one record on efolusi.com, joined by its @id.
 describe("the structured data", () => {
-  it.each(LANGS)("on the home page (%s): the Organization reference, WebSite and SoftwareApplication", (lang) => {
+  it.each(LANGS)("on the home page (%s): the Organization reference, WebSite, SoftwareApplication and its holder", (lang) => {
     const nodes = graph(lang, "home")
-    expect(nodes.map((n) => n["@type"])).toEqual(["Organization", "WebSite", "SoftwareApplication"])
+    expect(nodes.map((n) => n["@type"])).toEqual(["Organization", "WebSite", "SoftwareApplication", "Person"])
     expect(ofType(nodes, "Organization")).toEqual({
       "@type": "Organization",
       "@id": "https://efolusi.com/#organization",
@@ -45,10 +46,11 @@ describe("the structured data", () => {
       license: "https://github.com/sgnd/zoyya/blob/main/LICENSE",
       sameAs: ["https://github.com/sgnd/zoyya"],
       offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
-      author: { "@type": "Person", name: CLI_HOLDER },
-      copyrightHolder: { "@type": "Person", name: CLI_HOLDER },
-      publisher: ORG,
+      author: HOLDER,
+      copyrightHolder: HOLDER,
+      publisher: HOLDER,
     })
+    expect(ofType(nodes, "Person")).toEqual({ "@type": "Person", "@id": "https://efolusi.com/#holder", name: CLI_HOLDER })
   })
 
   it("on every other page: a breadcrumb from home to the page, in the page's language", () => {

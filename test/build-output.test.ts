@@ -85,7 +85,7 @@ describe.skipIf(!DIR)("the build output", () => {
     const data = JSON.parse(blocks[0]) as { "@context": string; "@graph": Record<string, unknown>[] }
     expect(data["@context"]).toBe("https://schema.org")
     const types = data["@graph"].map((n) => n["@type"])
-    const kind = route === "/" || route === "/id" ? ["Organization", "WebSite", "SoftwareApplication"] : route.endsWith("/docs") ? ["BreadcrumbList", "TechArticle"] : ["BreadcrumbList"]
+    const kind = route === "/" || route === "/id" ? ["Organization", "WebSite", "SoftwareApplication", "Person"] : route.endsWith("/docs") ? ["BreadcrumbList", "TechArticle"] : ["BreadcrumbList"]
     expect(types).toEqual(kind)
     // Home and docs point to the one company record of efolusi.com by its @id.
     if (kind.length > 1) expect(blocks[0]).toContain('"@id":"https://efolusi.com/#organization"')

@@ -45,6 +45,9 @@ export const DOCS_HEADLINE: Record<Lang, string> = {
 type Node = Record<string, unknown>
 const url = (lang: Lang, page: Page) => `${ORIGIN}${pathOf(lang, page)}`
 const publisher = { "@id": ORGANIZATION_ID }
+/** The holder of the open command line, in person: he makes it and publishes it, as the legal text says. */
+const HOLDER_ID = `${EFOLUSI_URL}/#holder`
+const holder = { "@id": HOLDER_ID }
 
 function homeGraph(lang: Lang): Node[] {
   return [
@@ -62,11 +65,13 @@ function homeGraph(lang: Lang): Node[] {
       license: LICENSE_URL,
       sameAs: [REPO_URL],
       offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
-      // The open command line is held in person (the footer names the same holder); the company publishes the site.
-      author: { "@type": "Person", name: CLI_HOLDER },
-      copyrightHolder: { "@type": "Person", name: CLI_HOLDER },
-      publisher,
+      // The open command line is made and published by its holder in person (the footer names him); the company
+      // publishes the site, the apps and Cloud.
+      author: holder,
+      copyrightHolder: holder,
+      publisher: holder,
     },
+    { "@type": "Person", "@id": HOLDER_ID, name: CLI_HOLDER },
   ]
 }
 
