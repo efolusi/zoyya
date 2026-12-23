@@ -2,6 +2,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { SitePage } from "../components/site/chrome"
+import { RELEASE_TAG } from "../lib/addresses"
 import { CLI_HOLDER } from "../lib/legal"
 import { DOCS_HEADLINE, pageJsonLd, serialiseJsonLd } from "../lib/seo/json-ld"
 import { LANGS, PAGES, pathOf, type Lang, type Page } from "../lib/site/i18n"
@@ -40,7 +41,7 @@ describe("the structured data", () => {
       url: `https://zoyya.efolusi.com${pathOf(lang, "home")}`,
       applicationCategory: "SecurityApplication",
       operatingSystem: "Linux",
-      softwareVersion: "0.1.1",
+      softwareVersion: RELEASE_TAG.replace(/^v/, ""),
       license: "https://github.com/sgnd/zoyya/blob/main/LICENSE",
       sameAs: ["https://github.com/sgnd/zoyya"],
       offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
