@@ -1,5 +1,6 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare"
 import type { NextConfig } from "next"
+import { lastModifiedFromGit } from "./lib/seo/lastmod-git"
 
 /**
  * The Content-Security-Policy of the site, one value for every response.
@@ -69,7 +70,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Remove X-Powered-By to avoid server fingerprinting.
   poweredByHeader: false,
-  env: { RELEASE_SHA: releaseOf(process.env.GITHUB_SHA) },
+  // PAGE_LASTMOD: the date each page's content last changed, read from git now (lib/seo/lastmod.ts).
+  env: { RELEASE_SHA: releaseOf(process.env.GITHUB_SHA), PAGE_LASTMOD: JSON.stringify(lastModifiedFromGit()) },
   // The two languages are two root layouts (app/(en), app/(id)) and there is no layout above
   // them, so a path that matches no route has none to be rendered in. app/global-not-found.tsx is
   // a whole document for that case, prerendered at build time. Next 16 still marks the feature

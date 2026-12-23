@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next"
 import { LANGS, PAGES, pathOf } from "@/lib/site/i18n"
 import { PRODUCTION_HOST, isProductionHost } from "@/lib/seo/hosts"
+import { pageLastModified } from "@/lib/seo/lastmod"
 
 /**
  * Every page a visitor can read: the six pages in both languages. Each entry names the other language as
- * its alternate, as the page does with `hreflang`. The 404 and /healthz are not pages to index.
+ * its alternate, as the page does with `hreflang`, and the date its content last changed (lib/seo/lastmod.ts),
+ * left out where the build had no history to read it from. The 404 and /healthz are not pages to index.
  */
 export const PUBLIC_PATHS = LANGS.flatMap((lang) => PAGES.map((page) => pathOf(lang, page)))
 
@@ -16,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return LANGS.flatMap((lang) =>
     PAGES.map((page) => ({
       url: url(pathOf(lang, page)),
+      ...(pageLastModified(page) ? { lastModified: pageLastModified(page) } : {}),
       changeFrequency: "weekly" as const,
       priority: page === "home" ? 1 : 0.8,
       alternates: { languages: { en: url(pathOf("en", page)), id: url(pathOf("id", page)) } },

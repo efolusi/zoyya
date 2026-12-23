@@ -110,14 +110,14 @@ describe("the release marker of /healthz", () => {
   it("is the commit GitHub Actions builds, so the deploy workflow needs no change", async () => {
     vi.stubEnv("GITHUB_SHA", sha)
     vi.resetModules()
-    expect((await import("../next.config")).default.env).toEqual({ RELEASE_SHA: sha })
+    expect((await import("../next.config")).default.env?.RELEASE_SHA).toBe(sha)
   })
 
   it("is dev for a build outside CI, and for anything that is not a full commit", async () => {
     for (const value of ["", "main", sha.slice(0, 7), sha.toUpperCase()]) {
       vi.stubEnv("GITHUB_SHA", value)
       vi.resetModules()
-      expect((await import("../next.config")).default.env, value).toEqual({ RELEASE_SHA: "dev" })
+      expect((await import("../next.config")).default.env?.RELEASE_SHA, value).toBe("dev")
     }
     expect(releaseOf(undefined)).toBe("dev")
     expect(releaseOf(sha)).toBe(sha)
