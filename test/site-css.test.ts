@@ -48,6 +48,12 @@ describe("the site's stylesheets", () => {
     expect(readFileSync("components/site/parts.tsx", "utf8")).toContain('className={badge ? "bar bar--badge" : "bar"}')
   })
 
+  it("put the header menu at the left, 32 px after the wordmark, and the tools at the right (owner, 2026-12-24)", () => {
+    expect(rule(".site-header .bar")).toContain("gap: 24px")
+    expect(rule(".nav-links")).toContain("margin-left: 8px")
+    expect(rule(".head-actions")).toContain("margin-left: auto")
+  })
+
   it("let the flow lines rest on their finished frame within 5 s, the frame reduced motion shows (WCAG 2.2.2)", () => {
     const body = rule(".flow .flow-line", "(prefers-reduced-motion: no-preference)")
     const m = /animation: zy-flow ([\d.]+)s linear (\d+);/.exec(body)

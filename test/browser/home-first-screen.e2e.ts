@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { LANGS, pathOf } from "../../lib/site/i18n"
+import { LANGS, PAGES, pathOf } from "../../lib/site/i18n"
 import { Chrome } from "./chrome"
 
 // The home page in a browser: the hero's height and the rest of the flow lines.
@@ -72,3 +72,32 @@ describe("the flow lines of the home page", () => {
   })
 })
 
+// Owner, 2026-12-24: the header menu stands at the left, 32 px after the wordmark, the tools at the right; on every
+// page, both languages and themes, no part of the header touches another.
+describe("the header", () => {
+  it("has the menu 32 px after the wordmark and no part touching another", async () => {
+    for (const lang of LANGS)
+      for (const theme of ["light", "dark"] as const)
+        for (const width of [1440, 1024, 820])
+          for (const page of PAGES) {
+            const tab = await chrome.open(SITE + pathOf(lang, page), { width, theme })
+            try {
+              const r = await tab.ev<{ gap: number | null; touch: string[] }>(`(() => {
+                const bar = document.querySelector('.site-header .bar');
+                const parts = [...bar.querySelectorAll('.logo, .nav-links a, .head-actions > *')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0);
+                const rs = parts.map((e) => e.getBoundingClientRect());
+                const touch = [];
+                rs.forEach((a, i) => rs.forEach((b, j) => { if (j > i && a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom && b.top < a.bottom) touch.push((parts[i].textContent || parts[i].className).trim() + ' / ' + (parts[j].textContent || parts[j].className).trim()) }));
+                const nav = bar.querySelector('.nav-links');
+                const shown = nav && getComputedStyle(nav).display !== 'none';
+                return { gap: shown ? Math.round(nav.getBoundingClientRect().left - bar.querySelector('.logo').getBoundingClientRect().right) : null, touch };
+              })()`)
+              const where = `${pathOf(lang, page)} ${width}px ${theme}`
+              expect(r.touch, where).toEqual([])
+              if (width >= 1000) expect(r.gap, where).toBe(32)
+            } finally {
+              await tab.close()
+            }
+          }
+  })
+})

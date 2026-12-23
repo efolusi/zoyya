@@ -435,9 +435,11 @@ h2 + .t-lead,
 .logo svg {
   color: var(--logo-mark);
 }
+/* the menu stands at the left, 32 px after the wordmark (24 px gap of the bar + 8); the tools stand at the right */
 .nav-links {
   display: flex;
   gap: 4px;
+  margin-left: 8px;
 }
 .nav-links a {
   height: 40px;
@@ -458,6 +460,7 @@ h2 + .t-lead,
   border-radius: 0;
 }
 .head-actions {
+  margin-left: auto;
   display: flex;
   gap: 8px;
   align-items: center;
