@@ -48,9 +48,14 @@ describe("the site's stylesheets", () => {
     expect(readFileSync("components/site/parts.tsx", "utf8")).toContain('className={badge ? "bar bar--badge" : "bar"}')
   })
 
-  it("answer the pointer on the pause control, as on the other icon controls", () => {
-    // The walk's hover stills showed a Pause motion button that did not change under the pointer.
-    expect(css).toMatch(/\.icon-btn:hover,\s*\.menu-btn:hover,\s*\.pause:hover \{\s*border-color: var\(--text-muted\);/)
+  it("let the flow lines rest on their finished frame within 5 s, the frame reduced motion shows (WCAG 2.2.2)", () => {
+    const body = rule(".flow .flow-line", "(prefers-reduced-motion: no-preference)")
+    const m = /animation: zy-flow ([\d.]+)s linear (\d+);/.exec(body)
+    expect(m, body).not.toBeNull()
+    expect(Number(m![1]) * Number(m![2])).toBeLessThanOrEqual(5)
+    // the moving pattern lives only in the keyframes, so the rest frame is the fitted dashes of tools/art.mjs
+    expect(body).not.toContain("stroke-dasharray")
+    expect(css).not.toMatch(/\binfinite\b|\.pause\b|\.paused\b/)
   })
 
   it("draw the primary button flat: no shadow at rest, on focus, in any size (owner, 2026-12-23)", () => {
@@ -84,9 +89,5 @@ describe("the site's stylesheets", () => {
     expect(moving.length).toBeGreaterThan(0)
     for (const selector of moving) expect(selector).not.toMatch(/\bh1\b|\.t-display\b|\.hero-text\b|\.(hero|ph)-copy\b/)
     expect(rule(".m-enter [data-enter] .enter", "(prefers-reduced-motion: no-preference)")).toContain("animation: zy-enter")
-  })
-
-  it("keep each pause control inside its picture", () => {
-    expect(rule(".pic > .pause")).toMatch(/right: 32px;\s*bottom: 32px;/)
   })
 })

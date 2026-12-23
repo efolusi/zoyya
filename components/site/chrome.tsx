@@ -1,6 +1,6 @@
 import { Button } from "@efolusi/meridian"
 import type { ReactNode } from "react"
-import { MobileMenu, Moments, ThemeButton } from "./controls"
+import { FlowReplay, MobileMenu, Moments, ThemeButton } from "./controls"
 import { I } from "./icon"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
@@ -151,6 +151,7 @@ export function SitePage({ lang, page, children, moments = false }: { lang: Lang
       <main id="main">{children}</main>
       <Footer lang={lang} page={page} />
       {moments ? <Moments /> : null}
+      {moments ? <FlowReplay /> : null}
     </>
   )
 }

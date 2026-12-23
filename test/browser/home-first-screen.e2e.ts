@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { LANGS, pathOf } from "../../lib/site/i18n"
 import { Chrome } from "./chrome"
 
+// The home page in a browser: the hero's height and the rest of the flow lines.
+//
 // The first screen of the home page on a tall window. The hero filled the whole window height, so at 1440x1300
 // and 2560x1440 hundreds of pixels stood empty between its content and the next section. Its height is capped
 // (site.css, .hero), so the space under the hero's content stays that of the approved design.
@@ -37,3 +39,36 @@ describe("the hero of the home page", () => {
       }
     })
 })
+
+// Owner, 2026-12-24: no button starts or pauses motion. The flow lines come to rest on their finished frame within
+// 5 s, play again on focus, and under reduced motion show that frame from the start.
+const RUNNING = `document.getAnimations().filter((a) => a.effect?.target?.classList?.contains('flow-line') && a.playState === 'running').length`
+
+describe("the flow lines of the home page", () => {
+  it("come to rest within 5 s, and play again when the focus comes into their section", async () => {
+    for (const lang of LANGS) {
+      const tab = await chrome.open(SITE + pathOf(lang, "home"), { width: 1440, theme: "dark", motion: true })
+      try {
+        expect(await tab.ev<number>(RUNNING), `${lang}: nothing flows at the start`).toBeGreaterThan(0)
+        await new Promise((r) => setTimeout(r, 5200))
+        expect(await tab.ev<number>(RUNNING), `${lang}: still flowing after 5 s`).toBe(0)
+        expect(await tab.ev<number>("document.querySelectorAll('.pause, [aria-pressed]').length")).toBe(0)
+        await tab.ev("document.querySelector('.hero a, .hero button').focus()")
+        expect(await tab.ev<number>(RUNNING), `${lang}: focus did not replay`).toBeGreaterThan(0)
+      } finally {
+        await tab.close()
+      }
+    }
+  })
+
+  it("show the finished frame at once under reduced motion", async () => {
+    const tab = await chrome.open(SITE + pathOf("en", "home"), { width: 1440, theme: "light" })
+    try {
+      expect(await tab.ev<number>(RUNNING)).toBe(0)
+      expect(await tab.ev<string>("getComputedStyle(document.querySelector('.flow-line')).strokeDashoffset")).toMatch(/^0(px)?$/)
+    } finally {
+      await tab.close()
+    }
+  })
+})
+

@@ -1,6 +1,5 @@
 import { Art } from "../art"
 import { tr } from "../chrome"
-import { PauseButton } from "../controls"
 import { I } from "../icon"
 import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
@@ -47,7 +46,6 @@ function HeroChips({ lang }: { lang: Lang }) {
 
 export function HomePage({ lang }: { lang: Lang }) {
   const t = tr(lang)
-  const pause = { label: t("Pause motion", "Jeda gerak") }
   return (
     <>
       <section className="hero" data-enter="">
@@ -100,7 +98,6 @@ export function HomePage({ lang }: { lang: Lang }) {
                 <HeroChips lang={lang} />
               </Art>
             </div>
-            <PauseButton target="world" label={pause.label} />
           </div>
         </div>
       </section>
@@ -215,7 +212,6 @@ export function HomePage({ lang }: { lang: Lang }) {
                   "Sembilan program di sebuah komputer, di antaranya peramban, pengelola paket, agen, dan terminal. Di bawahnya lapisan kernel, dengan kait sensor untuk setiap baris. Setiap sambungan keluar dalam satu garis netral dan berakhir di log, satu baris untuk masing-masing: sensor hanya melihat dan mencatat.",
                 )}
               />
-              <PauseButton target="sensor-pic" label={pause.label} />
             </div>
           </div>
         </div>
@@ -371,7 +367,6 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <b>github.com</b>
                 </span>
               </Art>
-              <PauseButton target="run-pic" label={pause.label} />
             </div>
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="run-cmd">
               <pre id="run-cmd" data-cmd="run" data-state="soon">
@@ -583,7 +578,6 @@ export function HomePage({ lang }: { lang: Lang }) {
                   "zoyyad di tengah, terhubung ke laptop dengan baris perintah, Mac, iPhone, iPad, dan cloud. Baris perintah dan zoyyad tersedia; aplikasi dan zoyya Cloud: Segera hadir.",
                 )}
               />
-              <PauseButton target="suite-pic" label={pause.label} />
             </div>
           </div>
         </div>

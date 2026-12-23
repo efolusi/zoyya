@@ -47,7 +47,7 @@ const CHECK = `(async () => {
     const name = art.dataset.art;
     const shown = [...art.querySelectorAll('.chip')].filter((c) => getComputedStyle(c).display !== 'none');
     const rects = shown.map((c) => c.getBoundingClientRect());
-    const blocks = [...box.querySelectorAll('.stage-note, .pause')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getBoundingClientRect());
+    const blocks = [...box.querySelectorAll('.stage-note')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getBoundingClientRect());
     const leaderOf = (c) => art.querySelector('[data-leader="' + c.dataset.chip + '"]');
     // the label is whole and inside its picture's box
     shown.forEach((c, i) => {
@@ -56,7 +56,7 @@ const CHECK = `(async () => {
       if (r.left < b.left + 7.5 || r.right > b.right - 7.5 || r.top < b.top + 7.5 || r.bottom > b.bottom - 7.5) bad.push(name + ' ' + c.dataset.chip + ': past the edge of its box (' + [r.left - b.left, r.top - b.top, b.right - r.right, b.bottom - r.bottom].map(Math.round) + ')');
       if (c.scrollWidth > c.clientWidth + 1) bad.push(name + ' ' + c.dataset.chip + ': a word is cut');
       rects.forEach((o, j) => { if (j > i && r.left < o.right + 6 && r.right > o.left - 6 && r.top < o.bottom + 6 && r.bottom > o.top - 6) bad.push(name + ' ' + c.dataset.chip + ': touches ' + shown[j].dataset.chip) });
-      for (const o of blocks) if (r.left < o.right + 6 && r.right > o.left - 6 && r.top < o.bottom + 6 && r.bottom > o.top - 6) bad.push(name + ' ' + c.dataset.chip + ': touches the note or the pause control');
+      for (const o of blocks) if (r.left < o.right + 6 && r.right > o.left - 6 && r.top < o.bottom + 6 && r.bottom > o.top - 6) bad.push(name + ' ' + c.dataset.chip + ': touches the note');
     });
     // what lies under each label and along each leader, with the labels and leaders out of the way
     const hide = [...art.querySelectorAll('.chip, [data-leader], [data-leader-dot]')];

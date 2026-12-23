@@ -52,29 +52,54 @@ export function CopyButton({ target, label, copied, failed }: { target: string; 
   )
 }
 
-/** Marks a picture paused or playing: its flow lines stop under `.paused` (site.css). */
-export function setPaused(picture: { classList: { toggle(name: string, force: boolean): unknown } } | null, paused: boolean) {
-  picture?.classList.toggle("paused", paused)
+type Line = { style: { animation: string }; getBoundingClientRect(): unknown }
+
+/**
+ * Plays a picture's flow from its start again. A finished CSS animation is no longer listed by getAnimations, so
+ * each flow line drops its animation, the layout is read once, and the stylesheet's animation starts anew.
+ */
+export function replay(picture: { querySelectorAll(selector: string): Iterable<Line> }) {
+  const lines = [...picture.querySelectorAll(".flow-line")]
+  for (const l of lines) l.style.animation = "none"
+  lines[0]?.getBoundingClientRect()
+  for (const l of lines) l.style.animation = ""
 }
 
 /**
- * The pause control of a looping picture (WCAG 2.2.2: anything that moves for more than 5 s can be
- * paused). A toggle button: its name stays "Pause motion" and `aria-pressed` says whether it is on; the
- * icon shows what a press does next. It marks the picture named by `target` paused.
+ * The flow lines of the pictures run for under 5 s and come to rest on their finished frame (site.css), so no
+ * pause control is needed (WCAG 2.2.2). This plays a picture again when the pointer comes onto it, when the
+ * focus comes into its section, and when it is scrolled back into view.
  */
-export function PauseButton({ target, label }: { target: string; label: string }) {
-  const [paused, setPausedState] = useState(false)
-  function toggle() {
-    const next = !paused
-    setPaused(document.getElementById(target), next)
-    setPausedState(next)
-  }
-  return (
-    <button className="pause" type="button" aria-controls={target} aria-pressed={paused} onClick={toggle}>
-      <I name={paused ? "play" : "pause"} size={16} />
-      <span className="lbl">{label}</span>
-    </button>
-  )
+export function FlowReplay() {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const pictures = [...document.querySelectorAll<HTMLElement>(".flow")]
+    const off: (() => void)[] = []
+    const seen = new WeakSet<Element>()
+    const view = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        if (seen.has(e.target)) replay(e.target as HTMLElement)
+        else seen.add(e.target)
+      }
+    })
+    for (const picture of pictures) {
+      const play = () => replay(picture)
+      const area = picture.closest("section") ?? picture
+      picture.addEventListener("pointerenter", play)
+      area.addEventListener("focusin", play)
+      view.observe(picture)
+      off.push(() => {
+        picture.removeEventListener("pointerenter", play)
+        area.removeEventListener("focusin", play)
+      })
+    }
+    return () => {
+      view.disconnect()
+      off.forEach((f) => f())
+    }
+  }, [])
+  return null
 }
 
 /** The one script file of the site: the two moments of the home page (public/assets/moments), from the site itself. */

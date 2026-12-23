@@ -16,7 +16,7 @@ is prerendered at build time. The one route that is not is `/healthz` (see below
 
 - `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap and `/healthz`.
 - `components/site/`: the pages (`pages/`), the header and footer (`chrome.tsx`), the controls that need a script
-  (`controls.tsx`: copy, pause motion, theme, phone menu, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
+  (`controls.tsx`: copy, theme, phone menu, replay of the flow, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
   one stylesheet (`site.css`).
 - `components/site/art-data.ts`: the isometric pictures, drawn by `tools/art.mjs`, which also writes `art.css` (each
   picture's frame and the place of its labels) and `test/art-scenes.json` (what each picture drew, for the tests).
@@ -63,7 +63,9 @@ nothing moves.
   follows. The h1 takes no part: it is the LCP text on a phone, so it stands in place from the first frame. Faded in
   from opacity 0, it held LCP near 4 s. `test/pages.test.ts` and `test/site-css.test.ts` fail when an h1 gets the
   entrance again.
-- The flow lines of the pictures loop; each picture that holds them has a Pause motion control.
+- The flow lines of the pictures run for 4.5 s and rest on their finished frame, the frame reduced motion shows.
+  They play again on the pointer, on focus in their section, and when scrolled back into view (`FlowReplay`).
+  No page has a control that starts or pauses motion: nothing moves for more than 5 s (WCAG 2.2.2).
 
 ## Develop
 

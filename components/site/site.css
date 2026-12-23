@@ -540,8 +540,7 @@ h2 + .t-lead,
 }
 @media (hover: hover) {
   .icon-btn:hover,
-  .menu-btn:hover,
-  .pause:hover {
+  .menu-btn:hover {
     border-color: var(--text-muted);
   }
 }
@@ -708,17 +707,19 @@ h2 + .t-lead,
       transform: translateY(16px) scale(0.98);
     }
   }
-  /* while it flows a link takes the plain pattern; at rest it keeps the dashes tools/art.mjs fitted to it */
+  /* while it flows a link takes the plain pattern; it runs three times, 4.5 s in all, then rests on its finished
+     frame, the dashes tools/art.mjs fitted to it (as under reduced motion). FlowReplay (controls.tsx) plays it again
+     on the pointer, on focus and when it is scrolled back into view. No pause control: nothing moves past 5 s. */
   .flow .flow-line {
-    stroke-dasharray: 5 6;
-    animation: zy-flow 3s linear infinite;
-  }
-  /* the pause control marks the picture it names; the hero's names its stage, which holds the flow */
-  .paused .flow-line {
-    animation-play-state: paused;
+    animation: zy-flow 1.5s linear 3;
   }
   @keyframes zy-flow {
+    from {
+      stroke-dasharray: 5 6;
+      stroke-dashoffset: 0;
+    }
     to {
+      stroke-dasharray: 5 6;
       stroke-dashoffset: -44;
     }
   }
@@ -733,36 +734,6 @@ h2 + .t-lead,
     color: var(--text-primary);
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-}
-.pause {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-card);
-  color: var(--text-primary);
-  font: 600 var(--text-md) / 1 var(--font-sans);
-  cursor: pointer;
-}
-.pause svg {
-  width: 16px;
-  height: 16px;
-}
-.pause {
-  transition: border-color var(--dur-fast);
-}
-/* Under reduced motion nothing loops, so there is nothing to pause. */
-@media (prefers-reduced-motion: reduce) {
-  .pause {
-    display: none;
   }
 }
 
@@ -1125,10 +1096,6 @@ h2 + .t-lead,
 }
 .split .badges {
   margin-top: 32px;
-}
-.pic > .pause {
-  right: 32px;
-  bottom: 32px;
 }
 .pic {
   position: relative;
@@ -1898,9 +1865,6 @@ h2 + .t-lead,
   .table td {
     padding: 12px;
   }
-  .pause {
-    height: 44px;
-  }
   .tap {
     display: inline-flex;
     align-items: center;
@@ -2055,12 +2019,6 @@ h2 + .t-lead,
   }
   .notice {
     padding-block: 64px;
-  }
-}
-/* on a phone the hero's key lines run wide: the pause control, shown while motion runs, gets its own row */
-@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .stage {
-    padding-bottom: 76px;
   }
 }
 
