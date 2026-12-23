@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -20,7 +21,9 @@ import { THEME_SCRIPT } from "../lib/theme"
 const DIR = process.env.ZOYYA_BUILD_DIR
 
 const PAGES = [...ALL_PATHS, "/_not-found"]
-const ROUTES = [...PAGES, "/_global-error", "/apple-icon.png", "/icon.svg", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
+const ROUTES = [...PAGES, "/_global-error", "/llms.txt", "/manifest.webmanifest", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
+// The favicon set and the logo files, served from public/ as they are.
+const PUBLIC_FILES = ["favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "brand/zoyya-light.svg", "brand/zoyya-dark.svg"]
 // The woff2 files of Meridian's three families (Figtree and JetBrains Mono, upright and italic, and Bricolage Grotesque).
 const FONT_FILES = 5
 
@@ -69,6 +72,32 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(prerender.dynamicRoutes).toEqual({})
     const appRoutes = Object.values(json("app-path-routes-manifest.json")) as string[]
     expect(appRoutes.filter((route) => !(route in prerender.routes)).sort()).toEqual(["/healthz"])
+  })
+
+  it("ships the favicon set and the logo files as they are in public/", () => {
+    const publicDir = worker ? join(dir, "assets") : join(nextDir, "..", "public")
+    for (const file of PUBLIC_FILES) expect(readFileSync(join(publicDir, file)).equals(readFileSync(join("public", file))), file).toBe(true)
+  })
+
+  it.each(ALL_PATHS)("%s carries one JSON-LD block that parses, with the records its kind of page takes", (route) => {
+    const blocks = [...pageHtml(route).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1])
+    expect(blocks).toHaveLength(1)
+    const data = JSON.parse(blocks[0]) as { "@context": string; "@graph": Record<string, unknown>[] }
+    expect(data["@context"]).toBe("https://schema.org")
+    const types = data["@graph"].map((n) => n["@type"])
+    const kind = route === "/" || route === "/id" ? ["Organization", "WebSite", "SoftwareApplication"] : route.endsWith("/docs") ? ["BreadcrumbList", "TechArticle"] : ["BreadcrumbList"]
+    expect(types).toEqual(kind)
+    // Home and docs point to the one company record of efolusi.com by its @id.
+    if (kind.length > 1) expect(blocks[0]).toContain('"@id":"https://efolusi.com/#organization"')
+  })
+
+  it("dates every page of the sitemap when the build had the history to read it", () => {
+    if (worker) return
+    const body = readFileSync(join(dir, "server/app/sitemap.xml.body"), "utf8")
+    const urls = body.split("<url>").slice(1)
+    expect(urls).toHaveLength(ALL_PATHS.length)
+    const shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], { encoding: "utf8" }).trim() === "true"
+    for (const url of urls) expect(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(url), url).toBe(!shallow)
   })
 
   it.each(PAGES)("%s needs nothing the policy forbids, with what Next added to it", (route) => {

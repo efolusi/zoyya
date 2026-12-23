@@ -432,9 +432,6 @@ h2 + .t-lead,
   font: 600 22px / 1 var(--font-display);
   letter-spacing: -0.02em;
 }
-.logo svg {
-  color: var(--logo-mark);
-}
 /* the menu stands at the left, 32 px after the wordmark (24 px gap of the bar + 8); the tools stand at the right */
 .nav-links {
   display: flex;

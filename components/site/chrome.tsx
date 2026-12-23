@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
 import { CLI_HOLDER, LEGAL_ENTITY } from "@/lib/legal"
 import { otherLang, pathOf, type Lang, type Page } from "@/lib/site/i18n"
+import { pageJsonLd, serialiseJsonLd } from "@/lib/seo/json-ld"
 
 /** A text in the language of the page. Both languages are written side by side, so neither can be missing. */
 export type T = (en: string, id: string) => string
@@ -170,6 +171,8 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
 export function SitePage({ lang, page, children, moments = false }: { lang: Lang; page: Page; children: ReactNode; moments?: boolean }) {
   return (
     <>
+      {/* The page's structured data (lib/seo/json-ld.ts), in the served HTML. A data block: no script runs. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialiseJsonLd(pageJsonLd(lang, page)) }} />
       <Header lang={lang} page={page} />
       <main id="main">{children}</main>
       <Footer lang={lang} page={page} />

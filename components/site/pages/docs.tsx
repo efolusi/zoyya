@@ -5,6 +5,7 @@ import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import type { Lang } from "@/lib/site/i18n"
 import { commandOf, isBuilt, OUTPUT } from "@/lib/cli/table"
 import { README_URL } from "@/lib/addresses"
+import { DOCS_HEADLINE } from "@/lib/seo/json-ld"
 
 /**
  * The five commands of the first use: the lines under "Start here" of `zoyya --help`, word for word and in
@@ -68,7 +69,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display">{t("zoyya docs, from the first command on", "Dokumentasi zoyya, dari perintah pertama")}</h1>
+            <h1 className="t-display">{DOCS_HEADLINE[lang]}</h1>
             <p className="t-lead enter">
               {t("Ask any level of zoyya for its next words with --help. These pages hold the rest.", "Tanyakan kata berikutnya di tingkat mana pun di zoyya dengan --help. Halaman ini memuat sisanya.")}
             </p>
