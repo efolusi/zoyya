@@ -70,6 +70,9 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
   },
 }
 
+/** The release of the logo files in public/ (efolusi/efolusi, brand/logos), carried by the icon addresses. */
+export const ICON_VERSION = "2026-12-24"
+
 /** The tagline of the social card, in each language. */
 export const CARD: Record<Lang, string> = {
   en: "The per-program firewall for you and your AI agents",
@@ -121,12 +124,16 @@ export function siteMetadata(lang: Lang): Metadata {
     metadataBase: new URL(siteOrigin()),
     title: { default: "zoyya", template: "%s | zoyya" },
     description,
+    // The favicon set of efolusi/efolusi (brand/logos/favicons/zoyya), copied into public/ as is. `?v=` is the
+    // release of the logo files, so browsers fetch the new icons; /favicon.ico also answers without it.
     icons: {
-      icon: "/icon.svg",
-      // Setting `icons` replaces the file-convention tags, so app/apple-icon.png
-      // has to be listed here or iOS never sees it.
-      apple: "/apple-icon.png",
+      icon: [
+        { url: `/favicon.ico?v=${ICON_VERSION}`, sizes: "32x32" },
+        { url: `/icon.svg?v=${ICON_VERSION}`, type: "image/svg+xml" },
+      ],
+      apple: `/apple-touch-icon.png?v=${ICON_VERSION}`,
     },
+    manifest: "/manifest.webmanifest",
     other: { release: process.env.RELEASE_SHA ?? "dev" },
     openGraph: { type: "website", locale: OG_LOCALE[lang], url: pathOf(lang, "home"), siteName: "zoyya", title: "zoyya", description, images: [card(lang)] },
     twitter: { card: "summary_large_image", title: "zoyya", description, images: [OG_PATHS[lang]] },

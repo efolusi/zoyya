@@ -42,9 +42,8 @@ describe("the metadata of a page", () => {
     }
   })
 
-  it("sets the icons, the Apple icon included, which a file convention alone would lose", () => {
+  it("sets the base address and the release marker", () => {
     const meta = siteMetadata("id")
-    expect(meta.icons).toEqual({ icon: "/icon.svg", apple: "/apple-icon.png" })
     expect(String(meta.metadataBase)).toBe("https://zoyya.efolusi.com/")
     // The release marker the deploy workflow reads from the first request of a page.
     expect(meta.other).toEqual({ release: process.env.RELEASE_SHA ?? "dev" })

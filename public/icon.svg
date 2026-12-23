@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>zoyya</title>
+  <style>@media (prefers-color-scheme:dark){.box{fill:#C3C88A}}</style>
+  <path class="box" fill="#545A2A" fill-rule="evenodd" d="M16 0H48C56.84 0 64 7.16 64 16V48C64 56.84 56.84 64 48 64H16C7.16 64 0 56.84 0 48V16C0 7.16 7.16 0 16 0ZM13.54 13.54H50.46V21.54L36.69 33.61L31.02 27.15L37.42 21.54H13.54ZM32.98 36.85L26.58 42.46H50.46V50.46H13.54V42.46L27.31 30.39Z"/>
+</svg>
