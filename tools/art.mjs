@@ -381,14 +381,15 @@ function scene(o = {}) {
   s.linkLayer();
   const fence = s.fence(0, 0, 124, 120, 77, 30);
   const lap = s.part('laptop', () => s.laptop(4, 40, 0, 50, 44));
-  const gh = s.part('github', () => s.tower(232, 79, 56, Z, OK));
+  // the second server stands farther back (smaller x + y), so it is painted first and github.com hides it
   s.part('host', () => s.tower(166, 49, 34));
+  const gh = s.part('github', () => s.tower(244, 79, 76, Z, OK));
   s.part('globe', () => s.globe(62, -40, 14));
   s.link(lap, fence.far, DENY, { via: 'x', stop: true });
   s.link(lap, fence.back, DENY, { via: 'x', stop: true });
   s.link(lap, gh, OK, { via: 'y' });
-  s.pulse(170, 92, 0, OK);
-  s.leader('host', gh, 60);
+  s.pulse(176, 92, 0, OK);
+  s.leader('host', gh, 76);
   s.out('run');
 }
 
