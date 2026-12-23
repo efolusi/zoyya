@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { ART } from "../components/site/art-data"
 import { SOON } from "../components/site/parts"
@@ -27,6 +28,8 @@ describe("every page", () => {
   it.each(SITE.map((p) => [p.path, p] as const))("links only to pages and sections that exist (%s)", (_path, p) => {
     for (const href of attrs(p.html, "href")) {
       if (/^https?:\/\//.test(href)) continue
+      // A file of public/ (the logo files React preloads, the icons): it is served as it is.
+      if (existsSync(`public${href.split("?")[0]}`) && href !== "/") continue
       const [path, hash] = href.split("#")
       const target = path === "" ? p : SITE.find((q) => q.path === path)
       expect(target, `${p.path}: ${href}`).toBeDefined()

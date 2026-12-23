@@ -11,22 +11,6 @@
 @import "@efolusi/meridian/tokens/effects.css";
 @import "@efolusi/meridian/tokens/base.css";
 
-/* Ink of the mark: brand-800 in light, brand-300 in dark. The theme provider sets
-   data-theme on <html> (components/shared/theme-provider.tsx). */
-:root {
-  --logo-mark: var(--brand-800);
-}
-[data-theme="dark"] {
-  --logo-mark: var(--brand-300);
-}
-/* Without JavaScript nothing sets data-theme, and Meridian's tokens follow a dark device under
-   this query: the mark follows them. */
-@media (prefers-color-scheme: dark) {
-  :root:not(:where([data-theme="light"])) {
-    --logo-mark: var(--brand-300);
-  }
-}
-
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -39,8 +23,25 @@ body {
 .kl-mark {
   display: inline-flex;
   flex: none;
-  color: var(--logo-mark);
 }
-.kl-mark svg {
+/* The mark is two files, light and dark (components/shared/brand-mark.tsx); the theme shows one. The theme
+   provider sets data-theme on <html>; without JavaScript nothing sets it, and a dark device gets the dark
+   file, as Meridian's own tokens follow it. */
+.kl-mark-light {
   display: block;
+}
+.kl-mark-dark,
+[data-theme="dark"] .kl-mark-light {
+  display: none;
+}
+[data-theme="dark"] .kl-mark-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kl-mark-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .kl-mark-dark {
+    display: block;
+  }
 }
