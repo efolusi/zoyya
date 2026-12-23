@@ -29,6 +29,16 @@ type Found = { chips: number; leaders: number; bad: string[] }
 /** Every problem of every label on the page, in words. */
 const CHECK = `(async () => {
   const bad = []; let chips = 0, leaders = 0;
+  // a leader shown on any picture, with or without labels, ends on a shown label of its own
+  for (const svg of document.querySelectorAll('svg[data-art]')) {
+    const holder = svg.closest('.art');
+    for (const l of svg.querySelectorAll('[data-leader]')) {
+      const st = getComputedStyle(l);
+      if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') continue;
+      const c = holder && holder.querySelector('.chip[data-chip="' + l.dataset.leader + '"]');
+      if (!c || getComputedStyle(c).display === 'none') bad.push(svg.dataset.art + ' ' + l.dataset.leader + ': a leader with no label');
+    }
+  }
   for (const art of document.querySelectorAll('.art')) {
     const box = art.closest('.stage, .pic');
     box.scrollIntoView({ block: 'center' });

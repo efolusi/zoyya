@@ -1565,6 +1565,12 @@ h2 + .t-lead,
   height: 100%;
   display: block;
 }
+/* the record picture's label needs the room of the home page; in this column the text beside it says the same,
+   so its leader goes too */
+.limits-pic [data-leader],
+.limits-pic [data-leader-dot] {
+  display: none;
+}
 .limits-list {
   display: grid;
   gap: 12px;
