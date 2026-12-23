@@ -29,10 +29,12 @@ describe("the zoyya mark", () => {
 
   it("shows the light file on a light page and the dark file on a dark one, also without script", () => {
     const css = readFileSync("app/globals.css", "utf8").replace(/\s+/g, " ")
-    expect(css).toContain(".kl-mark-light { display: block; }")
-    expect(css).toContain('.kl-mark-dark, [data-theme="dark"] .kl-mark-light { display: none; }')
-    expect(css).toContain('[data-theme="dark"] .kl-mark-dark { display: block; }')
-    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{ :root:not\(\[data-theme="light"\]\) \.kl-mark-light \{ display: none; \} :root:not\(\[data-theme="light"\]\) \.kl-mark-dark \{ display: block; \} \}/)
+    expect(css).toContain(".kl-mark .kl-mark-light { display: block; }")
+    expect(css).toContain('.kl-mark .kl-mark-dark, [data-theme="dark"] .kl-mark .kl-mark-light { display: none; }')
+    expect(css).toContain('[data-theme="dark"] .kl-mark .kl-mark-dark { display: block; }')
+    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{ :root:not\(\[data-theme="light"\]\) \.kl-mark \.kl-mark-light \{ display: none; \} :root:not\(\[data-theme="light"\]\) \.kl-mark \.kl-mark-dark \{ display: block; \} \}/)
+    // Stronger than the site sheet's image rule, which would otherwise show both (seen in the first render).
+    expect(readFileSync("components/site/site.css", "utf8")).toContain(".zy img {\n  display: block;")
   })
 
   it("is the dark form on the dark social card", () => {

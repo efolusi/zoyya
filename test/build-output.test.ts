@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -78,12 +79,25 @@ describe.skipIf(!DIR)("the build output", () => {
     for (const file of PUBLIC_FILES) expect(readFileSync(join(publicDir, file)).equals(readFileSync(join("public", file))), file).toBe(true)
   })
 
-  it.each(ALL_PATHS)("%s carries one JSON-LD block that parses, with the shared @id of the company", (route) => {
+  it.each(ALL_PATHS)("%s carries one JSON-LD block that parses, with the records its kind of page takes", (route) => {
     const blocks = [...pageHtml(route).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1])
     expect(blocks).toHaveLength(1)
     const data = JSON.parse(blocks[0]) as { "@context": string; "@graph": Record<string, unknown>[] }
     expect(data["@context"]).toBe("https://schema.org")
-    expect(blocks[0]).toContain("https://efolusi.com/#organization")
+    const types = data["@graph"].map((n) => n["@type"])
+    const kind = route === "/" || route === "/id" ? ["Organization", "WebSite", "SoftwareApplication"] : route.endsWith("/docs") ? ["BreadcrumbList", "TechArticle"] : ["BreadcrumbList"]
+    expect(types).toEqual(kind)
+    // Home and docs point to the one company record of efolusi.com by its @id.
+    if (kind.length > 1) expect(blocks[0]).toContain('"@id":"https://efolusi.com/#organization"')
+  })
+
+  it("dates every page of the sitemap when the build had the history to read it", () => {
+    if (worker) return
+    const body = readFileSync(join(dir, "server/app/sitemap.xml.body"), "utf8")
+    const urls = body.split("<url>").slice(1)
+    expect(urls).toHaveLength(ALL_PATHS.length)
+    const shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], { encoding: "utf8" }).trim() === "true"
+    for (const url of urls) expect(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(url), url).toBe(!shallow)
   })
 
   it.each(PAGES)("%s needs nothing the policy forbids, with what Next added to it", (route) => {
