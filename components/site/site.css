@@ -1,5 +1,5 @@
-/* The zoyya site: the approved design of 2026-12-22 (raw-archive zoyya-page-2026-12-22, html/base.css and the
-   <style> of each page), on Meridian's tokens. One system for every page.
+/* The zoyya site: the approved design of 2026-12-22 (its base stylesheet and the <style> of each page), on
+   Meridian's tokens. One system for every page.
    Grid: 1200px container, 12 columns, 24px gutters. Phone: 16px side margins, one column.
    Meridian (app/globals.css) owns the fonts, the type scale, the radii, the shadows, the motion tokens, the
    status colours and the surfaces. This file adds zoyya's accent (olive) and its pictures. Olive 50 to 500 and
@@ -986,11 +986,12 @@ h2 + .t-lead,
 .chip.down {
   transform: translate(-50%, 0);
 }
+/* a side label stands over its leader near one end: the leader meets the straight part of its bottom edge */
 .chip.left {
-  transform: translate(-100%, -50%);
+  transform: translate(calc(-100% + 24px), -100%);
 }
 .chip.right {
-  transform: translate(0, -50%);
+  transform: translate(-24px, -100%);
 }
 /* a label of a part that is not built yet: the badge on a second line, so the chip keeps the width of the design */
 .chip.has-soon {
@@ -1924,8 +1925,8 @@ h2 + .t-lead,
   .chip.has-soon .chip-row {
     gap: 4px;
   }
-  .chip.has-soon .chip-to,
-  .chip.has-soon b {
+  /* a key line keeps its program's name */
+  .chip.has-soon .chip-to {
     display: none;
   }
   .chip.has-soon .badge.ef-badge {
@@ -2019,5 +2020,11 @@ h2 + .t-lead,
   }
   .notice {
     padding-block: 64px;
+  }
+}
+/* on a phone the hero's key lines run wide: the pause control, shown while motion runs, gets its own row */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .stage {
+    padding-bottom: 76px;
   }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The isometric pictures of the site, drawn as SVG: the generator of the approved design of 2026-12-22
-// (raw-archive zoyya-page-2026-12-22, html/iso.mjs), with the fixes of the illustration check of that day:
+// The isometric pictures of the site, drawn as SVG: the generator of the approved design of 2026-12-22, with
+// the fixes of the illustration check of that day:
 // the sensor's web program is a globe and its lines only show and log (they never stop), and the compare
 // picture gives every firewall its gate and draws what zoyya adds.
 // The world: a person's own computer, the programs on it, the zoyya gate (the Z of the logo) the
@@ -61,7 +61,7 @@ function insideHull(q, h) {
 
 function scene(o = {}) {
   const items = [], pts = [], labels = {}, linkItems = [];
-  const rec = { swap: !!o.swap, solids: [], links: [], leaders: [], pass: [] };
+  const rec = { swap: !!o.swap, solids: [], links: [], leaders: [], openings: [], ground: [] };
   const names = [];
   const grounds = new Set();
   const solid = (x, y, z, w, dd, h, round = false) => { if (names.length) rec.solids.push({ part: names.at(-1), x, y, z, w, d: dd, h, ...(round ? { round } : {}) }); };
@@ -82,18 +82,19 @@ function scene(o = {}) {
     return fp(x, y, z, w, dd, h);
   };
   const slab = (x, y, w, dd, h = 8, c = SL, z = 0) => { items.push('<g data-ground="">'); box(x, y, z - h, w, dd, h, c); items.push('</g>'); };
-  // a part: what a link joins and a label names (test/art.test.ts reads data-part). `pass`: a way through (the
-  // gate), which a link may cross.
+  // a part: what a link joins and a label names (test/art.test.ts reads data-part).
   // `ground`: a layer that lies under the ground the links run on (the hero's kernel): drawn as ground, recorded
   // as a part for the label that names it.
-  const part = (name, fn, { pass = false, ground = false } = {}) => {
-    items.push(ground ? `<g data-ground="${name}">` : `<g data-part="${name}"${pass ? ' data-pass=""' : ''}>`);
+  const part = (name, fn, { ground = false } = {}) => {
+    items.push(ground ? `<g data-ground="${name}">` : `<g data-part="${name}">`);
     names.push(name);
     const r = fn();
     names.pop();
     items.push('</g>');
-    if (pass) rec.pass.push(name);
-    if (ground) grounds.add(name);
+    if (ground) {
+      grounds.add(name);
+      rec.ground.push(name);
+    }
     return r && typeof r === 'object' && !Array.isArray(r) ? { ...r, part: name } : r;
   };
   const cyl = (cx, cy, z, r, h, c = N, rings = 0) => {
@@ -109,10 +110,12 @@ function scene(o = {}) {
   // A link, painted in the layer under the parts (linkLayer marks where): a dashed line the flow of site.css
   // runs on, from the centre of A's footprint to the centre of B's.
   const links = [];
-  const link = (A, B, stroke, { z = 0, via } = {}) => {
+  // `stop`: the link is refused where it reaches B: a mark in its colour stands where it goes in under B,
+  // painted after the parts so it shows on B's edge.
+  const link = (A, B, stroke, { z = 0, via, stop = false } = {}) => {
     const ws = route(A, B, z, via);
     rec.links.push({ from: A.part, to: B.part, pts: ws });
-    links.push({ ws, stroke, name: `${A.part} ${B.part}`, at: linkItems.length });
+    links.push({ ws, stroke, stop, name: `${A.part} ${B.part}`, at: linkItems.length });
     linkItems.push(null); // drawn in out(), once every part that hides it is known
   };
   // The outline on screen of every solid painted after the links: the hull of its corners (a round solid: of
@@ -145,12 +148,11 @@ function scene(o = {}) {
       // dashes of 5 and gaps near 6 from a to b; `lead`/`tail`: a dash starts at a / ends at b
       const len = b - a;
       const n = Math.max(1, Math.round((len + (lead && tail ? 6 : lead || tail ? 0 : -6)) / 11));
-      const dashesN = lead && tail ? n : n;
       const gapsN = lead && tail ? n - 1 : lead || tail ? n : n + 1;
-      const g = (len - dashesN * 5) / Math.max(1, gapsN);
+      const g = (len - n * 5) / Math.max(1, gapsN);
       const r = [];
       if (!lead) r.push(['g', g]);
-      for (let i = 0; i < dashesN; i++) { r.push(['d', 5]); if (i < dashesN - 1 || !tail) r.push(['g', g]); }
+      for (let i = 0; i < n; i++) { r.push(['d', 5]); if (i < n - 1 || !tail) r.push(['g', g]); }
       return r;
     };
     const C2 = 3.5; // half the dash that turns a bend
@@ -166,7 +168,7 @@ function scene(o = {}) {
     if (m[0][0] === 'g') { out[1] += m.shift()[1]; }
     for (const [k, v] of m) out.push(v);
     if (out.length % 2) out.push(L); else out[out.length - 1] += L;
-    return out.map((v) => Math.max(0, f(v))).join(' ');
+    return { dash: out.map((v) => Math.max(0, f(v))).join(' '), end: at(e0) };
   };
   const linkLayer = () => items.push('<!--links-->');
   // a pulse travelling a link: a ring in the link's colour
@@ -222,8 +224,12 @@ function scene(o = {}) {
     }
     box(gx, y1, 0, pw, pw, h, Z);
     const xm = gx + pw / 2;
+    // the opening between the pillars, under the lintel: the one way through a part a link may take
+    rec.openings.push({ part: names.at(-1), x1: gx, x2: gx + pw, y1: y1 + pw, y2, z1: 0, z2: h });
     poly([p(xm, y1 + pw, 0), p(xm, y2, 0), p(xm, y2, h - 2), p(xm, y1 + pw, h - 2)], 'var(--z-curtain)', ' data-pass="" stroke="var(--z-line)" stroke-opacity="0.45" stroke-dasharray="3 4"');
     box(gx, y2, 0, pw, pw, h, Z);
+    // the lintel stands over the opening: a link that passes the opening may show under it (data-lintel)
+    items.push('<g data-lintel="">');
     box(gx - 2, y1 - 2, h, pw + 4, y2 - y1 + pw + 4, 16, Z);
     // the Z on the lintel's right face (plane x = gx + pw + 2): top bar, broken diagonal, bottom bar
     const xf = gx + pw + 2, ym = (y1 + y2 + pw) / 2, zb = h + 3;
@@ -233,6 +239,7 @@ function scene(o = {}) {
     pl([Q(9, 10), Q(2, 6)], ink, 2.4);
     pl([Q(-2, 4), Q(-9, 0)], ink, 2.4);
     pl([Q(-9, 0), Q(9, 0)], ink, 2.4);
+    items.push('</g>');
     return { top: p(gx + pw / 2, ym, h + 16) };
   };
   // a host outside: a tower with slots, or a globe on a plinth
@@ -293,13 +300,15 @@ function scene(o = {}) {
     const hs = hulls();
     for (const l of links) {
       const q = l.ws.map(([x, y, z]) => p(x, y, z));
-      linkItems[l.at] = `<path data-link="${l.name}" class="flow-line" d="${d(q)}" fill="none" stroke="${l.stroke}" stroke-width="2.4" stroke-dasharray="${dashes(l.ws, hs)}"/>`;
+      const { dash, end } = dashes(l.ws, hs);
+      linkItems[l.at] = `<path data-link="${l.name}" class="flow-line" d="${d(q)}" fill="none" stroke="${l.stroke}" stroke-width="2.4" stroke-dasharray="${dash}"/>`;
+      if (l.stop) items.push(`<circle data-cap="" data-stop="${l.name}" cx="${f(end[0])}" cy="${f(end[1])}" r="4" fill="${l.stroke}" stroke="none"/>`);
     }
     const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
     const minx = f(Math.min(...xs) - pad), maxx = Math.max(...xs) + pad, miny = f(Math.min(...ys) - pad), maxy = Math.max(...ys) + pad;
     const W = f(maxx - minx), H = f(maxy - miny);
     const body = items.join('').replace('<!--links-->', linkItems.join(''));
-    if (linkItems.length && items[0] !== '<!--links-->' && !items.includes('<!--links-->')) throw new Error(`${name}: links drawn with no linkLayer()`);
+    if (linkItems.length && !items.includes('<!--links-->')) throw new Error(`${name}: links drawn with no linkLayer()`);
     const svg = `<svg viewBox="${minx} ${miny} ${W} ${H}" width="100%" height="100%" fill="none" stroke="var(--illo-ink)" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
     const l = {};
     for (const [k, q] of Object.entries(labels)) l[k] = { left: Math.round(((q[0] - minx) / W) * 10000) / 100, top: Math.round(((q[1] - miny) / H) * 10000) / 100 };
@@ -321,7 +330,7 @@ function scene(o = {}) {
   s.slab(-4, -10, 124, 180, 10);             // outside
   s.slab(186, -10, 150, 180, 10);            // the computer
   s.linkLayer();
-  const gh = s.part('github', () => s.globe(30, 37));
+  const gh = s.part('github', () => s.globe(30, 22));
   const hostAsk = s.part('host-ask', () => s.tower(36, 74, 50, N, ASK));
   const hostDeny = s.part('host-deny', () => s.tower(36, 126, 36, N, DENY));
   s.part('log', () => { s.record(66, 160, 0); s.record(66, 160, 6); s.record(66, 160, 12, 34, 20, Z); });
@@ -329,20 +338,20 @@ function scene(o = {}) {
   const npm = s.part('npm', () => s.program(218, 26, 'pkg'));
   const agent = s.part('agent', () => s.program(218, 78, 'agent'));
   const term = s.part('terminal', () => s.program(218, 130, 'term'));
-  s.part('gate', () => s.gate(142, 12, 148, 12, 58), { pass: true });
+  s.part('gate', () => s.gate(142, 12, 148, 12, 58));
   const hq = s.part('held', () => s.held(157, 89));
   const st = s.part('stop', () => s.stop(157, 141));
-  s.link(npm, gh, OK);
+  s.link(npm, gh, OK, { via: 'x' }); // the bend lies under the globe's plinth
   s.pulse(92, 37, 0, OK);
   s.link(agent, hq, ASK);
   s.link(term, st, DENY);
   // The labels stand clear of the art (placed with the stage's room at 1280 px and up, art.css): the question
   // and the denial name the host each connection tried to reach, whose top is clear above.
-  s.leader('seen', gh, 27);
-  s.leader('ask', hostAsk, 87);
-  s.leader('deny', hostDeny, 62);
+  s.leader('seen', gh, 14);
+  s.leader('ask', hostAsk, 97);
+  s.leader('deny', hostDeny, 56);
   // the kernel's top lies under the computer: its label hangs from the middle of its front face
-  s.leader('sensor', kernel, 58, { down: true, at3: [258, 190, -39] });
+  s.leader('sensor', kernel, 60, { down: true, at3: [258, 190, -39] });
   s.out('hero');
 }
 
@@ -373,31 +382,33 @@ function scene(o = {}) {
   const gh = s.part('github', () => s.tower(184, 49, 48, Z, OK));
   s.part('host', () => s.tower(186, 110, 34));
   s.part('globe', () => s.globe(26, -44, 14));
-  s.link(lap, fence.back, DENY, { via: 'y' });
-  s.link(lap, fence.front, DENY, { via: 'y' });
+  s.link(lap, fence.back, DENY, { via: 'y', stop: true });
+  s.link(lap, fence.front, DENY, { via: 'y', stop: true });
   s.link(lap, gh, OK);
   s.pulse(140, 62, 0, OK);
-  s.leader('host', gh, 66);
+  s.leader('host', gh, 60);
   s.out('run');
 }
 
-// 4. record: the chain of records stepping up, each held to the one before by an olive joint, ending in the check
+// 4. record: the chain of records stepping up, each held to the one before by an olive joint, ending in the check.
+// A joint is a bar on the line between the centres of two records, just under the lower one's top: it comes out
+// of that record's side, shows across the gap and goes in under the next record (painted after it). The part of
+// it inside the lower record is not drawn, as it could not be seen.
 {
   const s = scene();
-  s.slab(-10, -10, 230, 90, 8);
+  s.slab(-10, -10, 270, 90, 8);
+  const X = (i) => i * 54;
   let last;
   for (let i = 0; i < 5; i++) {
-    const x = i * 42, z = i * 6;
+    const x = X(i), z = i * 6;
     last = s.part(`record-${i}`, () => {
       s.box(x, 10, 0, 34, 30, z, N);
-      const r = s.record(x, 10, z, 34, 30, i === 4 ? Z : N);
-      // the joint: a short olive bar from this record's top into the side of the next one
-      if (i < 4) s.box(x + 32, 23, z + 4, 12, 4, 3, Z);
-      return r;
+      return s.record(x, 10, z, 34, 30, i === 4 ? Z : N);
     });
+    if (i < 4) s.part(`joint-${i}`, () => s.box(x + 34, 23, z + 2, X(i + 1) + 17 - (x + 34), 4, 3, Z));
   }
   s.part('rules', () => s.sheet(20, 52, 0, 60, 24, 4));
-  s.leader('audit', last, 52);
+  s.leader('audit', last, 56);
   s.out('record');
 }
 
@@ -405,10 +416,10 @@ function scene(o = {}) {
 // device: the command line, the Mac app, the iPad app and the phone app; the cloud shares the iPad's way out.
 {
   const s = scene();
-  s.slab(0, -6, 220, 226, 10);
+  s.slab(0, -20, 236, 240, 10);
   s.linkLayer();
   const cli = s.part('cli', () => s.laptop(28, 34, 0, 60, 44));
-  const cl = s.part('cloud', () => { const b = s.box(186, -2, 0, 28, 28, 6, SL); s.cloud(200, 12, 16); return b; });
+  const cl = s.part('cloud', () => { const b = s.box(200, -16, 0, 28, 28, 6, SL); s.cloud(214, -2, 16); return b; });
   const mac = s.part('mac', () => { const b = s.box(150, 36, 0, 40, 30, 4, N); s.laptop(150, 36, 4, 40, 28); return b; });
   const zd = s.part('daemon', () => s.cyl(110, 110, 0, 24, 22, Z, 1));
   const phone = s.part('phone', () => s.phone(42, 152, 0));
@@ -430,13 +441,13 @@ function scene(o = {}) {
   s.box(140, 10, 0, 56, 56, 34, N); s.cloud(168, 38, 52);
   s.out('pricing');
 }
-{ // security: a program's connection stopped at the gate, the curtain closed, the log beside it
+{ // security: a terminal's connection stopped at the gate, the curtain closed, the log behind the terminal
   const s = scene();
   s.slab(-10, -10, 200, 150, 8);
   s.linkLayer();
   const prog = s.part('terminal', () => s.program(112, 8, 'term'));
-  s.part('log', () => { s.record(144, 12, 0); s.record(144, 12, 6); s.record(144, 12, 12, 34, 20, Z); });
-  s.part('gate', () => s.gate(60, 10, 96, 14, 64), { pass: true });
+  s.part('log', () => { s.record(152, 0, 0); s.record(152, 0, 6); s.record(152, 0, 12, 34, 20, Z); });
+  s.part('gate', () => s.gate(60, 10, 96, 14, 64));
   const st = s.part('stop', () => s.stop(84, 60));
   s.link(prog, st, ACC, { via: 'y' });
   s.out('security');

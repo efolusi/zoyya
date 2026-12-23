@@ -5,8 +5,8 @@ import { Chrome, type Tab } from "./chrome"
 // What the browser computed for the labels of the pictures, against SITE_URL (a `next start` of the production
 // build). Seen on the sister product's site: labels laid over the parts and lines of a picture, and a word cut
 // by a part. A label (a chip) stands clear of the art: no part, line or other label under it, inside its
-// picture's box; where it stands on the picture, an upright leader runs from its part to the middle of the
-// chip's edge; where the page is too narrow, it lines up under the picture as a key and its leader is hidden.
+// picture's box; where it stands on the picture, an upright leader runs from its part to the chip's edge (the
+// middle of it, or for a side chip the straight part of its bottom edge near the end); where the page is too narrow, it lines up under the picture as a key and its leader is hidden.
 // The cops site's label and margin tests read SVG text; zoyya's labels are HTML chips, so this reads chips.
 
 const SITE = process.env.SITE_URL
@@ -68,7 +68,8 @@ const CHECK = `(async () => {
       const down = c.classList.contains('down');
       const tip = down ? [x, bottom] : [x, top];
       const side = ['up', 'down', 'left', 'right'].find((s) => c.classList.contains(s));
-      const at = { up: [r.left + r.width / 2, r.bottom], down: [r.left + r.width / 2, r.top], left: [r.right, r.top + r.height / 2], right: [r.left, r.top + r.height / 2] }[side];
+      // a side label meets its leader on the straight part of its bottom edge, 24 px from its end
+      const at = { up: [r.left + r.width / 2, r.bottom], down: [r.left + r.width / 2, r.top], left: [r.right - 24, r.bottom], right: [r.left + 24, r.bottom] }[side];
       if (Math.hypot(at[0] - tip[0], at[1] - tip[1]) > 2) bad.push(name + ' ' + c.dataset.chip + ': its leader ends ' + Math.hypot(at[0] - tip[0], at[1] - tip[1]).toFixed(1) + ' px from the label');
       // the leader stands on its part, then runs over empty ground to the label
       const from = down ? top : bottom, dir = down ? 1 : -1;

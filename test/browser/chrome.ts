@@ -5,7 +5,7 @@ import { join } from "node:path"
 
 // A headless Chrome driven over the DevTools protocol, with no package beyond Node's own WebSocket: the tests in
 // this folder read what the browser computed on a real page. --headless=new never shows a window. Taken from the
-// cops site (test/browser/chrome.ts) and kept the same but for the view's scale and motion.
+// cops site (test/browser/chrome.ts), with the view's motion added and the parts this site does not use left out.
 
 const CHROME_PATHS: Record<string, string> = {
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -14,8 +14,8 @@ const CHROME_PATHS: Record<string, string> = {
 
 type Message = { id?: number; method?: string; params?: Record<string, unknown>; sessionId?: string; result?: unknown; error?: { message: string } }
 
-/** A width, a theme, and optionally a device scale (2 for the pictures at 2x) and motion left on. */
-export type View = { width: number; theme: "light" | "dark"; scale?: number; motion?: boolean }
+/** A width, a theme, and optionally motion left on. */
+export type View = { width: number; theme: "light" | "dark"; motion?: boolean }
 
 export class Tab {
   constructor(
@@ -35,25 +35,6 @@ export class Tab {
     })
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
     return r.result.value
-  }
-  /** One key, pressed and let go, as a keyboard sends it. */
-  async key(key: string, code: string, keyCode: number, shift = false) {
-    const text = key === "Enter" ? "\r" : undefined
-    const modifiers = shift ? 8 : 0
-    await this.send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, windowsVirtualKeyCode: keyCode, modifiers, ...(text ? { text } : {}) })
-    await this.send("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode: keyCode, modifiers })
-  }
-  tab() {
-    return this.key("Tab", "Tab", 9)
-  }
-  /** Holds the pseudo-classes (hover, active, focus, focus-visible) on every element that matches `selector`. */
-  async force(selector: string, states: string[]) {
-    await this.send("DOM.enable")
-    await this.send("CSS.enable")
-    const { root } = await this.send<{ root: { nodeId: number } }>("DOM.getDocument", { depth: 0 })
-    const { nodeIds } = await this.send<{ nodeIds: number[] }>("DOM.querySelectorAll", { nodeId: root.nodeId, selector })
-    for (const nodeId of nodeIds) await this.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: states })
-    return nodeIds.length
   }
   close() {
     return this.chrome.send("Target.closeTarget", { targetId: this.targetId })
@@ -113,7 +94,7 @@ export class Chrome {
     const { sessionId } = await this.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true })
     const tab = new Tab(this, sessionId, targetId)
     await tab.send("Page.enable")
-    await tab.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.width < 600 ? 844 : 900, deviceScaleFactor: view.scale ?? 1, mobile: view.width < 600 })
+    await tab.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.width < 600 ? 844 : 900, deviceScaleFactor: 1, mobile: view.width < 600 })
     await tab.send("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-color-scheme", value: view.theme },
@@ -139,6 +120,6 @@ export class Chrome {
     this.ws.close()
     this.child.kill()
     await new Promise((r) => setTimeout(r, 200))
-    rmSync(this.profile, { recursive: true, force: true })
+    rmSync(this.profile, { recursive: true, force: true, maxRetries: 5 })
   }
 }

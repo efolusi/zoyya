@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { ART, type ArtName } from "../components/site/art-data"
 
-// Seen on the sister product's site, and the owner's words on 2026-12-23: links in an isometric picture that
-// do not meet their parts ("garisnya masih ga presisi, ga nyambung"). How a link is drawn (tools/art.mjs; the
-// lesson isometric-links-centre-to-centre in the workspace notes):
+// Seen on the sister product's site: links in an isometric picture that did not meet their parts. How a link is
+// drawn (tools/art.mjs):
 //   1. it lies on the ground and runs from the centre of one part's footprint to the centre of the other's,
 //      along the two ground axes (30 degrees either way on screen), with one bend at most;
 //   2. it is painted before every part, so every part hides it;
-//   3. it crosses no third part (a gate's opening is a way through: data-pass);
+//   3. it crosses no third part (the opening of a gate, between its pillars and under its lintel, is a way
+//      through; its see-through curtain carries data-pass);
 //   4. at least four dashes of it show between its two parts;
 //   5. a label stands clear on an upright leader from the middle of its part's top.
 // These tests hold what can be measured; a look at every picture at 2x, light and dark, decides. They read the
@@ -17,11 +17,13 @@ import { ART, type ArtName } from "../components/site/art-data"
 // from the cops site (test/art.test.ts).
 
 type Pt = [number, number]
-type Shape = { pts: Pt[]; filled: boolean; part?: string; pass: boolean; order: number }
+type Shape = { pts: Pt[]; filled: boolean; part?: string; pass: boolean; lintel?: boolean; order: number }
 type Link = { pts: Pt[]; order: number; tag: string; from: string; to: string }
 type P3 = [number, number, number]
 type Solid = { part: string; x: number; y: number; z: number; w: number; d: number; h: number }
-type Recorded = { swap: boolean; solids: Solid[]; links: { from: string; to: string; pts: P3[] }[]; leaders: { label: string; part: string; pts: P3[] }[]; pass: string[] }
+type Opening = { part: string; x1: number; x2: number; y1: number; y2: number; z1: number; z2: number }
+type RecLink = { from: string; to: string; pts: P3[] }
+type Recorded = { swap: boolean; solids: Solid[]; links: RecLink[]; leaders: { label: string; part: string; pts: P3[] }[]; openings: Opening[]; ground: string[] }
 
 const EPS = 1.0 // coordinates are kept to 0.1; a stroke is 1.2 to 2.4 wide
 const PERIOD = 11 // the dash and the gap of a link: stroke-dasharray="5 6"
@@ -108,7 +110,7 @@ function read(svg: string) {
   const shapes: Shape[] = []
   const links: Link[] = []
   const leaders: Link[] = []
-  const stack: { part?: string; pass: boolean; glyph?: boolean }[] = []
+  const stack: { part?: string; pass: boolean; glyph?: boolean; lintel?: boolean }[] = []
   let order = 0
   for (const [tag] of svg.matchAll(/<\/?[a-z]+\b[^>]*>/g)) {
     order++
@@ -122,13 +124,17 @@ function read(svg: string) {
         stack.push({ ...(stack.at(-1) ?? { pass: false }), glyph: true })
         continue
       }
+      if (tag.includes("data-lintel")) {
+        stack.push({ ...(stack.at(-1) ?? { pass: false }), lintel: true })
+        continue
+      }
       const own = attr(tag, "data-part")
       stack.push(own !== undefined ? { part: own, pass: tag.includes("data-pass") } : tag.includes("data-ground") ? { pass: false } : (stack.at(-1) ?? { pass: false }))
       if (tag.endsWith("/>")) stack.pop()
       continue
     }
     if (stack.at(-1)?.glyph) continue
-    const { part, pass } = stack.at(-1) ?? { pass: false }
+    const { part, pass, lintel } = stack.at(-1) ?? { pass: false }
     const fill = attr(tag, "fill")
     const filled = fill !== undefined && fill !== "none"
     if (tag.startsWith("<path")) {
@@ -138,7 +144,7 @@ function read(svg: string) {
         const [from, to] = link.split(" ")
         links.push({ pts, order, tag: tag.slice(0, 120), from, to })
       } else if (tag.includes("data-leader")) leaders.push({ pts, order, tag: tag.slice(0, 120), from: "", to: "" })
-      else shapes.push({ pts, filled, part, pass: pass || tag.includes("data-pass"), order })
+      else shapes.push({ pts, filled, part, pass: pass || tag.includes("data-pass"), lintel, order })
     } else if ((tag.startsWith("<circle") || tag.startsWith("<ellipse")) && !tag.includes("data-cap")) {
       // a pulse travels with its link (data-cap): it is not a part
       const cx = num(tag, "cx"), cy = num(tag, "cy")
@@ -182,19 +188,44 @@ function footprint(rec: Recorded, part: string) {
 }
 const near = (a: number, b: number) => Math.abs(a - b) <= EPS
 
-/** The stretches of a link the eye sees: the samples no shape painted after it covers (a way through, such
- *  as the gate's see-through curtain, does not cover), and the third parts that cover some of it. */
-function seen(link: Link, shapes: Shape[]) {
+/** The point at a length along a path (on screen or in 3-D: in this projection a step along a ground axis is as
+ *  long on screen as in the drawing, so one length finds the same place on both). */
+function along<T extends number[]>(pts: T[], t: number): T {
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]]
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (t <= len || i === pts.length - 1) return a.map((v, k) => v + ((b[k] - v) * Math.min(t, len)) / (len || 1)) as T
+    t -= len
+  }
+  return pts[0]
+}
+
+/** The stretches of a link the eye sees: the samples no shape painted after it covers (the gate's see-through
+ *  curtain does not cover), and the third parts that cover some of it. A link that runs through the opening of a
+ *  gate may show under its lintel, which stands over the opening; the pillars still count. */
+function seen(link: Link, shapes: Shape[], rec?: Recorded, recLink?: RecLink) {
   const runs: number[] = []
   const crossed = new Set<string>()
   let run = 0
+  // whether the link's 3-D path runs through the opening of a part
+  const passes = (part: string) =>
+    !!recLink &&
+    !!rec?.openings.some((o) => {
+      if (o.part !== part) return false
+      const len = recLink.pts.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - recLink.pts[i][0], b[1] - recLink.pts[i][1]), 0)
+      for (let t = 0; t <= len; t += 0.5) {
+        const [x, y] = along(recLink.pts, t)
+        if (x >= o.x1 && x <= o.x2 && y >= o.y1 && y <= o.y2) return true
+      }
+      return false
+    })
   for (let i = 1; i < link.pts.length; i++) {
     const [a, b] = [link.pts[i - 1], link.pts[i]]
     const len = Math.hypot(b[0] - a[0], b[1] - a[1])
     for (let s = 0; s < len; s += 0.5) {
       const q: Pt = [a[0] + ((b[0] - a[0]) * s) / len, a[1] + ((b[1] - a[1]) * s) / len]
       const over = shapes.filter((sh) => sh.filled && !sh.pass && sh.order > link.order && inside(q, sh.pts))
-      for (const sh of over) if (sh.part && sh.part !== link.from && sh.part !== link.to) crossed.add(sh.part)
+      for (const sh of over) if (sh.part && sh.part !== link.from && sh.part !== link.to && !(sh.lintel && passes(sh.part))) crossed.add(sh.part)
       if (over.length) {
         if (run) runs.push(run)
         run = 0
@@ -205,7 +236,34 @@ function seen(link: Link, shapes: Shape[]) {
   return { longest: Math.max(0, ...runs), crossed: [...crossed] }
 }
 
+/** The third parts a link runs through in 3-D: every solid but those of its own two parts (a gate's opening is
+ *  no solid, so a link through it touches neither pillar nor lintel). */
+function through(rec: Recorded, l: RecLink): string[] {
+  const out = new Set<string>()
+  const others = rec.solids.filter((s) => s.part !== l.from && s.part !== l.to)
+  for (let i = 1; i < l.pts.length; i++) {
+    const [a, b] = [l.pts[i - 1], l.pts[i]]
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+    for (let t = 0; t <= len; t += 0.5) {
+      const [x, y, z] = [0, 1, 2].map((k) => a[k] + ((b[k] - a[k]) * t) / len)
+      for (const s of others) if (x > s.x + EPS && x < s.x + s.w - EPS && y > s.y + EPS && y < s.y + s.d - EPS && z >= s.z - EPS && z < s.z + s.h) out.add(s.part)
+    }
+  }
+  return [...out]
+}
+
 describe("the links of the pictures", () => {
+  it("are caught running through a gate's pillar (a link moved there on purpose)", () => {
+    const rec = RECORDED.security
+    const l = rec.links[0]
+    const pillar = rec.solids.find((s) => s.part === "gate")!
+    // the terminal's line, its last leg moved to run along the near pillar instead of the opening
+    const y = pillar.y + pillar.d / 2
+    const probe = { ...l, pts: [l.pts[0], [l.pts[0][0], y, 0], [pillar.x - 6, y, 0]] as P3[] }
+    expect(through(rec, l)).toEqual([])
+    expect(through(rec, probe)).toContain("gate")
+  })
+
   it("are found: the reader sees the links, the parts and what was drawn in 3-D", () => {
     expect(PICTURES.reduce((n, p) => n + p.links.length, 0)).toBeGreaterThan(15)
     for (const p of PICTURES) {
@@ -227,6 +285,12 @@ describe("the links of the pictures", () => {
               expect(turn(pts[0], pts[1]) === turn(pts[1], pts[2]), `${name}: the bend at ${pts[1]} turns onto the same axis (${tag})`).toBe(false)
             }
           }
+          // a bend is a turn the eye sees: a leg of a few units is a jog, not a bend
+          for (const l of rec.links)
+            for (let i = 1; i < l.pts.length; i++) {
+              const leg = Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1])
+              expect(leg, `${name}: ${l.from} to ${l.to} has a leg of ${leg.toFixed(1)} units`).toBeGreaterThanOrEqual(8)
+            }
         })
 
         it("are painted before every part, so every part hides them", () => {
@@ -247,22 +311,10 @@ describe("the links of the pictures", () => {
 
         it("cross no third part, in 3-D and on screen", () => {
           const bad: string[] = []
-          for (const l of rec.links) {
-            const others = rec.solids.filter((s) => s.part !== l.from && s.part !== l.to && !rec.pass.includes(s.part))
-            for (let i = 1; i < l.pts.length; i++) {
-              const [a, b] = [l.pts[i - 1], l.pts[i]]
-              const len = Math.hypot(b[0] - a[0], b[1] - a[1])
-              for (let t = 0; t <= len; t += 0.5) {
-                const [x, y, z] = [0, 1, 2].map((k) => a[k] + ((b[k] - a[k]) * t) / len)
-                const hit = others.find((s) => x > s.x + EPS && x < s.x + s.w - EPS && y > s.y + EPS && y < s.y + s.d - EPS && z >= s.z - EPS && z < s.z + s.h)
-                if (hit) {
-                  bad.push(`${l.from} to ${l.to} runs through ${hit.part}`)
-                  break
-                }
-              }
-            }
-          }
-          for (const l of links) for (const part of seen(l, shapes).crossed) bad.push(`${l.from} to ${l.to} passes under ${part} on screen`)
+          for (const l of rec.links) for (const part of through(rec, l)) bad.push(`${l.from} to ${l.to} runs through ${part}`)
+          links.forEach((l, i) => {
+            for (const part of seen(l, shapes, rec, rec.links[i]).crossed) bad.push(`${l.from} to ${l.to} passes under ${part} on screen`)
+          })
           expect(bad, `${name}: ${bad.join("; ")}`).toEqual([])
         })
 
@@ -288,8 +340,9 @@ describe("the leaders of the labels", () => {
           const f = footprint(rec, l.part)
           const [x, y, z] = l.pts[0]
           const top = near(x, f.xm) && near(y, f.ym) && near(z, f.z2)
-          // a part whose top lies under another (the hero's kernel layer) is named from the middle of its front
-          const front = near(x, f.xm) && near(y, f.y2) && near(z, (f.z1 + f.z2) / 2)
+          // a layer drawn as ground, whose top lies under another part (the hero's kernel), is named from the
+          // middle of its front
+          const front = rec.ground.includes(l.part) && near(x, f.xm) && near(y, f.y2) && near(z, (f.z1 + f.z2) / 2)
           expect(top || front, `${name}: the leader of ${l.label} stands at ${l.pts[0]}, not at the middle of ${l.part}'s top`).toBe(true)
         }
       })
