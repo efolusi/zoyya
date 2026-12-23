@@ -24,7 +24,7 @@ export const FIRST_STEPS = [
 
 /** What the command line does today beyond the first five commands, each with the command to try. */
 export const TODAY = [
-  ["zoyya", "Alone, it opens a short menu for a person.", "Tanpa kata lain, perintah ini membuka menu singkat untuk manusia."],
+  ["zoyya", "Alone, it opens a short menu for a person.", "Tanpa argumen, perintah ini membuka menu singkat untuk manusia."],
   [
     "zoyya connection show",
     "One connection with its program, its parents and the SHA-256 of its file.",
@@ -125,7 +125,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
             <h2 className="t-h2">{t("What zoyya does today", "Yang dilakukan zoyya hari ini")}</h2>
             <p className="t-lead">{t("Beyond the first five commands.", "Selain lima perintah pertama.")}</p>
           </div>
-          <ul className="today sec-body">
+          <ul className="steps today sec-body">
             {TODAY.map(([command, en, id]) => (
               <li className="card step" key={command}>
                 <div>

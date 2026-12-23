@@ -64,10 +64,18 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 <pre id="pkg-cmd">
                   <span className="c"># Debian, Ubuntu</span>
                   {"\n"}
-                  <span className="p">$</span> sudo apt install ./zoyya_0.1.1_amd64.deb{"\n"}
+                  <span className="p">$</span> sudo apt install <span className="fn">./zoyya_0.1.1_amd64.deb</span>{"\n"}
+                  <span className="c">
+                    # {t("on arm64:", "di arm64:")} <span className="fn">./zoyya_0.1.1_arm64.deb</span>
+                  </span>
+                  {"\n"}
                   <span className="c"># Fedora, RHEL</span>
                   {"\n"}
-                  <span className="p">$</span> sudo dnf install ./zoyya-0.1.1-1.x86_64.rpm{"\n"}
+                  <span className="p">$</span> sudo dnf install <span className="fn">./zoyya-0.1.1-1.x86_64.rpm</span>{"\n"}
+                  <span className="c">
+                    # {t("on arm64:", "di arm64:")} <span className="fn">./zoyya-0.1.1-1.aarch64.rpm</span>
+                  </span>
+                  {"\n"}
                   <span className="p">$</span> sudo zoyya service install
                 </pre>
               </Win>
@@ -83,7 +91,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               <p className="t-small">
                 {t(
                   "With Go, the release go.mod names. make gate builds the command line; go build builds the service.",
-                  "Dengan Go, rilis yang disebut go.mod. make gate membangun baris perintah; go build membangun layanannya.",
+                  "Dengan Go, versi yang disebut go.mod. make gate membangun baris perintah; go build membangun layanannya.",
                 )}
               </p>
               <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="src-cmd">
@@ -116,13 +124,16 @@ export function DownloadPage({ lang }: { lang: Lang }) {
             <p className="t-small">
               {t(
                 "Each package is attested by the release workflow of the repository; it is not yet signed with a package key. Compare its sum with SHA256SUMS, then verify where it was built.",
-                "Setiap paket diatestasi oleh alur kerja rilis repositori; paket belum ditandatangani dengan kunci paket. Cocokkan jumlah ceknya dengan SHA256SUMS, lalu verifikasi tempat paket itu dibangun.",
+                "Setiap paket membawa atestasi asal build dari alur kerja rilis repositori; paket belum ditandatangani dengan kunci paket. Cocokkan checksum-nya dengan SHA256SUMS, lalu verifikasi tempat paket itu dibangun.",
               )}
             </p>
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="verify-cmd">
               <pre id="verify-cmd">
                 <span className="p">$</span> sha256sum -c --ignore-missing SHA256SUMS{"\n"}
-                <span className="p">$</span> gh attestation verify zoyya_0.1.1_amd64.deb --repo sgnd/zoyya --signer-workflow sgnd/zoyya/.github/workflows/release.yml
+                <span className="p">$</span> gh attestation verify <span className="fn">zoyya_0.1.1_amd64.deb</span> --repo sgnd/zoyya --signer-workflow sgnd/zoyya/.github/workflows/release.yml{"\n"}
+                <span className="c">
+                  # {t("on arm64:", "di arm64:")} <span className="fn">zoyya_0.1.1_arm64.deb</span>
+                </span>
               </pre>
             </Win>
           </div>

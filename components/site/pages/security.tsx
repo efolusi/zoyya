@@ -181,7 +181,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   ],
                 ],
                 [
-                  ["The packages are attested, not signed", "Paketnya diatestasi, belum ditandatangani"],
+                  ["The packages are attested, not signed", "Paketnya membawa atestasi, belum ditandatangani"],
                   [
                     "No package key signs them yet. Check each file against SHA256SUMS and with gh attestation verify before you install it.",
                     "Belum ada kunci paket yang menandatanganinya. Periksa setiap berkas dengan SHA256SUMS dan gh attestation verify sebelum memasangnya.",
