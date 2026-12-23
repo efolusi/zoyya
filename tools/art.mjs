@@ -372,21 +372,23 @@ function scene(o = {}) {
 }
 
 // 3. run: a command inside a fence; one gap toward the one host it may reach. Its connection to github.com
-// passes the gap; two others stop at the fence.
+// passes the gap; two others stop at the fence: one at the far wall, with the globe it tried to reach in line
+// behind it, one at the right wall. The laptop stands at the left of the fence, so the stopped lines leave it to
+// the right, clear of its screen, and the line to github.com turns once toward the gap.
 {
   const s = scene();
-  s.slab(-20, -20, 260, 190, 8);
+  s.slab(-16, -12, 288, 182, 8);
   s.linkLayer();
-  const fence = s.fence(0, 0, 124, 120, 47, 30);
-  const lap = s.part('laptop', () => s.laptop(18, 40, 0, 60, 44));
-  const gh = s.part('github', () => s.tower(184, 49, 48, Z, OK));
-  s.part('host', () => s.tower(186, 110, 34));
-  s.part('globe', () => s.globe(26, -44, 14));
-  s.link(lap, fence.back, DENY, { via: 'y', stop: true });
-  s.link(lap, fence.front, DENY, { via: 'y', stop: true });
-  s.link(lap, gh, OK);
-  s.pulse(140, 62, 0, OK);
-  s.leader('host', gh, 60);
+  const fence = s.fence(0, 0, 124, 120, 77, 30);
+  const lap = s.part('laptop', () => s.laptop(4, 40, 0, 50, 44));
+  const gh = s.part('github', () => s.tower(232, 79, 56, Z, OK));
+  s.part('host', () => s.tower(150, 138, 34));
+  s.part('globe', () => s.globe(62, -40, 14));
+  s.link(lap, fence.far, DENY, { via: 'x', stop: true });
+  s.link(lap, fence.back, DENY, { via: 'x', stop: true });
+  s.link(lap, gh, OK, { via: 'y' });
+  s.pulse(170, 92, 0, OK);
+  s.leader('host', gh, 120);
   s.out('run');
 }
 
@@ -408,7 +410,7 @@ function scene(o = {}) {
     if (i < 4) s.part(`joint-${i}`, () => s.box(x + 34, 23, z + 2, X(i + 1) + 17 - (x + 34), 4, 3, Z));
   }
   s.part('rules', () => s.sheet(20, 52, 0, 60, 24, 4));
-  s.leader('audit', last, 56);
+  s.leader('audit', last, 48);
   s.out('record');
 }
 

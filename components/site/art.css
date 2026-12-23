@@ -24,12 +24,12 @@
   aspect-ratio: 1.3225;
 }
 .art[data-art="run"] {
-  --ratio: 1.3947;
-  aspect-ratio: 1.3947;
+  --ratio: 1.4724;
+  aspect-ratio: 1.4724;
 }
 .art[data-art="run"] .chip--host {
-  left: 70.72%;
-  top: 31.39%;
+  left: 70.7%;
+  top: 15.23%;
 }
 .art[data-art="record"] {
   --ratio: 1.5727;
@@ -37,7 +37,7 @@
 }
 .art[data-art="record"] .chip--audit {
   left: 80.08%;
-  top: 31.02%;
+  top: 34.72%;
 }
 .art[data-art="suite"] {
   --ratio: 1.5582;

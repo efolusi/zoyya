@@ -6,7 +6,8 @@ import { Chrome, type Tab } from "./chrome"
 // build). Seen on the sister product's site: labels laid over the parts and lines of a picture, and a word cut
 // by a part. A label (a chip) stands clear of the art: no part, line or other label under it, inside its
 // picture's box; where it stands on the picture, an upright leader runs from its part to the chip's edge (the
-// middle of it, or for a side chip the straight part of its bottom edge near the end); where the page is too narrow, it lines up under the picture as a key and its leader is hidden.
+// middle of it, or for a side chip the straight part of its bottom edge near the end); where the page is too
+// narrow, it lines up under the picture as a key and its leader is hidden.
 // The cops site's label and margin tests read SVG text; zoyya's labels are HTML chips, so this reads chips.
 
 const SITE = process.env.SITE_URL

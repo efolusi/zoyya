@@ -1760,9 +1760,9 @@ h2 + .t-lead,
     display: none;
   }
 }
-/* the labels of the section pictures need the room of a wide two-column page; narrower, the text beside the
-   picture says the same and the label and its leader go */
-@media (max-width: 1099px) {
+/* the labels of the section pictures need the room of the widest page, as the hero's do; narrower, the text
+   beside the picture says the same and the label and its leader go */
+@media (max-width: 1279px) {
   .pic .chip,
   .pic [data-leader],
   .pic [data-leader-dot] {
