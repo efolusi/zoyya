@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { LANGS, pathOf } from "../../lib/site/i18n"
+import { LANGS, PAGES, otherLang, pathOf } from "../../lib/site/i18n"
 import { Chrome, type Tab } from "./chrome"
 
-// The download page in a browser: the terminals, the cards around them, the Linux tabs;.
+// The download page in a browser: the terminals, the cards around them, the Linux tabs; and the language link
+// of the header on every page.
 //
 // Seen 2026-12-24 at 1440 dark: the Linux terminal was one block of 20 wrapped lines, the "From source" terminal
 // stood two thirds empty, and the third card was empty under its two rows.
@@ -127,4 +128,31 @@ describe("the Linux tabs", () => {
       expect(await tab.ev<string>("document.getElementById('pkg-cmd').innerText")).toContain("aarch64.rpm")
     })
   })
+})
+
+describe("the language link of the header", () => {
+  it("leads to the same page in the other language, on every page", async () => {
+    for (const lang of LANGS)
+      for (const page of PAGES)
+        await at(SITE + pathOf(lang, page), 1440, async (tab) => {
+          const href = await tab.ev<string>("document.querySelector('.head-actions a.lang').getAttribute('href')")
+          expect(href, pathOf(lang, page)).toBe(pathOf(otherLang(lang), page))
+          const menu = await tab.ev<string[]>("[...document.querySelectorAll('.mnav nav a[hreflang]')].map((a) => a.getAttribute('href'))")
+          expect(menu, `${pathOf(lang, page)}: menu`).toEqual([pathOf(otherLang(lang), page)])
+        })
+  })
+
+  for (const width of [1440, 1024, 820])
+    it(`touches nothing in the header at ${width}`, async () => {
+      for (const lang of LANGS)
+        await at(SITE + pathOf(lang, "home"), width, async (tab) => {
+          const gaps = await tab.ev<number[]>(`(() => {
+            const parts = [document.querySelector('.site-header .logo'), document.querySelector('.site-header .nav-links'), ...document.querySelectorAll('.head-actions > *')]
+              .filter((e) => e && e.getBoundingClientRect().width > 0)
+              .map((e) => e.getBoundingClientRect());
+            return parts.slice(1).map((r, i) => Math.round(r.left - parts[i].right));
+          })()`)
+          for (const g of gaps) expect(g, `${lang} at ${width}: ${gaps}`).toBeGreaterThanOrEqual(8)
+        })
+    })
 })
