@@ -5,6 +5,15 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      rollback:
+        description: Put this older tag live on purpose (a rollback)
+        type: boolean
+        default: false
+      nothing_live:
+        description: Nothing is live yet (the first deploy of a new Worker only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,6 +37,25 @@ jobs:
           [[ "$GITHUB_REF" == refs/tags/v* ]]
           git fetch --no-tags origin main
           git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
+      # A deploy never goes backwards (tools/check-deploy.sh). The live commit is the release /healthz
+      # serves, which each deploy writes (RELEASE_SHA, next.config.ts). An answer that cannot be read or
+      # names no commit leaves live.txt empty and the check refuses; only a run by hand may say that
+      # nothing is live yet, or roll back.
+      - name: No deploy backwards
+        env:
+          TAG: ${{ github.ref_name }}
+          ROLLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback || false }}
+          NOTHING_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.nothing_live || false }}
+        run: |
+          if [ "$NOTHING_LIVE" = true ]; then
+            echo none >live.txt
+          else
+            curl -fsS --max-time 20 https://zoyya.efolusi.com/healthz \
+              | grep -oE '"release":"[0-9a-f]{40}"' | grep -oE '[0-9a-f]{40}' >live.txt || : >live.txt
+          fi
+          set --
+          if [ "$ROLLBACK" = true ]; then set -- --rollback; fi
+          sh tools/check-deploy.sh "$TAG" --live-file live.txt "$@"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.13.1
