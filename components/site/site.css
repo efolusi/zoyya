@@ -890,7 +890,7 @@ h2 + .t-lead,
 /* ===== home ===== */
 .hero {
   padding-block: 64px 80px;
-  min-height: calc(100vh - 72px);
+  min-height: min(calc(100vh - 72px), 780px);
   display: flex;
   align-items: center;
 }
