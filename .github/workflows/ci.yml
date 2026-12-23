@@ -42,3 +42,11 @@ jobs:
       - run: pnpm run build
       # Reads the built pages, the headers of the build and its stylesheets against the policy.
       - run: pnpm run check:build
+      # test/browser/ reads the rendered pictures and their labels in the runner's Chrome, against the build.
+      - name: Test the rendered pages
+        run: |
+          pnpm exec next start -p 3000 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          pnpm test:browser
+        env:
+          SITE_URL: http://127.0.0.1:3000

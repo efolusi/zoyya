@@ -18,7 +18,11 @@ is prerendered at build time. The one route that is not is `/healthz` (see below
 - `components/site/`: the pages (`pages/`), the header and footer (`chrome.tsx`), the controls that need a script
   (`controls.tsx`: copy, pause motion, theme, phone menu, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
   one stylesheet (`site.css`).
-- `components/site/art-data.ts`: the isometric pictures, drawn by `tools/art.mjs`. Change the script, run it, commit both.
+- `components/site/art-data.ts`: the isometric pictures, drawn by `tools/art.mjs`, which also writes `art.css` (each
+  picture's frame and the place of its labels) and `test/art-scenes.json` (what each picture drew, for the tests).
+  Change the script, run it, commit all three. A link runs on the ground from the centre of one part to the centre of
+  the other, under both, along the two ground axes with one bend at most; a label stands clear on an upright leader.
+  `test/art.test.ts` and `test/browser/art.e2e.ts` hold those rules; a look at every picture at 2x decides.
 - `public/assets/moments/`: the two scroll moments of the home page; `public/brands/`: the logos of the agents and tools
   named on the pages (`icons-credits.json` names their source and licence; each mark is its owner's trademark).
 - `lib/addresses.ts`: every address the site shows. No other file spells a host out; `test/addresses.test.ts` keeps each link on a host that answers.
@@ -78,6 +82,9 @@ The folder `zoyya-cli/` is ignored by git, the tests, the linter and the type ch
 
 `pnpm run check:build` reads a build, not the source: after `pnpm run build` it checks every built page, its headers and
 its stylesheets against the Content-Security-Policy (`ZOYYA_BUILD_DIR=.open-next` for the Worker build). CI runs it.
+
+`pnpm test:browser` reads the rendered pages in headless Chrome: start the build (`pnpm exec next start -p 3000`) and
+set `SITE_URL=http://127.0.0.1:3000` (`CHROME_PATH` when Chrome is not in its usual place). CI runs it after the build.
 
 ## `/healthz`
 

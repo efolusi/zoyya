@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
     "check:build": "ZOYYA_BUILD_DIR=${ZOYYA_BUILD_DIR:-.next} vitest run test/build-output.test.ts"
   },
   "dependencies": {
