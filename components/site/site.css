@@ -1687,6 +1687,11 @@ h2 + .t-lead,
 .way .win {
   margin-top: auto;
 }
+.verify {
+  display: grid;
+  gap: 16px;
+  max-width: 72ch;
+}
 .need-list .card {
   display: grid;
   gap: 0;

@@ -12,7 +12,12 @@ export const TIERS = [
   ["lock", "protected", "It changes a protected target. It needs a person's yes.", "Mengubah target yang dilindungi. Perlu persetujuan manusia."],
   ["triangle-alert", "dangerous", "It cannot be undone. It needs a person's yes.", "Tidak bisa dibatalkan. Perlu persetujuan manusia."],
   ["sliders-horizontal", "safety", "It turns off a check of zoyya. It needs a person's yes.", "Mematikan salah satu pemeriksaan zoyya. Perlu persetujuan manusia."],
-  ["user", "person", "Only a person runs it. No flag opens it for an agent.", "Hanya manusia yang menjalankannya. Tidak ada flag yang membukanya untuk agen."],
+  [
+    "user",
+    "person",
+    "Only a person runs it. No flag opens it for an agent. zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal.",
+    "Hanya manusia yang menjalankannya. Tidak ada flag yang membukanya untuk agen. zoyyad meminta manusia mengonfirmasinya setiap kali: kata sandi admin di prompt polkit, atau kode yang diketik di terminal.",
+  ],
 ] as const
 
 export function SecurityPage({ lang }: { lang: Lang }) {
@@ -70,7 +75,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="guards">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("Four zoyya guards before a change counts", "Empat penjaga zoyya sebelum perubahan berlaku")}</h2>
+            <h2 className="t-h2">{t("Five zoyya guards before a change counts", "Lima penjaga zoyya sebelum perubahan berlaku")}</h2>
           </div>
           <div className="cards2 sec-body guards">
             {(
@@ -95,8 +100,16 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   "refresh-cw",
                   ["Judged again before it is written", "Dinilai lagi sebelum ditulis"],
                   [
-                    "A change is refused with RULE_CHANGED when the file moved since a person confirmed it, or when it now needs more than it was given.",
-                    "Perubahan ditolak dengan RULE_CHANGED jika berkasnya berubah sejak manusia mengonfirmasinya, atau jika kini perubahan itu butuh lebih dari yang diberikan.",
+                    "A change is refused with RULE_CHANGED when the config file moved since a person confirmed it, or when it now needs more than it was given.",
+                    "Perubahan ditolak dengan RULE_CHANGED jika berkas konfigurasinya berubah sejak manusia mengonfirmasinya, atau jika kini perubahan itu butuh lebih dari yang diberikan.",
+                  ],
+                ],
+                [
+                  "user",
+                  ["A person's yes, from the system", "Persetujuan manusia, dari sistem"],
+                  [
+                    "Stopping or removing the service, or a setting that loosens, needs an admin's password through polkit, or a code typed at the terminal where polkit cannot ask. A caller with an AI agent above it is refused before any check runs.",
+                    "Menghentikan atau menghapus layanan, atau pengaturan yang melonggarkan, butuh kata sandi admin lewat polkit, atau kode yang diketik di terminal bila polkit tidak bisa bertanya. Pemanggil dengan agen AI di atasnya ditolak sebelum pemeriksaan apa pun berjalan.",
                   ],
                 ],
                 [
@@ -158,6 +171,20 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   [
                     "A program that resolves names itself, such as a browser with its own encrypted DNS, is matched by its address.",
                     "Program yang menerjemahkan nama sendiri, seperti peramban dengan DNS terenkripsinya sendiri, dicocokkan lewat alamatnya.",
+                  ],
+                ],
+                [
+                  ["The typed code is weaker than a password", "Kode yang diketik lebih lemah daripada kata sandi"],
+                  [
+                    "Where polkit cannot ask, a program that can type into your terminal can answer the code. zoyya status names the check your machine has.",
+                    "Bila polkit tidak bisa bertanya, program yang bisa mengetik di terminal Anda bisa menjawab kodenya. zoyya status menyebut pemeriksaan yang dimiliki mesin Anda.",
+                  ],
+                ],
+                [
+                  ["The packages are attested, not signed", "Paketnya diatestasi, belum ditandatangani"],
+                  [
+                    "No package key signs them yet. Check each file against SHA256SUMS and with gh attestation verify before you install it.",
+                    "Belum ada kunci paket yang menandatanganinya. Periksa setiap berkas dengan SHA256SUMS dan gh attestation verify sebelum memasangnya.",
                   ],
                 ],
                 [

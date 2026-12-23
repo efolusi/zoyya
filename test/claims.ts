@@ -23,6 +23,14 @@ const AUDIT_FIRST = README("Its audit row is written and on disk first")
 const READ_TIER = HELP("It only looks. An agent may run it.")
 const CHANGE_TIER = HELP("It can be undone, or it only tightens. An agent may run it.")
 const PERSON_TIER = HELP("Only a person runs it. No flag opens it for an agent.")
+const CHANGELOG = (text: string): Source => ({ file: "CHANGELOG.md", text })
+const PRUNE = README("`zoyyad` prunes the log at start and every 5 minutes")
+const RETENTION = README("older than the `retention` setting (default `30d`")
+const CAP = README("while the log is over 1 GiB the oldest connections go first")
+const POLKIT = README("with an admin's password each time")
+const TYPED = README("asks for a typed code instead")
+const AGENT_ABOVE = README("An AI agent among the processes above the caller, and a caller whose processes could not all be looked at, get `NEEDS_PERSON` before any check runs.")
+const PERSON_ONLY = README("A person-tier command (`service stop`, `service uninstall`, a `config set` that loosens) runs only after a person's yes")
 
 export const CLAIMS: Record<string, readonly Source[]> = {
   // home
@@ -83,7 +91,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "zoyyad reads a rule or config file only when root owns it and its folders, and no other account can write them.": [
     README("It reads a file only when root owns it and its folders and no other account can write them"),
   ],
-  "A change is refused with RULE_CHANGED when the file moved since a person confirmed it, or when it now needs more than it was given.": [
+  "A change is refused with RULE_CHANGED when the config file moved since a person confirmed it, or when it now needs more than it was given.": [
     README("refused with `RULE_CHANGED` when the file or the managed policy moved since a person confirmed it, or when it now needs more than it was given"),
   ],
   "Its audit row is on disk before the change applies.": [AUDIT_FIRST],
@@ -101,13 +109,32 @@ export const CLAIMS: Record<string, readonly Source[]> = {
     README("gives a fix for each fault and lists what the sensor found on Linux"),
   ],
   "Ask any level of zoyya for its next words with --help.": [HELP("for the next words of a command.")],
+  "The connections zoyya has seen, live.": [README("Lists the connections `zoyyad` recorded"), README("`--follow`")],
+  "The record of every change, every answer of the person check and the reads by AI agents.": [CHANGELOG("a hash-chained audit of every change, every answer of the person check, and the reads by AI agents")],
+  "Walks the hash chain of the audit and names the first row that does not fit.": [README("Walks the hash chain of the audit"), README("with the first row that does not")],
+  "How long the log keeps connections: 30 days by default.": [RETENTION],
+  "zoyyad prunes at start and every 5 minutes, and keeps the log under 1 GiB.": [PRUNE, CAP],
+  "Needs a person's yes: an admin's password through polkit, or a code typed at the terminal where polkit cannot ask.": [PERSON_ONLY, POLKIT, TYPED],
+  "A caller with an AI agent above it is refused.": [AGENT_ABOVE],
+  "polkit asks for an admin's password before a change that loosens; without it, zoyya asks for a typed code.": [PERSON_ONLY, POLKIT, TYPED],
+  // home, compare, security
+  "A log that prunes itself": [PRUNE],
+  "zoyyad prunes the log at start and every 5 minutes, by your retention setting (default 30 days) and a 1 GiB cap.": [PRUNE, RETENTION, CAP],
+  "Sees and records every connection": [SENSOR, LOG_ROW],
+  "Stopping or removing the service, or a setting that loosens, needs an admin's password through polkit, or a code typed at the terminal where polkit cannot ask.": [PERSON_ONLY, POLKIT, TYPED],
+  "A caller with an AI agent above it is refused before any check runs.": [AGENT_ABOVE],
+  "Where polkit cannot ask, a program that can type into your terminal can answer the code.": [README("This is weaker than a password: a program that can type into that terminal can answer it.")],
+  "zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal.": [
+    HELP("zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal."),
+  ],
 }
 
 /** Sentences that use one of the words but claim nothing zoyya does today, each with the reason. */
 export const NOT_CLAIMS: Record<string, string> = {
-  "Ask before it leaves.": "the statement of the promise; asking itself is labelled Coming soon in the hero lead, the hero picture and the modes",
   "Which systems does zoyya run on?": "a question",
   "Rules, profiles and blocklists in the app": "a fact of Little Snitch",
+  "Allows or denies each connection": "a fact of Little Snitch and LuLu",
+  "Blocking": "the name of a row of the comparison; zoyya's cell says Coming soon",
   "read": "the name of a tier",
   "Build zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.": "the licence, not a function",
   "silent-allow": "the name of a mode, printed by the command line",

@@ -64,7 +64,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
                   [
                     ["The zoyya command line and zoyyad", "Baris perintah zoyya dan zoyyad"],
                     ["The Linux sensor and the audit record", "Sensor Linux dan catatan audit"],
-                    ["Every rule, mode and safety tier", "Setiap aturan, mode, dan tingkat keamanan"],
+                    ["Every safety tier; rules and the other modes: Coming soon", "Setiap tingkat keamanan; aturan dan mode lainnya: Segera hadir"],
                     ["Text for you, JSON for your agent", "Teks untuk Anda, JSON untuk agen Anda"],
                   ] as const
                 ).map(([en, id]) => (
