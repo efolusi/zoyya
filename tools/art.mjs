@@ -373,7 +373,7 @@ function scene(o = {}) {
 
 // 3. run: a command inside a fence; one gap toward the one host it may reach. Its connection to github.com
 // passes the gap; two others stop at the fence: one at the far wall, with the globe it tried to reach in line
-// behind it, one at the right wall. The laptop stands at the left of the fence, so the stopped lines leave it to
+// behind it, one at the right wall, with the second server it tried to reach in line beyond it. The laptop stands at the left of the fence, so the stopped lines leave it to
 // the right, clear of its screen, and the line to github.com turns once toward the gap.
 {
   const s = scene();
@@ -382,13 +382,13 @@ function scene(o = {}) {
   const fence = s.fence(0, 0, 124, 120, 77, 30);
   const lap = s.part('laptop', () => s.laptop(4, 40, 0, 50, 44));
   const gh = s.part('github', () => s.tower(232, 79, 56, Z, OK));
-  s.part('host', () => s.tower(150, 138, 34));
+  s.part('host', () => s.tower(166, 49, 34));
   s.part('globe', () => s.globe(62, -40, 14));
   s.link(lap, fence.far, DENY, { via: 'x', stop: true });
   s.link(lap, fence.back, DENY, { via: 'x', stop: true });
   s.link(lap, gh, OK, { via: 'y' });
   s.pulse(170, 92, 0, OK);
-  s.leader('host', gh, 120);
+  s.leader('host', gh, 60);
   s.out('run');
 }
 
