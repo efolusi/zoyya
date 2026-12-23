@@ -1,5 +1,5 @@
 import { EFOLUSI_URL, LICENSE_URL, RELEASE_TAG, REPO_URL } from "../addresses"
-import { LEGAL_ENTITY } from "../legal"
+import { CLI_HOLDER, LEGAL_ENTITY } from "../legal"
 import { PAGE_META } from "../site/meta"
 import { pathOf, type Lang, type Page } from "../site/i18n"
 import { PRODUCTION_HOST } from "./hosts"
@@ -62,6 +62,9 @@ function homeGraph(lang: Lang): Node[] {
       license: LICENSE_URL,
       sameAs: [REPO_URL],
       offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
+      // The open command line is held in person (the footer names the same holder); the company publishes the site.
+      author: { "@type": "Person", name: CLI_HOLDER },
+      copyrightHolder: { "@type": "Person", name: CLI_HOLDER },
       publisher,
     },
   ]

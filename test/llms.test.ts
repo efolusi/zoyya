@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { GET } from "../app/llms.txt/route"
 import { RELEASE_TAG } from "../lib/addresses"
+import { CLI_HOLDER } from "../lib/legal"
 import { llmsTxt } from "../lib/seo/llms"
 import { LANGS, PAGES, pathOf } from "../lib/site/i18n"
 import { PAGE_META } from "../lib/site/meta"
@@ -16,6 +17,8 @@ describe("/llms.txt", () => {
     expect(text).toContain(`- Version of the command line: ${RELEASE_TAG.slice(1)} (https://github.com/sgnd/zoyya/releases/tag/${RELEASE_TAG})`)
     expect(text).toContain("- Systems: Linux; macOS and Windows: Coming soon")
     expect(text).toContain("- Source: https://github.com/sgnd/zoyya")
+    expect(text).toContain(`- The command line: by ${CLI_HOLDER}`)
+    expect(text).toContain("- The site, the apps and zoyya Cloud: by PT Efolusi Dunia Teknologi (https://efolusi.com)")
   })
 
   it("links every page in both languages, with its own title and description", () => {

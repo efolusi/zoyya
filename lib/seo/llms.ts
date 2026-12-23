@@ -1,5 +1,5 @@
 import { EFOLUSI_URL, ISSUES_URL, LICENSE_URL, RELEASE_URL, REPO_URL, SECURITY_URL } from "../addresses"
-import { LEGAL_ENTITY } from "../legal"
+import { CLI_HOLDER, LEGAL_ENTITY } from "../legal"
 import { PAGE_META } from "../site/meta"
 import { PAGES, pathOf, type Lang } from "../site/i18n"
 import { PRODUCTION_HOST } from "./hosts"
@@ -26,7 +26,8 @@ export function llmsTxt(): string {
     `- Source: ${REPO_URL}`,
     `- Security: ${SECURITY_URL}`,
     `- Issues: ${ISSUES_URL}`,
-    `- Made by: ${LEGAL_ENTITY} (${EFOLUSI_URL})`,
+    `- The command line: by ${CLI_HOLDER}`,
+    `- The site, the apps and zoyya Cloud: by ${LEGAL_ENTITY} (${EFOLUSI_URL})`,
     "",
     "## Pages",
     "",
