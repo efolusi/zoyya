@@ -541,6 +541,13 @@ h2 + .t-lead,
   cursor: pointer;
   transition: border-color var(--dur-fast);
 }
+.icon-btn.lang {
+  width: auto;
+  gap: 6px;
+  padding: 0 12px;
+  font: 600 var(--text-sm) / 1 var(--font-sans);
+  text-decoration: none;
+}
 @media (hover: hover) {
   .icon-btn:hover,
   .menu-btn:hover {
@@ -1645,17 +1652,82 @@ h2 + .t-lead,
 }
 
 /* ===== download ===== */
-.ways,
 .apps {
   align-items: stretch;
 }
-/* head, title, text, terminal: each card a subgrid of the same four rows, so the terminals start at one height */
+/* Linux across the row, its terminal wide enough for a whole command; the two other ways below it. Each card is
+   as tall as its own content: no subgrid row and no stretch, so no terminal or list stands over empty space. */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
 .way {
   display: grid;
-  grid-row: span 4;
-  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   row-gap: 20px;
   align-content: start;
+}
+.way-linux {
+  grid-column: 1 / -1;
+}
+.install {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.install-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.install-tabs,
+.install-arch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+}
+.install-tabs button,
+.install-arch button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: none;
+  font: 500 var(--text-sm) / 1 var(--font-sans);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.install-arch button {
+  font-family: var(--font-mono);
+}
+.install-tabs [aria-selected="true"],
+.install-arch [aria-pressed="true"] {
+  background: var(--surface-card);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .install-tabs button:hover:not([aria-selected="true"]),
+  .install-arch button:hover:not([aria-pressed="true"]) {
+    color: var(--text-primary);
+  }
+}
+/* A command never wraps: on a narrow screen its line scrolls inside the terminal, and copy takes it whole. */
+.win pre.nowrap {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
 }
 .soon-rows {
   list-style: none;
@@ -1683,6 +1755,7 @@ h2 + .t-lead,
 }
 .verify {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   max-width: 72ch;
 }
@@ -1874,7 +1947,8 @@ h2 + .t-lead,
     min-height: 44px;
   }
   .cards3,
-  .cards2 {
+  .cards2,
+  .ways {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
