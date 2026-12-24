@@ -63,7 +63,7 @@ export class Chrome {
     const path = process.env.CHROME_PATH ?? CHROME_PATHS[process.platform]
     if (!path) throw new Error(`no Chrome for ${process.platform}: set CHROME_PATH`)
     const profile = mkdtempSync(join(tmpdir(), "zoyya-site-browser-"))
-    const child = spawn(path, ["--headless=new", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--mute-audio", "about:blank"], { stdio: "ignore" })
+    const child = spawn(path, ["--headless=new", "--use-mock-keychain", "--password-store=basic", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--mute-audio", "about:blank"], { stdio: "ignore" })
     let port = 0
     for (let i = 0; i < 300 && !port; i++) {
       await new Promise((r) => setTimeout(r, 100))
