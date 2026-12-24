@@ -90,10 +90,10 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                 ],
                 [
                   "folder",
-                  ["Files only root can write", "Berkas yang hanya bisa ditulis root"],
+                  ["Files only root can write", "File yang hanya bisa ditulis root"],
                   [
                     "zoyyad reads a rule or config file only when root owns it and its folders, and no other account can write them. The socket's folder is held to the same rule.",
-                    "zoyyad membaca berkas aturan atau konfigurasi hanya jika root memiliki berkas itu dan map-mapnya, dan tidak ada akun lain yang bisa menulisnya. Map soket tunduk pada aturan yang sama.",
+                    "zoyyad membaca file aturan atau konfigurasi hanya jika root memiliki file itu dan folder-foldernya, dan tidak ada akun lain yang bisa menulisnya. Folder soket tunduk pada aturan yang sama.",
                   ],
                 ],
                 [
@@ -101,7 +101,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   ["Judged again before it is written", "Dinilai lagi sebelum ditulis"],
                   [
                     "A change is refused with RULE_CHANGED when the config file moved since a person confirmed it, or when it now needs more than it was given.",
-                    "Perubahan ditolak dengan RULE_CHANGED jika berkas konfigurasinya berubah sejak manusia mengonfirmasinya, atau jika kini perubahan itu butuh lebih dari yang diberikan.",
+                    "Perubahan ditolak dengan RULE_CHANGED jika file konfigurasinya berubah sejak manusia mengonfirmasinya, atau jika kini perubahan itu butuh lebih dari yang diberikan.",
                   ],
                 ],
                 [
@@ -144,7 +144,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                 name="record"
                 label={t(
                   "Five audit rows stepping up, each linked to the one before by its hash, beside the rule file whose changes they record.",
-                  "Lima baris audit yang naik bertingkat, masing-masing terkait ke baris sebelumnya lewat hash-nya, di samping berkas aturan yang perubahannya dicatat.",
+                  "Lima baris audit yang naik bertingkat, masing-masing terkait ke baris sebelumnya lewat hash-nya, di samping file aturan yang perubahannya dicatat.",
                 )}
               />
             </div>
@@ -163,14 +163,14 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   ["The audit chain has no key", "Rantai audit tidak memakai kunci"],
                   [
                     "It finds a careless edit or a damaged disk. An account that may write the database, which only root may, can rewrite it unseen.",
-                    "Rantai ini menemukan suntingan yang ceroboh atau disk yang rusak. Akun yang boleh menulis basis datanya, yaitu hanya root, bisa menulis ulang tanpa terlihat.",
+                    "Rantai ini menemukan perubahan yang ceroboh atau disk yang rusak. Akun yang boleh menulis database-nya, yaitu hanya root, bisa menulis ulang tanpa terlihat.",
                   ],
                 ],
                 [
                   ["A host name needs a lookup zoyya sees", "Nama host butuh pencarian DNS yang dilihat zoyya"],
                   [
                     "A program that resolves names itself, such as a browser with its own encrypted DNS, is matched by its address.",
-                    "Program yang menerjemahkan nama sendiri, seperti peramban dengan DNS terenkripsinya sendiri, dicocokkan lewat alamatnya.",
+                    "Program yang menerjemahkan nama sendiri, seperti browser dengan DNS terenkripsinya sendiri, dicocokkan lewat alamatnya.",
                   ],
                 ],
                 [
@@ -184,7 +184,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   ["The packages are attested, not signed", "Paketnya membawa atestasi, belum ditandatangani"],
                   [
                     "No package key signs them yet. Check each file against SHA256SUMS and with gh attestation verify before you install it.",
-                    "Belum ada kunci paket yang menandatanganinya. Periksa setiap berkas dengan SHA256SUMS dan gh attestation verify sebelum memasangnya.",
+                    "Belum ada kunci paket yang menandatanganinya. Periksa setiap file dengan SHA256SUMS dan gh attestation verify sebelum memasangnya.",
                   ],
                 ],
                 [

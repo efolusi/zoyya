@@ -55,7 +55,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             <p className="t-lead enter">
               {t(
                 "zoyya sees which program talks to which host and writes each connection down. From the command line, on your own Linux computer. Allow, deny or ask by rules in one file you can read: Coming soon.",
-                "zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari baris perintah, di komputer Linux Anda sendiri. Izinkan, tolak, atau tanya lewat aturan dalam satu berkas yang bisa Anda baca: Segera hadir.",
+                "zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari baris perintah, di komputer Linux Anda sendiri. Izinkan, tolak, atau tanya lewat aturan dalam satu file yang bisa Anda baca: Segera hadir.",
               )}
             </p>
             <div className="actions enter">
@@ -182,7 +182,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <span>
                     {t(
                       "A path counts as proven only when the file the kernel ran is the file at that path. Its parents are proven the same way.",
-                      "Sebuah jalur dianggap terbukti hanya jika berkas yang dijalankan kernel adalah berkas di jalur itu. Proses induknya dibuktikan dengan cara yang sama.",
+                      "Sebuah jalur dianggap terbukti hanya jika file yang dijalankan kernel adalah file di jalur itu. Proses induknya dibuktikan dengan cara yang sama.",
                     )}
                   </span>
                 </div>
@@ -209,7 +209,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 name="sensor"
                 label={t(
                   "Nine programs on a computer, among them browsers, package managers, agents and terminals. Under them the kernel layer, with a sensor hook for each row. Every connection leaves in one neutral line and ends in the log, one row for each: the sensor only sees and records.",
-                  "Sembilan program di sebuah komputer, di antaranya peramban, pengelola paket, agen, dan terminal. Di bawahnya lapisan kernel, dengan kait sensor untuk setiap baris. Setiap sambungan keluar dalam satu garis netral dan berakhir di log, satu baris untuk masing-masing: sensor hanya melihat dan mencatat.",
+                  "Sembilan program di sebuah komputer, di antaranya browser, pengelola paket, agen, dan terminal. Di bawahnya lapisan kernel, dengan kait sensor untuk setiap baris. Setiap sambungan keluar dalam satu garis netral dan berakhir di log, satu baris untuk masing-masing: sensor hanya melihat dan mencatat.",
                 )}
               />
             </div>
@@ -220,7 +220,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec" id="rules">
         <div className="wrap grid split">
           <div className="copy-col" data-soon-block="">
-            <h2 className="t-h2">{t("One zoyya rule file, readable and fit for git", "Satu berkas aturan zoyya, mudah dibaca dan cocok untuk git")}</h2>
+            <h2 className="t-h2">{t("One zoyya rule file, readable and fit for git", "Satu file aturan zoyya, mudah dibaca dan cocok untuk git")}</h2>
             <div className="badges">
               <Soon lang={lang} />
             </div>
@@ -254,7 +254,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <span>
                     {t(
                       "An edit that fails its checks changes nothing. zoyyad keeps the last good copy of each file.",
-                      "Suntingan yang gagal diperiksa tidak mengubah apa pun. zoyyad menyimpan salinan baik terakhir dari setiap berkas.",
+                      "Perubahan yang gagal diperiksa tidak mengubah apa pun. zoyyad menyimpan salinan baik terakhir dari setiap file.",
                     )}
                   </span>
                 </div>
@@ -411,7 +411,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <span>
                     {t(
                       "The log is a SQLite file in the state folder, readable by root only. Nothing is sent anywhere.",
-                      "Log adalah berkas SQLite di map status, hanya bisa dibaca root. Tidak ada yang dikirim ke mana pun.",
+                      "Log adalah file SQLite di folder status, hanya bisa dibaca root. Tidak ada yang dikirim ke mana pun.",
                     )}
                   </span>
                 </div>
@@ -439,7 +439,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <span>
                     {t(
                       "The chain has no key: it finds a careless edit or a damaged disk, not root rewriting the file.",
-                      "Rantainya tidak memakai kunci: rantai ini menemukan suntingan yang ceroboh atau disk yang rusak, bukan root yang menulis ulang berkasnya.",
+                      "Rantainya tidak memakai kunci: rantai ini menemukan perubahan yang ceroboh atau disk yang rusak, bukan root yang menulis ulang file-nya.",
                     )}{" "}
                     <a className="link" href={pathOf(lang, "security", "limits")}>
                       {t("Read the limits", "Baca batasannya")}
@@ -455,7 +455,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 name="record"
                 label={t(
                   "Five audit rows stepping up, each linked to the one before by its hash, the newest in olive, beside the rule file whose changes they record.",
-                  "Lima baris audit yang naik bertingkat, masing-masing terkait ke baris sebelumnya lewat hash-nya, yang terbaru berwarna zaitun, di samping berkas aturan yang perubahannya dicatat.",
+                  "Lima baris audit yang naik bertingkat, masing-masing terkait ke baris sebelumnya lewat hash-nya, yang terbaru berwarna zaitun, di samping file aturan yang perubahannya dicatat.",
                 )}
               >
                 <span className="chip up chip--audit" data-chip="audit">
@@ -650,7 +650,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <p>
                 {t(
                   "zoyya works from a terminal, on Linux. Its rules in one file and zoyya run: Coming soon.",
-                  "zoyya bekerja dari terminal, di Linux. Aturannya dalam satu berkas dan zoyya run: Segera hadir.",
+                  "zoyya bekerja dari terminal, di Linux. Aturannya dalam satu file dan zoyya run: Segera hadir.",
                 )}{" "}
                 <a className="link" href={pathOf(lang, "compare")}>
                   {t("See the comparison", "Lihat perbandingannya")}

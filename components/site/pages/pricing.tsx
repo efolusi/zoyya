@@ -42,7 +42,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
             <p className="t-lead">
               {t(
                 "One engine and one rule file in every plan. A paid plan adds screens, sync and devices, never a rule the free one lacks.",
-                "Satu mesin dan satu berkas aturan di setiap paket. Paket berbayar menambah layar, sinkronisasi, dan perangkat, tidak pernah aturan yang tidak dimiliki paket gratis.",
+                "Satu mesin dan satu file aturan di setiap paket. Paket berbayar menambah layar, sinkronisasi, dan perangkat, tidak pernah aturan yang tidak dimiliki paket gratis.",
               )}
             </p>
           </div>

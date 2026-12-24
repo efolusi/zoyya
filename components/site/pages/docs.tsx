@@ -20,7 +20,7 @@ export const FIRST_STEPS = [
   ],
   ["zoyya connection list --follow", "The connections zoyya has seen, live.", "Sambungan yang dilihat zoyya, secara langsung."],
   ["zoyya connection list --group program", "The connections, one row per program.", "Sambungan, satu baris per program."],
-  ["zoyya doctor", "The service, its folders and the sensor, with a fix for each fault.", "Layanan, map-mapnya, dan sensornya, dengan perbaikan untuk setiap gangguan."],
+  ["zoyya doctor", "The service, its folders and the sensor, with a fix for each fault.", "Layanan, folder-foldernya, dan sensornya, dengan perbaikan untuk setiap gangguan."],
 ] as const
 
 /** What the command line does today beyond the first five commands, each with the command to try. */
@@ -29,7 +29,7 @@ export const TODAY = [
   [
     "zoyya connection show",
     "One connection with its program, its parents and the SHA-256 of its file.",
-    "Satu sambungan dengan programnya, induknya, dan SHA-256 dari berkasnya.",
+    "Satu sambungan dengan programnya, induknya, dan SHA-256 dari file-nya.",
   ],
   [
     "zoyya audit list",
@@ -144,7 +144,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
       <section className="sec" id="rules">
         <div className="wrap grid docs-split">
           <div className="docs-copy" data-soon-block="">
-            <h2 className="t-h2">{t("The zoyya rule file", "Berkas aturan zoyya")}</h2>
+            <h2 className="t-h2">{t("The zoyya rule file", "File aturan zoyya")}</h2>
             <div className="badges">
               <Soon lang={lang} />
             </div>

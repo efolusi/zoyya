@@ -137,7 +137,7 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
           <div className="foot-col">
             <b>{t("Docs", "Dokumentasi")}</b>
             <a href={pathOf(lang, "docs")}>{t("First steps", "Langkah pertama")}</a>
-            <a href={pathOf(lang, "docs", "rules")}>{t("The rule file", "Berkas aturan")}</a>
+            <a href={pathOf(lang, "docs", "rules")}>{t("The rule file", "File aturan")}</a>
             <a href={pathOf(lang, "docs", "agents")}>{t("For AI agents", "Untuk agen AI")}</a>
           </div>
           <div className="foot-col">
