@@ -43,6 +43,11 @@ export const TODAY = [
     "Berapa lama log menyimpan sambungan: bawaannya 30 hari. zoyyad memangkas saat mulai dan setiap 5 menit, dan menjaga log di bawah 1 GiB.",
   ],
   [
+    "zoyya config show",
+    "Every setting and its value. A setting that zoyya does not apply yet is marked not in force, and config set refuses it, so nothing is stored that does nothing.",
+    "Setiap pengaturan dan nilainya. Pengaturan yang belum diterapkan zoyya ditandai tidak berlaku, dan config set menolaknya, sehingga tidak ada yang disimpan tanpa fungsi.",
+  ],
+  [
     "sudo zoyya service stop",
     "Needs a person's yes: an admin's password through polkit, or a code typed at the terminal where polkit cannot ask. A caller with an AI agent above it is refused.",
     "Butuh persetujuan manusia: kata sandi admin lewat polkit, atau kode yang diketik di terminal bila polkit tidak bisa bertanya. Pemanggil dengan agen AI di atasnya ditolak.",

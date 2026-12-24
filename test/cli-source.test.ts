@@ -53,10 +53,10 @@ run("the command table of the site, against the source of the pinned commit", ()
   it("has the sample outputs of the source's own words", () => {
     const settings = source("internal/config/settings.go") + source("internal/config/help.go")
     for (const line of CLI.outputs["zoyya config set mode"].split("\n").slice(1, -1)) {
-      // A mode not built yet ends with the release that brings it, which help.go adds to the meaning.
-      const [, meaning, later] = /^\s*\S+\s+(.+?)( \(comes in v[\d.]+; until then every connection passes\))?$/.exec(line) ?? []
+      // A mode not built yet ends with "Coming soon", which help.go adds to the meaning.
+      const [, meaning, later] = /^\s*\S+\s+(.+?)( \(Coming soon; until then every connection passes\))?$/.exec(line) ?? []
       expect(settings, line).toContain(meaning)
-      if (later) expect(settings, line).toContain('" (comes in " + ModeRelease(m) + "; until then every connection passes)"')
+      if (later) expect(settings, line).toContain('" (Coming soon; until then every connection passes)"')
     }
     expect(source("internal/cli/table.go").replace(/\s+/g, " ")).toContain('"": "A per-program firewall and network monitor"')
   })

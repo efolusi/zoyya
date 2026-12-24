@@ -115,8 +115,10 @@ describe("the copy", () => {
   })
 
   it.each(LANGS)("labels what is not built in its own language only (%s)", (lang) => {
-    expect(text(lang)).toContain(SOON[lang])
-    expect(text(lang)).not.toContain(SOON[otherLang(lang)])
+    // A <pre> holds the command line's own output, word for word and in English on both languages.
+    const words = SITE.filter((p) => p.lang === lang).map((p) => textOf(p.html.replace(/<pre\b[\s\S]*?<\/pre>/g, ""))).join("\n")
+    expect(words).toContain(SOON[lang])
+    expect(words).not.toContain(SOON[otherLang(lang)])
   })
 
   it.each(LANGS)("uses no marketing buzzword and no word of an unfinished product (%s)", (lang) => {
@@ -177,8 +179,8 @@ describe("the copy", () => {
       "The docs and the security page hold the long ones.", // the name of the page
       // the command line's own output, word for word (lib/cli/command-table.json)
       "hostlist     Lists of blocked or allowed hosts: add, list, update, remove",
-      "silent-deny   block it and log it (comes in v0.2.0; until then every connection passes)",
-      "block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm (comes in v0.2.0; until then every connection passes)",
+      "silent-deny   block it and log it (Coming soon; until then every connection passes)",
+      "block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm (Coming soon; until then every connection passes)",
     ]
     const hits = SITE.filter((p) => p.lang === "en").flatMap((p) => sentencesOf(textOf(p.html)).filter((s) => CLAIM.test(s)).map((s) => `${p.path}: ${s}`))
     const unread = [...new Set(hits.map((h) => h.replace(/^[^:]+: /, "")))].filter((s) => !READ.includes(s))

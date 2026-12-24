@@ -123,6 +123,10 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "Sees and records every connection": [SENSOR, LOG_ROW],
   "Stopping or removing the service, or a setting that loosens, needs an admin's password through polkit, or a code typed at the terminal where polkit cannot ask.": [PERSON_ONLY, POLKIT, TYPED],
   "A caller with an AI agent above it is refused before any check runs.": [AGENT_ABOVE],
+  "A setting that zoyya does not apply yet is marked not in force, and config set refuses it, so nothing is stored that does nothing.": [
+    CHANGELOG("**`config set` refuses settings that are not built:**"),
+    CHANGELOG("**Stored settings that are not in force are marked:**"),
+  ],
   "Where polkit cannot ask, a program that can type into your terminal can answer the code.": [README("This is weaker than a password: a program that can type into that terminal can answer it.")],
   "zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal.": [
     HELP("zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal."),

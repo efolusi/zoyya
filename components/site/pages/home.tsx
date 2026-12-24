@@ -684,8 +684,8 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="close-vis">
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
               <pre id="build-cmd">
-                <span className="p">$</span> curl -LO {RELEASE_DOWNLOAD}/zoyya_0.1.2_amd64.deb{"\n"}
-                <span className="p">$</span> sudo apt install ./zoyya_0.1.2_amd64.deb{"\n"}
+                <span className="p">$</span> curl -LO {RELEASE_DOWNLOAD}/zoyya_0.2.0_amd64.deb{"\n"}
+                <span className="p">$</span> sudo apt install ./zoyya_0.2.0_amd64.deb{"\n"}
                 <span className="p">$</span> sudo zoyya service install
               </pre>
             </Win>
