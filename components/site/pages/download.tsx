@@ -148,7 +148,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
         <div className="wrap grid need">
           <div className="need-copy">
             <h2 className="t-h2">{t("What the zoyya sensor needs", "Yang dibutuhkan sensor zoyya")}</h2>
-            <p className="t-lead">{t("zoyya doctor checks the service, its folders and what the sensor found, and gives a fix for each fault.", "zoyya doctor memeriksa layanan, map-mapnya, dan temuan sensor, lalu memberi perbaikan untuk setiap gangguan.")}</p>
+            <p className="t-lead">{t("zoyya doctor checks the service, its folders and what the sensor found, and gives a fix for each fault.", "zoyya doctor memeriksa layanan, folder-foldernya, dan temuan sensor, lalu memberi perbaikan untuk setiap gangguan.")}</p>
           </div>
           <div className="need-list">
             <div className="card">

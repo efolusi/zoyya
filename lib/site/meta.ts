@@ -45,7 +45,7 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
     id: {
       title: "Keamanan zoyya: agen boleh membantu, tidak pernah melonggarkan",
       description:
-        "Cara zoyya memastikan manusia memegang setiap aturan yang melonggarkan: tingkat keamanan, pemanggil yang dibaca dari kernel, berkas yang dijaga, dan catatan audit.",
+        "Cara zoyya memastikan manusia memegang setiap aturan yang melonggarkan: tingkat keamanan, pemanggil yang dibaca dari kernel, file yang dijaga, dan catatan audit.",
     },
   },
   docs: {
@@ -54,8 +54,8 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
       description: "Start with zoyya: the five first commands, the grammar, the rule file, the JSON envelope and the exit codes an agent reads.",
     },
     id: {
-      title: "Dokumentasi zoyya: langkah pertama, berkas aturan, agen AI",
-      description: "Mulai dengan zoyya: lima perintah pertama, tata bahasanya, berkas aturan, amplop JSON, dan kode keluar yang dibaca agen.",
+      title: "Dokumentasi zoyya: langkah pertama, file aturan, agen AI",
+      description: "Mulai dengan zoyya: lima perintah pertama, tata bahasanya, file aturan, amplop JSON, dan kode keluar yang dibaca agen.",
     },
   },
   download: {

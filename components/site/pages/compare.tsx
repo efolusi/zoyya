@@ -30,7 +30,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
               name="compare"
               label={t(
                 "Three firewalls, each on its own island with a gate of its own. Little Snitch and LuLu each guard a laptop with a plain gate. The zoyya island, the one gate with the Z, adds what is its own: the rule file, the command line and an AI agent beside it.",
-                "Tiga firewall, masing-masing di pulaunya sendiri dengan gerbangnya sendiri. Little Snitch dan LuLu masing-masing menjaga sebuah laptop dengan gerbang polos. Pulau zoyya, satu-satunya gerbang dengan huruf Z, menambahkan miliknya sendiri: berkas aturan, baris perintah, dan agen AI di sampingnya.",
+                "Tiga firewall, masing-masing di pulaunya sendiri dengan gerbangnya sendiri. Little Snitch dan LuLu masing-masing menjaga sebuah laptop dengan gerbang polos. Pulau zoyya, satu-satunya gerbang dengan huruf Z, menambahkan miliknya sendiri: file aturan, baris perintah, dan agen AI di sampingnya.",
               )}
             />
           </div>
@@ -104,7 +104,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("Rules", "Aturan")}</th>
                   <td className="z">
-                    {t("One text file, rules.toml, fit for git", "Satu berkas teks, rules.toml, cocok untuk git")}
+                    {t("One text file, rules.toml, fit for git", "Satu file teks, rules.toml, cocok untuk git")}
                     {soon()}
                   </td>
                   <td>{t("Rules, profiles and blocklists in the app", "Aturan, profil, dan daftar blokir di aplikasi")}</td>
