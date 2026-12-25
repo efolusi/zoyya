@@ -1,6 +1,6 @@
 # Zoyya site
 
-The website of Zoyya, the open-source per-program firewall from the command line (https://github.com/sgnd/zoyya).
+The website of Zoyya, the open-source per-program firewall from the command line ([sgnd/zoyya](https://github.com/sgnd/zoyya)), live at [zoyya.efolusi.com](https://zoyya.efolusi.com).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `zoyya` (`wrangler.jsonc`) on `zoyya.efolusi.com`.
 
 Six pages, in English at the root and in Indonesian under `/id`: the product (`/`), pricing, the comparison with
@@ -121,3 +121,11 @@ version before ([version skew](https://developers.cloudflare.com/workers/version
 one new `/healthz` does not make the next page new. A page that stays old fails the deploy, naming the path and its
 last answer or error. A page with `Cf-Cache-Status` `HIT`, `STALE`, `UPDATING` or `REVALIDATED` fails at once: a
 Cloudflare cache answered it, not the Worker.
+
+## Security
+
+Report a vulnerability in the site privately, as [SECURITY.md](SECURITY.md) says. Do not open a public issue for it.
+
+## Licence
+
+The [Efolusi Reference License](LICENSE). The logos in `public/brands/` belong to their owners (`icons-credits.json`).
