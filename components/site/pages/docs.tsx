@@ -18,7 +18,7 @@ export const FIRST_STEPS = [
     "The mode, the profile, the rules in force, the log and who zoyyad takes you for.",
     "Mode, profil, aturan yang berlaku, log, dan siapa Anda menurut zoyyad.",
   ],
-  ["zoyya connection list --follow", "The connections zoyya has seen, live.", "Sambungan yang dilihat zoyya, secara langsung."],
+  ["zoyya connection list --follow", "The connections Zoyya has seen, live.", "Sambungan yang dilihat Zoyya, secara langsung."],
   ["zoyya connection list --group program", "The connections, one row per program.", "Sambungan, satu baris per program."],
   ["zoyya doctor", "The service, its folders and the sensor, with a fix for each fault.", "Layanan, folder-foldernya, dan sensornya, dengan perbaikan untuk setiap gangguan."],
 ] as const
@@ -44,8 +44,8 @@ export const TODAY = [
   ],
   [
     "zoyya config show",
-    "Every setting and its value. A setting that zoyya does not apply yet is marked not in force, and config set refuses it, so nothing is stored that does nothing.",
-    "Setiap pengaturan dan nilainya. Pengaturan yang belum diterapkan zoyya ditandai tidak berlaku, dan config set menolaknya, sehingga tidak ada yang disimpan tanpa fungsi.",
+    "Every setting and its value. A setting that Zoyya does not apply yet is marked not in force, and config set refuses it, so nothing is stored that does nothing.",
+    "Setiap pengaturan dan nilainya. Pengaturan yang belum diterapkan Zoyya ditandai tidak berlaku, dan config set menolaknya, sehingga tidak ada yang disimpan tanpa fungsi.",
   ],
   [
     "sudo zoyya rule create --program curl --host tracker.example --action deny",
@@ -66,8 +66,8 @@ export const TODAY = [
   ["zoyya export rules-backup.toml", "Writes your rules to a new file. It never writes over a file.", "Menulis aturan Anda ke file baru. Perintah ini tidak pernah menimpa file."],
   [
     "sudo zoyya import rules-backup.toml",
-    "Adds the rules of a zoyya, Little Snitch or LuLu file. A rule zoyya cannot hold as it was meant is skipped and named, never widened.",
-    "Menambahkan aturan dari file zoyya, Little Snitch, atau LuLu. Aturan yang tidak bisa dipegang zoyya sesuai maksud aslinya dilewati dan disebut, tidak pernah diperluas.",
+    "Adds the rules of a Zoyya, Little Snitch or LuLu file. A rule Zoyya cannot hold as it was meant is skipped and named, never widened.",
+    "Menambahkan aturan dari file Zoyya, Little Snitch, atau LuLu. Aturan yang tidak bisa dipegang Zoyya sesuai maksud aslinya dilewati dan disebut, tidak pernah diperluas.",
   ],
   [
     "sudo zoyya service stop",
@@ -98,7 +98,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
           <div className="ph-copy hero-text">
             <h1 className="t-display">{DOCS_HEADLINE[lang]}</h1>
             <p className="t-lead enter">
-              {t("Ask any level of zoyya for its next words with --help. These pages hold the rest.", "Tanyakan kata berikutnya di tingkat mana pun di zoyya dengan --help. Halaman ini memuat sisanya.")}
+              {t("Ask any level of Zoyya for its next words with --help. These pages hold the rest.", "Tanyakan kata berikutnya di tingkat mana pun di Zoyya dengan --help. Halaman ini memuat sisanya.")}
             </p>
             <div className="actions enter">
               <Btn href="#first" icon="play" kind="primary">
@@ -113,8 +113,8 @@ export function DocsPage({ lang }: { lang: Lang }) {
             <Art
               name="docs"
               label={t(
-                "A stack of rule sheets beside a laptop with the zoyya command line open.",
-                "Tumpukan lembar aturan di samping laptop yang membuka baris perintah zoyya.",
+                "A stack of rule sheets beside a laptop with the Zoyya command line open.",
+                "Tumpukan lembar aturan di samping laptop yang membuka baris perintah Zoyya.",
               )}
             />
           </div>
@@ -124,7 +124,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
       <section className="sec" id="first">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("The first five zoyya commands", "Lima perintah pertama zoyya")}</h2>
+            <h2 className="t-h2">{t("The first five Zoyya commands", "Lima perintah pertama Zoyya")}</h2>
             <p className="t-lead">{t("In the order zoyya --help gives them.", "Dalam urutan yang diberikan zoyya --help.")}</p>
           </div>
           <ol className="steps sec-body">
@@ -150,7 +150,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="today">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("What zoyya does today", "Yang dilakukan zoyya hari ini")}</h2>
+            <h2 className="t-h2">{t("What Zoyya does today", "Yang dilakukan Zoyya hari ini")}</h2>
             <p className="t-lead">{t("Beyond the first five commands.", "Selain lima perintah pertama.")}</p>
           </div>
           <ul className="steps today sec-body">
@@ -171,7 +171,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
       <section className="sec" id="rules">
         <div className="wrap grid docs-split">
           <div className="docs-copy">
-            <h2 className="t-h2">{t("The zoyya rule file", "File aturan zoyya")}</h2>
+            <h2 className="t-h2">{t("The Zoyya rule file", "File aturan Zoyya")}</h2>
             <div className="badges">
               <Ready>{t("Available", "Tersedia")}</Ready>
             </div>
@@ -211,7 +211,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="agents">
         <div className="wrap grid docs-split">
           <div className="docs-copy">
-            <h2 className="t-h2">{t("zoyya for AI agents", "zoyya untuk agen AI")}</h2>
+            <h2 className="t-h2">{t("Zoyya for AI agents", "Zoyya untuk agen AI")}</h2>
             <p className="t-lead">
               {t(
                 "Piped, every command prints one JSON envelope. Each error code has one meaning and one exit code.",

@@ -17,7 +17,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display">{t("zoyya next to Little Snitch and LuLu", "zoyya di samping Little Snitch dan LuLu")}</h1>
+            <h1 className="t-display">{t("Zoyya next to Little Snitch and LuLu", "Zoyya di samping Little Snitch dan LuLu")}</h1>
             <p className="t-lead enter">
               {t(
                 "Three firewalls that work per program. The facts below come from each product's own pages; nothing here is a judgement.",
@@ -29,8 +29,8 @@ export function ComparePage({ lang }: { lang: Lang }) {
             <Art
               name="compare"
               label={t(
-                "Three firewalls, each on its own island with a gate of its own. Little Snitch and LuLu each guard a laptop with a plain gate. The zoyya island, the one gate with the Z, adds what is its own: the rule file, the command line and an AI agent beside it.",
-                "Tiga firewall, masing-masing di pulaunya sendiri dengan gerbangnya sendiri. Little Snitch dan LuLu masing-masing menjaga sebuah laptop dengan gerbang polos. Pulau zoyya, satu-satunya gerbang dengan huruf Z, menambahkan miliknya sendiri: file aturan, baris perintah, dan agen AI di sampingnya.",
+                "Three firewalls, each on its own island with a gate of its own. Little Snitch and LuLu each guard a laptop with a plain gate. The Zoyya island, the one gate with the Z, adds what is its own: the rule file, the command line and an AI agent beside it.",
+                "Tiga firewall, masing-masing di pulaunya sendiri dengan gerbangnya sendiri. Little Snitch dan LuLu masing-masing menjaga sebuah laptop dengan gerbang polos. Pulau Zoyya, satu-satunya gerbang dengan huruf Z, menambahkan miliknya sendiri: file aturan, baris perintah, dan agen AI di sampingnya.",
               )}
             />
           </div>
@@ -143,7 +143,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="when">
         <div className="wrap grid when">
           <div className="when-copy">
-            <h2 className="t-h2">{t("When zoyya is the right firewall", "Kapan zoyya firewall yang tepat")}</h2>
+            <h2 className="t-h2">{t("When Zoyya is the right firewall", "Kapan Zoyya firewall yang tepat")}</h2>
             <p className="t-lead">{t("And when one of the other two fits you better.", "Dan kapan salah satu dari dua lainnya lebih cocok untuk Anda.")}</p>
           </div>
           <div className="when-list">
@@ -166,8 +166,8 @@ export function ComparePage({ lang }: { lang: Lang }) {
                   "monitor",
                   ["You want windows and a map today", "Anda ingin jendela dan peta hari ini"],
                   [
-                    "On a Mac, Little Snitch and LuLu ship that now. The zoyya apps: Coming soon.",
-                    "Di Mac, Little Snitch dan LuLu sudah menyediakannya sekarang. Aplikasi zoyya: Segera hadir.",
+                    "On a Mac, Little Snitch and LuLu ship that now. The Zoyya apps: Coming soon.",
+                    "Di Mac, Little Snitch dan LuLu sudah menyediakannya sekarang. Aplikasi Zoyya: Segera hadir.",
                   ],
                 ],
               ] as const

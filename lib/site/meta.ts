@@ -6,66 +6,66 @@ import { LANGS, PAGES, pathOf, type Lang, type Page } from "./i18n"
 export const PAGE_META: Record<Page, Record<Lang, { title: string; description: string }>> = {
   home: {
     en: {
-      title: "zoyya: the per-program firewall for you and your AI agents",
+      title: "Zoyya: the per-program firewall for you and your AI agents",
       description:
         "See which program talks to which host, and let your rules allow or deny it. Open source, from the command line, for your own computer and the agents you run on it.",
     },
     id: {
-      title: "zoyya: firewall per program untuk Anda dan agen AI Anda",
+      title: "Zoyya: firewall per program untuk Anda dan agen AI Anda",
       description:
         "Lihat program mana yang berbicara dengan host mana, lalu izinkan atau tolak lewat aturan Anda. Sumber terbuka, dari baris perintah, untuk komputer Anda sendiri.",
     },
   },
   pricing: {
     en: {
-      title: "zoyya pricing: free on your own computer",
-      description: "The zoyya command line is free and open source. The apps and zoyya Cloud are the paid plan: Coming soon.",
+      title: "Zoyya pricing: free on your own computer",
+      description: "The Zoyya command line is free and open source. The apps and Zoyya Cloud are the paid plan: Coming soon.",
     },
     id: {
-      title: "Harga zoyya: gratis di komputer Anda sendiri",
-      description: "Baris perintah zoyya gratis dan bersumber terbuka. Aplikasi dan zoyya Cloud adalah paket berbayar: Segera hadir.",
+      title: "Harga Zoyya: gratis di komputer Anda sendiri",
+      description: "Baris perintah Zoyya gratis dan bersumber terbuka. Aplikasi dan Zoyya Cloud adalah paket berbayar: Segera hadir.",
     },
   },
   compare: {
     en: {
-      title: "zoyya next to Little Snitch and LuLu",
-      description: "How the zoyya command line compares with Little Snitch and LuLu, fact by fact, from each product's own pages.",
+      title: "Zoyya next to Little Snitch and LuLu",
+      description: "How the Zoyya command line compares with Little Snitch and LuLu, fact by fact, from each product's own pages.",
     },
     id: {
-      title: "zoyya di samping Little Snitch dan LuLu",
-      description: "Perbandingan baris perintah zoyya dengan Little Snitch dan LuLu, fakta demi fakta, dari halaman masing-masing produk.",
+      title: "Zoyya di samping Little Snitch dan LuLu",
+      description: "Perbandingan baris perintah Zoyya dengan Little Snitch dan LuLu, fakta demi fakta, dari halaman masing-masing produk.",
     },
   },
   security: {
     en: {
-      title: "zoyya security: an agent can help, never loosen",
+      title: "Zoyya security: an agent can help, never loosen",
       description:
-        "How zoyya keeps a person in charge of every rule that loosens: safety tiers, a caller read from the kernel, guarded files and an audit record. With its limits.",
+        "How Zoyya keeps a person in charge of every rule that loosens: safety tiers, a caller read from the kernel, guarded files and an audit record. With its limits.",
     },
     id: {
-      title: "Keamanan zoyya: agen boleh membantu, tidak pernah melonggarkan",
+      title: "Keamanan Zoyya: agen boleh membantu, tidak pernah melonggarkan",
       description:
-        "Cara zoyya memastikan manusia memegang setiap aturan yang melonggarkan: tingkat keamanan, pemanggil yang dibaca dari kernel, file yang dijaga, dan catatan audit.",
+        "Cara Zoyya memastikan manusia memegang setiap aturan yang melonggarkan: tingkat keamanan, pemanggil yang dibaca dari kernel, file yang dijaga, dan catatan audit.",
     },
   },
   docs: {
     en: {
-      title: "zoyya docs: first steps, the rule file, AI agents",
-      description: "Start with zoyya: the five first commands, the grammar, the rule file, the JSON envelope and the exit codes an agent reads.",
+      title: "Zoyya docs: first steps, the rule file, AI agents",
+      description: "Start with Zoyya: the five first commands, the grammar, the rule file, the JSON envelope and the exit codes an agent reads.",
     },
     id: {
-      title: "Dokumentasi zoyya: langkah pertama, file aturan, agen AI",
-      description: "Mulai dengan zoyya: lima perintah pertama, tata bahasanya, file aturan, amplop JSON, dan kode keluar yang dibaca agen.",
+      title: "Dokumentasi Zoyya: langkah pertama, file aturan, agen AI",
+      description: "Mulai dengan Zoyya: lima perintah pertama, tata bahasanya, file aturan, amplop JSON, dan kode keluar yang dibaca agen.",
     },
   },
   download: {
     en: {
-      title: "Get zoyya: the per-program firewall from the command line",
-      description: "Install the zoyya command line on Linux from a deb or rpm package, for amd64 or arm64, or build it from source. macOS, Windows and the apps: Coming soon.",
+      title: "Get Zoyya: the per-program firewall from the command line",
+      description: "Install the Zoyya command line on Linux from a deb or rpm package, for amd64 or arm64, or build it from source. macOS, Windows and the apps: Coming soon.",
     },
     id: {
-      title: "Dapatkan zoyya: firewall per program dari baris perintah",
-      description: "Pasang baris perintah zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64, atau bangun dari kode sumber. macOS, Windows, dan aplikasinya: Segera hadir.",
+      title: "Dapatkan Zoyya: firewall per program dari baris perintah",
+      description: "Pasang baris perintah Zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64, atau bangun dari kode sumber. macOS, Windows, dan aplikasinya: Segera hadir.",
     },
   },
 }
@@ -91,11 +91,11 @@ export const OG_PATHS: Record<Lang, string> = { en: "/og/en.png", id: "/og/id.pn
 export const NOTICE: Record<Lang, { notFound: { title: string; body: string; home: string }; errors: { title: string; body: string; retry: string; reload: string } }> =
   {
     en: {
-      notFound: { title: "This page is not here", body: "The link may be old, or the page may have moved.", home: "Go to zoyya" },
+      notFound: { title: "This page is not here", body: "The link may be old, or the page may have moved.", home: "Go to Zoyya" },
       errors: { title: "Something went wrong", body: "An unexpected error occurred. Try again, or reload the page.", retry: "Try again", reload: "Reload the page" },
     },
     id: {
-      notFound: { title: "Halaman ini tidak ada", body: "Tautannya mungkin sudah lama, atau halamannya sudah dipindahkan.", home: "Ke beranda zoyya" },
+      notFound: { title: "Halaman ini tidak ada", body: "Tautannya mungkin sudah lama, atau halamannya sudah dipindahkan.", home: "Ke beranda Zoyya" },
       errors: {
         title: "Terjadi kesalahan",
         body: "Terjadi kesalahan yang tidak terduga. Coba lagi, atau muat ulang halaman.",
@@ -122,7 +122,7 @@ export function siteMetadata(lang: Lang): Metadata {
   const description = PAGE_META.home[lang].description
   return {
     metadataBase: new URL(siteOrigin()),
-    title: { default: "zoyya", template: "%s | zoyya" },
+    title: { default: "Zoyya", template: "%s | Zoyya" },
     description,
     // The favicon set of efolusi/efolusi (brand/logos/favicons/zoyya), copied into public/ as is. `?v=` is the
     // release of the logo files, so browsers fetch the new icons; /favicon.ico also answers without it.
@@ -135,8 +135,8 @@ export function siteMetadata(lang: Lang): Metadata {
     },
     manifest: "/manifest.webmanifest",
     other: { release: process.env.RELEASE_SHA ?? "dev" },
-    openGraph: { type: "website", locale: OG_LOCALE[lang], url: pathOf(lang, "home"), siteName: "zoyya", title: "zoyya", description, images: [card(lang)] },
-    twitter: { card: "summary_large_image", title: "zoyya", description, images: [OG_PATHS[lang]] },
+    openGraph: { type: "website", locale: OG_LOCALE[lang], url: pathOf(lang, "home"), siteName: "Zoyya", title: "Zoyya", description, images: [card(lang)] },
+    twitter: { card: "summary_large_image", title: "Zoyya", description, images: [OG_PATHS[lang]] },
   }
 }
 
@@ -152,7 +152,7 @@ export function pageMetadata(lang: Lang, page: Page): Metadata {
     description,
     alternates: { canonical: pathOf(lang, page), languages },
     // An openGraph or twitter object replaces the one of the layout, it does not merge with it: the card is named again here.
-    openGraph: { type: "website", locale: OG_LOCALE[lang], url: pathOf(lang, page), siteName: "zoyya", title, description, images: [card(lang)] },
+    openGraph: { type: "website", locale: OG_LOCALE[lang], url: pathOf(lang, page), siteName: "Zoyya", title, description, images: [card(lang)] },
     twitter: { card: "summary_large_image", title, description, images: [OG_PATHS[lang]] },
   }
 }

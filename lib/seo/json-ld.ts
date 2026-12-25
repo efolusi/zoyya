@@ -28,18 +28,18 @@ export const SOFTWARE_VERSION = RELEASE_TAG.replace(/^v/, "")
 
 /** The name of each page in a breadcrumb: the words of the main menu, and of the download button. */
 export const CRUMB: Record<Page, Record<Lang, string>> = {
-  home: { en: "zoyya", id: "zoyya" },
+  home: { en: "Zoyya", id: "Zoyya" },
   pricing: { en: "Pricing", id: "Harga" },
   compare: { en: "Compare", id: "Perbandingan" },
   security: { en: "Security", id: "Keamanan" },
   docs: { en: "Docs", id: "Dokumentasi" },
-  download: { en: "Get zoyya", id: "Dapatkan zoyya" },
+  download: { en: "Get Zoyya", id: "Dapatkan Zoyya" },
 }
 
 /** The h1 of the docs page, the headline of its TechArticle (components/site/pages/docs.tsx renders it). */
 export const DOCS_HEADLINE: Record<Lang, string> = {
-  en: "zoyya docs, from the first command on",
-  id: "Dokumentasi zoyya, dari perintah pertama",
+  en: "Zoyya docs, from the first command on",
+  id: "Dokumentasi Zoyya, dari perintah pertama",
 }
 
 type Node = Record<string, unknown>
@@ -52,11 +52,11 @@ const holder = { "@id": HOLDER_ID }
 function homeGraph(lang: Lang): Node[] {
   return [
     { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Efolusi", legalName: LEGAL_ENTITY, url: EFOLUSI_URL },
-    { "@type": "WebSite", "@id": WEBSITE_ID, url: ORIGIN, name: "zoyya", inLanguage: ["en", "id"], publisher },
+    { "@type": "WebSite", "@id": WEBSITE_ID, url: ORIGIN, name: "Zoyya", inLanguage: ["en", "id"], publisher },
     {
       "@type": "SoftwareApplication",
       "@id": SOFTWARE_ID,
-      name: "zoyya",
+      name: "Zoyya",
       description: PAGE_META.home[lang].description,
       url: url(lang, "home"),
       applicationCategory: "SecurityApplication",

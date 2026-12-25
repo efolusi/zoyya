@@ -9,9 +9,9 @@ function Bar({ lang }: { lang: Lang }) {
   return (
     <header className="site-header">
       <div className="wrap bar">
-        <a className="logo" href={pathOf(lang, "home")} aria-label={lang === "en" ? "zoyya home" : "Beranda zoyya"}>
+        <a className="logo" href={pathOf(lang, "home")} aria-label={lang === "en" ? "Zoyya home" : "Beranda Zoyya"}>
           <BrandMark size={32} />
-          <span>zoyya</span>
+          <span>Zoyya</span>
         </a>
       </div>
     </header>

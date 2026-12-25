@@ -62,9 +62,9 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
   return (
     <header className="site-header nav">
       <div className="wrap bar">
-        <a className="logo" href={pathOf(lang, "home")} aria-label={t("zoyya home", "Beranda zoyya")}>
+        <a className="logo" href={pathOf(lang, "home")} aria-label={t("Zoyya home", "Beranda Zoyya")}>
           <BrandMark size={32} />
-          <span>zoyya</span>
+          <span>Zoyya</span>
         </a>
         <nav className="nav-links" aria-label={t("Main", "Utama")}>
           <NavLinks lang={lang} page={page} />
@@ -78,7 +78,7 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
           </Button>
           <Button href={pathOf(lang, "download")} variant="primary" size="md" className="btn btn-m btn-primary hide-s">
             <I name="download" size={16} />
-            {t("Get zoyya", "Dapatkan zoyya")}
+            {t("Get Zoyya", "Dapatkan Zoyya")}
           </Button>
           <MobileMenu label={t("Menu", "Menu")}>
             <nav aria-label={t("Main", "Utama")}>
@@ -88,7 +88,7 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
             <div className="mnav-actions">
               <Button href={pathOf(lang, "download")} variant="primary" className="btn btn-primary">
                 <I name="download" size={18} />
-                {t("Get zoyya", "Dapatkan zoyya")}
+                {t("Get Zoyya", "Dapatkan Zoyya")}
               </Button>
               <Button href={REPO_URL} variant="secondary" className="btn btn-secondary">
                 <I name="github" size={18} />
@@ -110,9 +110,9 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
       <div className="wrap">
         <div className="foot-top">
           <div className="foot-brand">
-            <a className="logo" href={pathOf(lang, "home")} aria-label={t("zoyya home", "Beranda zoyya")}>
+            <a className="logo" href={pathOf(lang, "home")} aria-label={t("Zoyya home", "Beranda Zoyya")}>
               <BrandMark size={32} />
-              <span>zoyya</span>
+              <span>Zoyya</span>
             </a>
             <p className="t-small">
               {t(
@@ -126,7 +126,7 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
             <a href={pathOf(lang, "home")}>{t("Overview", "Ringkasan")}</a>
             <a href={pathOf(lang, "pricing")}>{t("Pricing", "Harga")}</a>
             <a href={pathOf(lang, "compare")}>{t("Compare", "Perbandingan")}</a>
-            <a href={pathOf(lang, "download")}>{t("Get zoyya", "Dapatkan zoyya")}</a>
+            <a href={pathOf(lang, "download")}>{t("Get Zoyya", "Dapatkan Zoyya")}</a>
           </div>
           <div className="foot-col">
             <b>{t("Trust", "Kepercayaan")}</b>
@@ -142,7 +142,7 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
           </div>
           <div className="foot-col">
             <b>{t("Source", "Kode sumber")}</b>
-            <a href={REPO_URL}>{t("zoyya on GitHub", "zoyya di GitHub")}</a>
+            <a href={REPO_URL}>{t("Zoyya on GitHub", "Zoyya di GitHub")}</a>
             <a href={ISSUES_URL}>{t("Issues", "Isu")}</a>
             <a href={LICENSE_URL}>{t("License", "Lisensi")}</a>
           </div>
