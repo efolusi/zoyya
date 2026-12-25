@@ -75,7 +75,7 @@ describe("the install cards", () => {
 })
 
 describe("the Linux tabs", () => {
-  it("follow the tabs pattern and show four lines with service install in each", async () => {
+  it("follow the tabs pattern and show the steps with the checks and service install in each", async () => {
     for (const lang of LANGS)
       await at(SITE + pathOf(lang, "download"), 1440, async (tab) => {
         const state = () =>
@@ -95,7 +95,7 @@ describe("the Linux tabs", () => {
         await key("ArrowRight")
         let s = await state()
         expect([s.sel, s.focus]).toEqual(["install-tab-rpm", "install-tab-rpm"])
-        expect(s.lines[2]).toMatch(/sudo dnf install \.\/zoyya-[\d.]+-1\.x86_64\.rpm$/)
+        expect(s.lines[4]).toMatch(/sudo dnf install \.\/zoyya-[\d.]+-1\.x86_64\.rpm$/)
         await key("ArrowRight")
         s = await state()
         expect(s.sel).toBe("install-tab-archive")
@@ -115,9 +115,9 @@ describe("the Linux tabs", () => {
         for (const k of ["deb", "rpm", "archive"]) {
           await tab.ev(`document.getElementById('install-tab-${k}').click()`)
           s = await state()
-          expect(s.lines.length, k).toBe(4)
-          expect(s.lines.every((l) => l.startsWith("$ ")), k).toBe(true)
-          expect(s.lines[3], k).toMatch(/service install$/)
+          expect(s.lines.length, k).toBe(6)
+          expect(s.lines.every((l) => l.startsWith("$ ") || l.startsWith("    --signer-workflow ")), k).toBe(true)
+          expect(s.lines[5], k).toMatch(/service install$/)
         }
       })
   })

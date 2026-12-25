@@ -19,7 +19,7 @@ const TOP = [...new Set(CLI.commands.map((c) => c.command.split(" ")[0]))]
 const FLAGS = new Set([...CLI.globalFlags, ...CLI.commands.flatMap((c) => c.flags)])
 // Names of things that start like a command but are prose: "the zoyya rule file", "the zoyya audit record".
 const PROSE = /^(rule file|audit record)\b/
-// Flags of the other tools the download page runs to check a package: sha256sum and gh attestation verify.
+// Flags of the other tools the download and home pages run to check a package: sha256sum and gh attestation verify.
 const OTHER_TOOLS = ["ignore-missing", "repo", "signer-workflow"]
 const flagsOf = (command: string) => new Set([...CLI.globalFlags, ...(CLI.commands.find((c) => c.command === command)?.flags ?? [])])
 
@@ -49,7 +49,7 @@ describe("every command and flag a page names", () => {
     }
     // Every --flag on the page is a flag of the command line.
     for (const m of text.matchAll(/(?<![\w-])--([a-z][a-z-]+)/g)) {
-      if (p.page === "download" && OTHER_TOOLS.includes(m[1])) continue
+      if ((p.page === "download" || p.page === "home") && OTHER_TOOLS.includes(m[1])) continue
       expect(FLAGS.has(m[1]), `${p.path}: --${m[1]}`).toBe(true)
     }
   })

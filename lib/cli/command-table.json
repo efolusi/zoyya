@@ -1,6 +1,6 @@
 {
   "repository": "sgnd/zoyya",
-  "commit": "f12a4313ac647da9409edfebc25e5cd721a29cf3",
+  "commit": "fa3f2bf3cafb1522d5b2ed24962cb9bbaf39279e",
   "globalFlags": [
     "output",
     "help",
@@ -69,7 +69,7 @@
         "dry-run"
       ],
       "tier": "change",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "version",
@@ -165,7 +165,7 @@
         "limit"
       ],
       "tier": "read",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "connection capture start",
@@ -206,7 +206,7 @@
         "limit"
       ],
       "tier": "read",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "request allow",
@@ -218,7 +218,7 @@
         "dry-run"
       ],
       "tier": "person",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "request deny",
@@ -230,13 +230,13 @@
         "dry-run"
       ],
       "tier": "person",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "request shell",
       "flags": [],
       "tier": "person",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "rule create",
@@ -537,7 +537,7 @@
         "dry-run"
       ],
       "tier": "change",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "agent skill uninstall",
@@ -545,7 +545,7 @@
         "dry-run"
       ],
       "tier": "change",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "agent mcp start",
@@ -578,7 +578,7 @@
       "command": "audit show",
       "flags": [],
       "tier": "read",
-      "release": "v0.3.0"
+      "release": "v0.4.0"
     },
     {
       "command": "audit export",
@@ -612,7 +612,15 @@
     "connection list",
     "connection show",
     "audit list",
-    "audit check"
+    "audit check",
+    "rule create",
+    "rule edit",
+    "rule remove",
+    "rule list",
+    "rule show",
+    "rule check",
+    "export",
+    "import"
   ],
   "exits": {
     "CANCELLED": 1,
@@ -692,9 +700,9 @@
     "safety": "It turns off a check of zoyya. It needs a person's yes.",
     "person": "Only a person runs it. No flag opens it for an agent. zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal."
   },
-  "help": "usage: zoyya <command> [flags]\n\nA per-program firewall and network monitor\n\nStart here:\n  sudo zoyya service install\n  zoyya status\n  zoyya connection list --follow\n  zoyya connection list --group program\n  zoyya doctor\n\nBuilt-in:\n  status       Show the state of zoyya now\n  config       Settings of zoyya: show, get, set\n  run          Run a command that may reach only the hosts you name\n  export       Write the configuration to a file\n  import       Load a file of rules or settings (person only)\n  update       Update zoyya to the newest version\n  version      Show the zoyya version\n  schema       Print every command with its flags and safety tier\n\nzoyya's own:\n  service      The service on this computer: install, start, stop, read log\n  connection   Connections zoyya has seen: list, show, record traffic\n  request      Questions that wait for an answer: list, allow, deny\n  rule         Rules for programs and hosts: create, edit, list, check\n  profile      Named rule sets: create, edit, list, show\n  hostlist     Lists of blocked or allowed hosts: add, list, update, remove\n  dns          Encrypted DNS: the resolvers and the lookups\n\nAbout zoyya:\n  agent        AI agent support: install the skill, run the MCP server\n  audit        The record of every change: list, show, export, check\n  doctor       Check the installation and say how to fix it\n\nRun `zoyya COMMAND --help` for the next words of a command.",
+  "help": "usage: zoyya <command> [flags]\n\nA per-program firewall and network monitor\n\nStart here:\n  sudo zoyya service install\n  zoyya status\n  zoyya connection list --follow\n  zoyya connection list --group program\n  zoyya doctor\n\nBuilt-in:\n  status       Show the state of zoyya now\n  config       Settings of zoyya: show, get, set\n  run          Run a command that may reach only the hosts you name\n  export       Write your rules to a new file\n  import       Add the rules of a file (person only)\n  update       Update zoyya to the newest version\n  version      Show the zoyya version\n  schema       Print every command with its flags and safety tier\n\nzoyya's own:\n  service      The service on this computer: install, start, stop, read log\n  connection   Connections zoyya has seen: list, show, record traffic\n  request      Questions that wait for an answer: list, allow, deny\n  rule         Rules for programs and hosts: create, edit, list, check\n  profile      Named rule sets: create, edit, list, show\n  hostlist     Lists of blocked or allowed hosts: add, list, update, remove\n  dns          Encrypted DNS: the resolvers and the lookups\n\nAbout zoyya:\n  agent        AI agent support: install the skill, run the MCP server\n  audit        The record of every change: list, show, export, check\n  doctor       Check the installation and say how to fix it\n\nRun `zoyya COMMAND --help` for the next words of a command.",
   "outputs": {
-    "zoyya config set mode": "mode: What zoyya does with a connection that no rule decides\n  silent-allow  let it pass and log it\n  silent-deny   block it and log it (Coming soon; until then every connection passes)\n  ask           hold it and ask you (Coming soon; until then every connection passes)\n  block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm (Coming soon; until then every connection passes)\nafter install: silent-allow",
+    "zoyya config set mode": "mode: What zoyya does with a connection that no rule decides\n  silent-allow  let it pass and log it\n  silent-deny   block it and log it; while zoyyad is gone only DNS and localhost pass (allow-dns, allow-localhost)\n  ask           hold it and ask you (Coming soon; until then every connection passes)\n  block-all     block everything but DNS and localhost (allow-dns, allow-localhost); goes back to the mode before after 60 seconds unless you set block-all again to confirm\nafter install: silent-allow",
     "zoyya version, piped": "{\"ok\":true,\"command\":\"version\",\"data\":{\"version\":\"dev\"},\"meta\":{\"contract\":1,\"version\":\"dev\",\"duration_ms\":0}}"
   }
 }

@@ -35,9 +35,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: sgnd/zoyya
-          ref: f12a4313ac647da9409edfebc25e5cd721a29cf3
+          ref: fa3f2bf3cafb1522d5b2ed24962cb9bbaf39279e
           path: zoyya-cli
           persist-credentials: false
+      # The site offers the newest release of the command line, and the pin is the commit of that tag.
+      - name: Check the offered release is the newest
+        run: |
+          offered=$(sed -n 's/^export const RELEASE_TAG = "\(v[0-9.]*\)"$/\1/p' lib/addresses.ts)
+          newest=$(gh release view -R sgnd/zoyya --json tagName -q .tagName)
+          test -n "$offered" && test "$offered" = "$newest" || { echo "the site offers $offered, the newest release is $newest" >&2; exit 1; }
+          test "$(gh api "repos/sgnd/zoyya/commits/$offered" -q .sha)" = "$(node -p 'require("./cli-version.json").commit')"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: pnpm test
         env:
           ZOYYA_CLI_DIR: ${{ github.workspace }}/zoyya-cli

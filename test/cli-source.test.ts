@@ -51,7 +51,8 @@ run("the command table of the site, against the source of the pinned commit", ()
   })
 
   it("has the sample outputs of the source's own words", () => {
-    const settings = source("internal/config/settings.go") + source("internal/config/help.go")
+    // A long meaning is split over Go string literals joined by +: read them as one string.
+    const settings = (source("internal/config/settings.go") + source("internal/config/help.go")).replace(/" \+\s*"/g, "")
     for (const line of CLI.outputs["zoyya config set mode"].split("\n").slice(1, -1)) {
       // A mode not built yet ends with "Coming soon", which help.go adds to the meaning.
       const [, meaning, later] = /^\s*\S+\s+(.+?)( \(Coming soon; until then every connection passes\))?$/.exec(line) ?? []

@@ -158,17 +158,17 @@ describe("the copy", () => {
       "zoyya security: an agent can help, never loosen", // the title of that page
       "The zoyya safety tiers", // the CLI's own name for them
       "Every command carries a safety tier.", // internal/tier
-      "Every safety tier; rules and the other modes: Coming soon", // what the free plan holds, rules labelled Coming soon
-      "Rules that ask or block: Coming soon.", // the promise, labelled Coming soon
-      "Blocking", // the row of the comparison that says zoyya blocks nothing yet
-      "Blocking: Coming soon", // ditto
+      "Every safety tier, rules and the strict modes", // what the free plan holds
+      "Blocking", // the row of the comparison; zoyya's cell names the CLI's silent-deny and rule decisions
       "protected", // the name of a tier, printed by the CLI
       "It changes a protected target.", // the CLI's tier sentence
       "It turns off a check of zoyya. It needs a person's yes.", // ditto
       "safety", // the name of a tier
       "block-all", // the name of a mode, printed by the CLI
-      "block it and log it", // the silent-deny mode, labelled Coming soon
-      "block everything except the allow lists; goes back after 60 seconds unless you confirm", // block-all, labelled Coming soon
+      "block it and log it", // the silent-deny mode, the CLI's own words
+      "block everything but DNS and localhost; goes back to the mode before after 60 seconds unless you confirm", // block-all, CHANGELOG of the pinned release
+      "Blocks what no rule allows.", // silent-deny, CHANGELOG of the pinned release
+      "block-all blocks everything but DNS and localhost, and goes back to the mode before after 60 seconds unless the same command confirms it.", // ditto
       "The question at the moment of the connection, the map and the traffic chart on the Mac; blocklists on the phone.", // the apps, Coming soon
       "iPhone and iPad: blocklists on the device", // ditto
       "Blocklists and your own rules on the device; answer a question of your Mac.", // ditto
@@ -179,13 +179,38 @@ describe("the copy", () => {
       "The docs and the security page hold the long ones.", // the name of the page
       // the command line's own output, word for word (lib/cli/command-table.json)
       "hostlist     Lists of blocked or allowed hosts: add, list, update, remove",
-      "silent-deny   block it and log it (Coming soon; until then every connection passes)",
-      "block-all     block everything except the allow lists; goes back after 60 seconds unless you confirm (Coming soon; until then every connection passes)",
+      "silent-deny   block it and log it; while zoyyad is gone only DNS and localhost pass (allow-dns, allow-localhost)",
+      "block-all     block everything but DNS and localhost (allow-dns, allow-localhost); goes back to the mode before after 60 seconds unless you set block-all again to confirm",
     ]
     const hits = SITE.filter((p) => p.lang === "en").flatMap((p) => sentencesOf(textOf(p.html)).filter((s) => CLAIM.test(s)).map((s) => `${p.path}: ${s}`))
     const unread = [...new Set(hits.map((h) => h.replace(/^[^:]+: /, "")))].filter((s) => !READ.includes(s))
     expect(unread).toEqual([])
   })
+})
+
+describe("the install blocks", () => {
+  // A block that installs a package must check its sum and where it was built first, on every page.
+  const blocks = SITE.flatMap((p) => [...p.html.matchAll(/<pre\b[\s\S]*?<\/pre>/g)].map((m) => [p.path, textOf(m[0])] as const))
+  const installs = blocks.filter(([, text]) => /\b(apt|dnf) install\b|\bservice install\b/.test(text) && /\bcurl\b/.test(text))
+
+  it("are found on home and download", () => {
+    const paths = new Set(installs.map(([path]) => path))
+    for (const lang of LANGS) {
+      expect(paths, lang).toContain(pathOf(lang, "home"))
+      expect(paths, lang).toContain(pathOf(lang, "download"))
+    }
+  })
+
+  it.each(["sha256sum -c", "gh attestation verify", "--signer-workflow sgnd/zoyya/.github/workflows/release.yml"])(
+    "run %s before they install",
+    (step) => {
+      for (const [path, text] of installs) {
+        const at = text.search(/\b(apt|dnf) install\b|\btar -xzf\b/)
+        expect(at, `${path}: ${text}`).toBeGreaterThan(-1)
+        expect(text.slice(0, at), `${path}: ${text}`).toContain(step)
+      }
+    },
+  )
 })
 
 describe("what the pages say zoyya does", () => {
@@ -214,21 +239,22 @@ describe("what the pages say zoyya does", () => {
     for (const block of elementsWith(p.html, "data-soon-block")) expect(block.inner, `${p.path}: ${block.open}`).toContain("data-soon")
   })
 
-  it("marks as not built the parts the command line has not built: zoyya run, the agents, the modes but one, the apps", () => {
+  it("marks as not built the parts the command line has not built: zoyya run, the agents, the mode ask, the apps", () => {
     const home = page("en", "home").html
     const soon = (id: string) => (elementsWith(home, "id").find((e) => e.value === id)?.open ?? "").includes("data-soon-block")
     expect(soon("run")).toBe(true)
     expect(home).toMatch(/<div class="agents-copy" data-soon-block="">/)
-    expect(elementsWith(home, "data-mode").filter((m) => m.open.includes("data-soon-block")).map((m) => m.value)).toEqual(["silent-deny", "ask", "block-all"])
+    expect(elementsWith(home, "data-mode").filter((m) => m.open.includes("data-soon-block")).map((m) => m.value)).toEqual(["ask"])
   })
 })
 
 describe("the illustration and truth fixes of 2026-12-22", () => {
-  it.each(LANGS)("labels the question and the denial of the hero picture Coming soon, and shows only seen and logged as working (%s)", (lang) => {
+  it.each(LANGS)("labels the question of the hero picture Coming soon, and shows seen, logged and denied by a rule as working (%s)", (lang) => {
     const home = page(lang, "home").html
     const chip = (name: string) => elementsWith(home, "data-chip").find((c) => c.value === name)?.inner ?? ""
     expect(textOf(chip("ask"))).toContain(SOON[lang])
-    expect(textOf(chip("deny"))).toContain(SOON[lang])
+    expect(textOf(chip("deny"))).not.toContain(SOON[lang])
+    expect(textOf(chip("deny"))).toMatch(lang === "en" ? /denied by a rule/ : /ditolak aturan/)
     expect(textOf(chip("seen"))).not.toContain(SOON[lang])
     expect(textOf(chip("seen"))).toMatch(lang === "en" ? /seen, logged/ : /terlihat, tercatat/)
     expect(textOf(chip("seen"))).not.toMatch(/allowed|diizinkan/)
@@ -248,9 +274,9 @@ describe("the illustration and truth fixes of 2026-12-22", () => {
     expect(ART.compare.svg.match(/data-gate="neutral"/g)?.length).toBe(2)
   })
 
-  it.each(LANGS)("labels the rule file block Coming soon (%s)", (lang) => {
+  it.each(LANGS)("shows the rule file block as built, with no Coming soon label (%s)", (lang) => {
     const home = page(lang, "home").html
     const at = home.indexOf("/etc/zoyya/rules.toml")
-    expect(textOf(home.slice(at, home.indexOf("<pre", at)))).toContain(SOON[lang])
+    expect(textOf(home.slice(at, home.indexOf("<pre", at)))).not.toContain(SOON[lang])
   })
 })

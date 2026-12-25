@@ -48,6 +48,28 @@ export const TODAY = [
     "Setiap pengaturan dan nilainya. Pengaturan yang belum diterapkan zoyya ditandai tidak berlaku, dan config set menolaknya, sehingga tidak ada yang disimpan tanpa fungsi.",
   ],
   [
+    "sudo zoyya rule create --program curl --host tracker.example --action deny",
+    "Adds a rule and prints the command that removes it again. rule edit and rule remove print their undo the same way.",
+    "Menambahkan aturan dan mencetak perintah yang menghapusnya lagi. rule edit dan rule remove mencetak pembatalannya dengan cara yang sama.",
+  ],
+  ["zoyya rule list", "The rules in the order in which they win.", "Aturan, dari yang menang lebih dulu."],
+  [
+    "zoyya rule check",
+    "What can be tidied in the rules in force, such as a rule whose end time passed.",
+    "Yang bisa dirapikan dalam aturan yang berlaku, misalnya aturan yang waktu berakhirnya sudah lewat.",
+  ],
+  [
+    "sudo zoyya config set mode silent-deny",
+    "Blocks what no rule allows. block-all blocks everything but DNS and localhost, and goes back to the mode before after 60 seconds unless the same command confirms it.",
+    "Memblokir yang tidak diizinkan aturan mana pun. block-all memblokir semuanya kecuali DNS dan localhost, dan kembali ke mode sebelumnya setelah 60 detik kecuali perintah yang sama mengonfirmasinya.",
+  ],
+  ["zoyya export rules-backup.toml", "Writes your rules to a new file. It never writes over a file.", "Menulis aturan Anda ke file baru. Perintah ini tidak pernah menimpa file."],
+  [
+    "sudo zoyya import rules-backup.toml",
+    "Adds the rules of a zoyya, Little Snitch or LuLu file. A rule zoyya cannot hold as it was meant is skipped and named, never widened.",
+    "Menambahkan aturan dari file zoyya, Little Snitch, atau LuLu. Aturan yang tidak bisa dipegang zoyya sesuai maksud aslinya dilewati dan disebut, tidak pernah diperluas.",
+  ],
+  [
     "sudo zoyya service stop",
     "Needs a person's yes: an admin's password through polkit, or a code typed at the terminal where polkit cannot ask. A caller with an AI agent above it is refused.",
     "Butuh persetujuan manusia: kata sandi admin lewat polkit, atau kode yang diketik di terminal bila polkit tidak bisa bertanya. Pemanggil dengan agen AI di atasnya ditolak.",
@@ -148,10 +170,10 @@ export function DocsPage({ lang }: { lang: Lang }) {
 
       <section className="sec" id="rules">
         <div className="wrap grid docs-split">
-          <div className="docs-copy" data-soon-block="">
+          <div className="docs-copy">
             <h2 className="t-h2">{t("The zoyya rule file", "File aturan zoyya")}</h2>
             <div className="badges">
-              <Soon lang={lang} />
+              <Ready>{t("Available", "Tersedia")}</Ready>
             </div>
             <p className="t-lead">
               {t(
@@ -170,7 +192,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
               </li>
               <li>
                 <I name="check" size={16} />
-                {t("expires, profile and note when you want them", "expires, profile, dan note bila Anda membutuhkannya")}
+                {t("expires and note when you want them; profiles: Coming soon", "expires dan note bila Anda membutuhkannya; profil: Segera hadir")}
               </li>
             </ul>
           </div>

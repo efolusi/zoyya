@@ -4,13 +4,14 @@ import { I } from "../icon"
 import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { homeHelp, OUTPUT } from "@/lib/cli/table"
-import { RELEASE_DOWNLOAD, REPO_URL } from "@/lib/addresses"
+import { REPO_URL } from "@/lib/addresses"
+import { linesOf } from "@/lib/install"
 import { BrandMark } from "@/components/shared/brand-mark"
 
 /**
  * The four labels of the hero picture. What works today (the connection seen, the program proven, the row
- * logged) is drawn as working; the question and the denial are labelled Coming soon. On a phone the two
- * Coming soon labels stay, smaller, on the picture (site.css); the other two give way to the drawing.
+ * logged, the denial by a rule) is drawn as working; the question is labelled Coming soon. On a phone the
+ * Coming soon label stays, smaller, on the picture (site.css); the others give way to the drawing.
  */
 function HeroChips({ lang }: { lang: Lang }) {
   const t = tr(lang)
@@ -29,12 +30,9 @@ function HeroChips({ lang }: { lang: Lang }) {
         </span>
         <Soon lang={lang} />
       </Tag>
-      <Tag className={cls("right", "deny", true)} data-chip="deny" data-soon-block="">
-        <span className="chip-row">
-          <I name="ban" size={14} />
-          <b>Spotify</b> <span className="v v-deny">{t("denied", "ditolak")}</span>
-        </span>
-        <Soon lang={lang} />
+      <Tag className={cls("right", "deny")} data-chip="deny">
+        <I name="ban" size={14} />
+        <b>Spotify</b> <span className="v v-deny">{t("denied by a rule", "ditolak aturan")}</span>
       </Tag>
       <Tag className={cls("down", "sensor")} data-chip="sensor">
         <I name="cpu" size={14} />
@@ -54,8 +52,8 @@ export function HomePage({ lang }: { lang: Lang }) {
             <h1 className="t-display">{t("The per-program firewall for you and your AI agents", "Firewall per program untuk Anda dan agen AI Anda")}</h1>
             <p className="t-lead enter">
               {t(
-                "zoyya sees which program talks to which host and writes each connection down. From the command line, on your own Linux computer. Allow, deny or ask by rules in one file you can read: Coming soon.",
-                "zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari baris perintah, di komputer Linux Anda sendiri. Izinkan, tolak, atau tanya lewat aturan dalam satu file yang bisa Anda baca: Segera hadir.",
+                "zoyya sees which program talks to which host and writes each connection down. From the command line, on your own Linux computer. Rules in one file you can read decide each connection. Asking you: Coming soon.",
+                "zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari baris perintah, di komputer Linux Anda sendiri. Aturan dalam satu file yang bisa Anda baca memutuskan setiap sambungan. Bertanya kepada Anda: Segera hadir.",
               )}
             </p>
             <div className="actions enter">
@@ -91,8 +89,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="hero"
                 label={t(
-                  "A Linux computer with three programs: npm, an AI agent and a terminal. Below them the kernel layer, where the zoyya sensor sees each connection. npm's connection passes the zoyya gate to github.com and is written to the log. The agent's question at the gate and the bar that denies the third program: Coming soon.",
-                  "Komputer Linux dengan tiga program: npm, agen AI, dan terminal. Di bawahnya lapisan kernel, tempat sensor zoyya melihat setiap sambungan. Sambungan npm melewati gerbang zoyya ke github.com dan dicatat di log. Pertanyaan agen di gerbang dan palang yang menolak program ketiga: Segera hadir.",
+                  "A Linux computer with three programs: npm, an AI agent and a terminal. Below them the kernel layer, where the zoyya sensor sees each connection. npm's connection passes the zoyya gate to github.com and is written to the log. A bar at the gate denies the third program by a rule. The agent's question at the gate: Coming soon.",
+                  "Komputer Linux dengan tiga program: npm, agen AI, dan terminal. Di bawahnya lapisan kernel, tempat sensor zoyya melihat setiap sambungan. Sambungan npm melewati gerbang zoyya ke github.com dan dicatat di log. Palang di gerbang menolak program ketiga karena sebuah aturan. Pertanyaan agen di gerbang: Segera hadir.",
                 )}
               >
                 <HeroChips lang={lang} />
@@ -141,8 +139,8 @@ export function HomePage({ lang }: { lang: Lang }) {
           <h2 className="mo-la__type">{t("See it before it leaves.", "Lihat sebelum keluar.")}</h2>
           <p className="mo-la__sub">
             {t(
-              "The zoyya promise: every program, every host, every port, written down. Rules that ask or block: Coming soon.",
-              "Janji zoyya: setiap program, setiap host, setiap port, tercatat. Aturan yang bertanya atau memblokir: Segera hadir.",
+              "The zoyya promise: every program, every host, every port, written down and decided by your rules. Asking you: Coming soon.",
+              "Janji zoyya: setiap program, setiap host, setiap port, tercatat dan diputuskan oleh aturan Anda. Bertanya kepada Anda: Segera hadir.",
             )}
           </p>
         </div>
@@ -219,10 +217,10 @@ export function HomePage({ lang }: { lang: Lang }) {
 
       <section className="sec" id="rules">
         <div className="wrap grid split">
-          <div className="copy-col" data-soon-block="">
+          <div className="copy-col">
             <h2 className="t-h2">{t("One zoyya rule file, readable and fit for git", "Satu file aturan zoyya, mudah dibaca dan cocok untuk git")}</h2>
             <div className="badges">
-              <Soon lang={lang} />
+              <Ready>{t("Available", "Tersedia")}</Ready>
             </div>
             <p className="t-lead">
               {t(
@@ -239,8 +237,36 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <b>{t("Five actions", "Lima tindakan")}</b>
                   <span>
                     {t(
-                      "allow, deny, ask, hide or notify, with an end time when you want one: 5m, quit, logout, restart or never.",
-                      "allow, deny, ask, hide, atau notify, dengan waktu berakhir bila Anda mau: 5m, quit, logout, restart, atau never.",
+                      "allow, deny, ask, hide or notify, with an end time when you want one: 5m, 2h or 1d12h. An ask rule holds a connection back as a deny; asking you: Coming soon.",
+                      "allow, deny, ask, hide, atau notify, dengan waktu berakhir bila Anda mau: 5m, 2h, atau 1d12h. Aturan ask menahan sambungan seperti deny; bertanya kepada Anda: Segera hadir.",
+                    )}
+                  </span>
+                </div>
+              </li>
+              <li>
+                <span className="disc">
+                  <I name="terminal" size={20} />
+                </span>
+                <div>
+                  <b>{t("Rule commands with their undo", "Perintah aturan beserta pembatalannya")}</b>
+                  <span>
+                    {t(
+                      "rule create, rule edit and rule remove each print the command that undoes the change. A denied connection names the rule that denied it.",
+                      "rule create, rule edit, dan rule remove masing-masing mencetak perintah yang membatalkan perubahannya. Sambungan yang ditolak menyebut aturan yang menolaknya.",
+                    )}
+                  </span>
+                </div>
+              </li>
+              <li>
+                <span className="disc">
+                  <I name="download" size={20} />
+                </span>
+                <div>
+                  <b>{t("Export and import", "Ekspor dan impor")}</b>
+                  <span>
+                    {t(
+                      "zoyya export writes your rules to a new file. zoyya import adds the rules of a zoyya, Little Snitch or LuLu file, and skips and names a rule it cannot hold as it was meant.",
+                      "zoyya export menulis aturan Anda ke file baru. zoyya import menambahkan aturan dari file zoyya, Little Snitch, atau LuLu, lalu melewati dan menyebut aturan yang tidak bisa dipegangnya sesuai maksud aslinya.",
                     )}
                   </span>
                 </div>
@@ -262,9 +288,9 @@ export function HomePage({ lang }: { lang: Lang }) {
             </ul>
           </div>
           <div className="vis-col stack">
-            <Win lang={lang} icon="file" name="/etc/zoyya/rules.toml" copy="rules-file" badge={<Soon lang={lang} />} soon>
+            <Win lang={lang} icon="file" name="/etc/zoyya/rules.toml" copy="rules-file">
               <pre id="rules-file" data-rules="">
-                <span className="c">mode</span> = <span className="g">&quot;ask&quot;</span>
+                <span className="c">mode</span> = <span className="g">&quot;silent-deny&quot;</span>
                 {"\n\n"}
                 <span className="p">[[rule]]</span>
                 {"\n"}
@@ -287,14 +313,14 @@ export function HomePage({ lang }: { lang: Lang }) {
               {(
                 [
                   ["eye", "silent-allow", "let it pass and log it", "diteruskan dan dicatat", true],
-                  ["ban", "silent-deny", "block it and log it", "diblokir dan dicatat", false],
+                  ["ban", "silent-deny", "block it and log it", "diblokir dan dicatat", true],
                   ["circle-help", "ask", "hold it and ask you", "ditahan dan Anda ditanya", false],
                   [
                     "lock",
                     "block-all",
-                    "block everything except the allow lists; goes back after 60 seconds unless you confirm",
-                    "blokir semua kecuali daftar izin; kembali setelah 60 detik kecuali Anda mengonfirmasi",
-                    false,
+                    "block everything but DNS and localhost; goes back to the mode before after 60 seconds unless you confirm",
+                    "blokir semua kecuali DNS dan localhost; kembali ke mode sebelumnya setelah 60 detik kecuali Anda mengonfirmasi",
+                    true,
                   ],
                 ] as const
               ).map(([icon, mode, en, id, ready]) => (
@@ -649,8 +675,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               </summary>
               <p>
                 {t(
-                  "zoyya works from a terminal, on Linux. Its rules in one file and zoyya run: Coming soon.",
-                  "zoyya bekerja dari terminal, di Linux. Aturannya dalam satu file dan zoyya run: Segera hadir.",
+                  "zoyya works from a terminal and keeps its rules in one file. zoyya run: Coming soon.",
+                  "zoyya bekerja dari terminal dan menyimpan aturannya dalam satu file. zoyya run: Segera hadir.",
                 )}{" "}
                 <a className="link" href={pathOf(lang, "compare")}>
                   {t("See the comparison", "Lihat perbandingannya")}
@@ -684,9 +710,12 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="close-vis">
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
               <pre id="build-cmd">
-                <span className="p">$</span> curl -LO {RELEASE_DOWNLOAD}/zoyya_0.2.0_amd64.deb{"\n"}
-                <span className="p">$</span> sudo apt install ./zoyya_0.2.0_amd64.deb{"\n"}
-                <span className="p">$</span> sudo zoyya service install
+                {linesOf("deb", "amd64").map((line, n, all) => (
+                  <span key={n}>
+                    <span className="p">$</span> {line}
+                    {n < all.length - 1 ? "\n" : null}
+                  </span>
+                ))}
               </pre>
             </Win>
             <div className="pic">

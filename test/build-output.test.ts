@@ -79,7 +79,7 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(policy.get("script-src-attr")).toEqual(["'none'"])
     expect(policy.get("frame-ancestors")).toEqual(["'none'"])
     expect(header("Content-Security-Policy")).not.toMatch(/unsafe-eval|\*/)
-    expect(header("Strict-Transport-Security")).toMatch(/^max-age=\d{8,}; includeSubDomains$/)
+    expect(header("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains")
     expect(header("X-Content-Type-Options")).toBe("nosniff")
     expect(header("X-Frame-Options")).toBe("DENY")
   })
