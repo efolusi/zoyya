@@ -16,6 +16,14 @@ const checkout = steps.find((step) => /repository:\s*sgnd\/zoyya\b/.test(step)) 
 const testStep = steps.find((step) => /run:\s*pnpm test\b/.test(step)) ?? ""
 
 describe("the CI step that checks out the command line", () => {
+  it("checks that the site offers the newest release of the command line, and pins the commit of its tag", () => {
+    const step = steps.find((s) => /name: Check the offered release is the newest$/m.test(s)) ?? ""
+    expect(step).toContain("gh release view -R sgnd/zoyya --json tagName -q .tagName")
+    expect(step).toContain("RELEASE_TAG")
+    expect(step).toContain('require("./cli-version.json").commit')
+    expect(steps.indexOf(step)).toBeLessThan(steps.indexOf(testStep))
+  })
+
   it("checks out sgnd/zoyya at the full commit cli-version.json pins", () => {
     expect(checkout, "no checkout step of sgnd/zoyya in ci.yml").not.toBe("")
     const ref = /ref:\s*([0-9a-f]{40})\s*$/m.exec(checkout)?.[1]
