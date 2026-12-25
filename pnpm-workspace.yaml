@@ -3,8 +3,10 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   workerd: true
+minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@2.18.0'
+  - '@efolusi/design-tokens'
+  - '@efolusi/meridian'
 overrides:
   cross-spawn@>=7.0.0 <7.1.1: 7.1.1
   minimatch@>=7.0.0 <11.0.10: 11.0.10
