@@ -53,3 +53,10 @@ jobs:
           pnpm test:browser
         env:
           SITE_URL: http://127.0.0.1:3000
+      # The Worker build, as the deploy makes it, and the same checks against its output: a Next or OpenNext
+      # update can move the files the Worker serves while `next build` stays green.
+      - run: pnpm exec opennextjs-cloudflare build
+      - name: Check the Worker build
+        run: pnpm run check:build || { find .open-next/cache -maxdepth 4; exit 1; }
+        env:
+          ZOYYA_BUILD_DIR: .open-next

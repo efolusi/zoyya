@@ -100,6 +100,14 @@ describe("the workflows", () => {
     expect(ci).toContain("group: zoyya-ci-")
   })
 
+  it("check the Worker build the deploy makes, after it is built", () => {
+    const build = ci.indexOf("- run: pnpm exec opennextjs-cloudflare build")
+    expect(build).toBeGreaterThan(-1)
+    const check = ci.indexOf("run: pnpm run check:build ||", build)
+    expect(check).toBeGreaterThan(build)
+    expect(ci.slice(check)).toMatch(/ZOYYA_BUILD_DIR: \.open-next/)
+  })
+
   it("name only this product: nothing is left of the site they were copied from", () => {
     for (const file of [".github/workflows/ci.yml", ".github/workflows/deploy.yml", "wrangler.jsonc", "package.json"]) {
       expect(readFileSync(file, "utf8"), file).not.toMatch(/kongkow|cuwan|cops/i)

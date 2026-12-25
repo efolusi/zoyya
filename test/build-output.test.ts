@@ -37,7 +37,25 @@ describe.skipIf(!DIR)("the build output", () => {
   const pageHtml = (route: string) => {
     const name = route === "/" ? "index" : route.slice(1)
     if (!worker) return readFileSync(join(dir, "server/app", `${name}.html`), "utf8")
-    return (JSON.parse(readFileSync(join(dir, "cache", buildId(), `${name}.cache`), "utf8")) as { html: string }).html
+    const file = workerPages().get(name)
+    if (!file) throw new Error(`no cache file for ${route} under ${join(dir, "cache", buildId())}`)
+    return (JSON.parse(readFileSync(file, "utf8")) as { html: string }).html
+  }
+  // OpenNext writes each page to route-cache/APP_PAGE/<hash>/$/<path>.cache; the page's path is the text
+  // after "/$/" in meta.routeCache.key, not the folder it sits in.
+  let pages: Map<string, string> | undefined
+  const workerPages = () => {
+    if (pages) return pages
+    pages = new Map()
+    const root = join(dir, "cache", buildId(), "route-cache", "APP_PAGE")
+    for (const rel of readdirSync(root, { recursive: true, encoding: "utf8" })) {
+      if (!rel.endsWith(".cache")) continue
+      const file = join(root, rel)
+      const key = (JSON.parse(readFileSync(file, "utf8")) as { meta?: { routeCache?: { key?: string } } }).meta?.routeCache?.key
+      const at = key?.indexOf("/$/") ?? -1
+      if (key && at >= 0) pages.set(key.slice(at + 3), file)
+    }
+    return pages
   }
   // Next 16 builds with Turbopack: stylesheets sit beside the scripts, under static/chunks.
   const chunksDir = worker ? join(dir, "assets/_next/static/chunks") : join(dir, "static/chunks")
