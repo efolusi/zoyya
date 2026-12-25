@@ -8,12 +8,12 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
     en: {
       title: "zoyya: the per-program firewall for you and your AI agents",
       description:
-        "See which program talks to which host, and allow or deny each one by your rules. Open source, from the command line, for your own computer and the agents you run on it.",
+        "See which program talks to which host, and let your rules allow or deny it. Open source, from the command line, for your own computer and the agents you run on it.",
     },
     id: {
       title: "zoyya: firewall per program untuk Anda dan agen AI Anda",
       description:
-        "Lihat program mana yang berbicara dengan host mana, lalu izinkan atau tolak masing-masing lewat aturan Anda. Sumber terbuka, dari baris perintah, untuk komputer Anda sendiri.",
+        "Lihat program mana yang berbicara dengan host mana, lalu izinkan atau tolak lewat aturan Anda. Sumber terbuka, dari baris perintah, untuk komputer Anda sendiri.",
     },
   },
   pricing: {

@@ -249,9 +249,9 @@ describe("the illustration and truth fixes of 2026-12-22", () => {
     expect(ART.compare.svg.match(/data-gate="neutral"/g)?.length).toBe(2)
   })
 
-  it.each(LANGS)("labels the rule file block Coming soon (%s)", (lang) => {
+  it.each(LANGS)("shows the rule file block as built, with no Coming soon label (%s)", (lang) => {
     const home = page(lang, "home").html
     const at = home.indexOf("/etc/zoyya/rules.toml")
-    expect(textOf(home.slice(at, home.indexOf("<pre", at)))).toContain(SOON[lang])
+    expect(textOf(home.slice(at, home.indexOf("<pre", at)))).not.toContain(SOON[lang])
   })
 })
