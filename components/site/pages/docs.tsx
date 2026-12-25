@@ -197,8 +197,8 @@ export function DocsPage({ lang }: { lang: Lang }) {
             </ul>
             <p className="t-small ask-note">
               {t(
-                "An ask rule blocks its connections like a deny. The ask mode, which asks you, is Coming soon; until then silent-allow stays in force.",
-                "Aturan ask memblokir sambungannya seperti deny. Mode ask, yang bertanya kepada Anda, segera hadir; sampai saat itu silent-allow tetap berlaku.",
+                "An ask rule holds its connections back like a deny. The ask mode, which asks you, is Coming soon; until then silent-allow stays in force.",
+                "Aturan ask menahan sambungannya seperti deny. Mode ask, yang bertanya kepada Anda, segera hadir; sampai saat itu silent-allow tetap berlaku.",
               )}
             </p>
           </div>

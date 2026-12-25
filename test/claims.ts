@@ -146,7 +146,6 @@ export const CLAIMS: Record<string, readonly Source[]> = {
     README("`--expires 5m` (or `2h`, `1d12h`"),
   ],
   "A denied connection names the rule that denied it.": [NAMES_RULE],
-  "An ask rule blocks its connections like a deny.": [DROPPED, README("it holds a flow back as a deny")],
   "zoyya export writes your rules to a new file.": [EXPORT_NEW, CHANGELOG("export writes your rules to a new file")],
   "block it and log it": [{ file: "internal/config/help.go", text: "block it and log it" }],
   "block everything but DNS and localhost; goes back to the mode before after 60 seconds unless you confirm": [BLOCK_ALL, ROLLBACK],

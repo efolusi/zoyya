@@ -237,8 +237,8 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <b>{t("Five actions", "Lima tindakan")}</b>
                   <span>
                     {t(
-                      "allow, deny, ask, hide or notify, with an end time when you want one: 5m, 2h or 1d12h. An ask rule blocks its connections like a deny. The ask mode, which asks you, is Coming soon; until then silent-allow stays in force.",
-                      "allow, deny, ask, hide, atau notify, dengan waktu berakhir bila Anda mau: 5m, 2h, atau 1d12h. Aturan ask memblokir sambungannya seperti deny. Mode ask, yang bertanya kepada Anda, segera hadir; sampai saat itu silent-allow tetap berlaku.",
+                      "allow, deny, ask, hide or notify, with an end time when you want one: 5m, 2h or 1d12h. An ask rule holds its connections back like a deny. The ask mode, which asks you, is Coming soon; until then silent-allow stays in force.",
+                      "allow, deny, ask, hide, atau notify, dengan waktu berakhir bila Anda mau: 5m, 2h, atau 1d12h. Aturan ask menahan sambungannya seperti deny. Mode ask, yang bertanya kepada Anda, segera hadir; sampai saat itu silent-allow tetap berlaku.",
                     )}
                   </span>
                 </div>
