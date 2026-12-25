@@ -551,6 +551,56 @@ h2 + .t-lead,
     border-color: var(--text-muted);
   }
 }
+/* the header tools stand in one box; inside it the buttons lose their own border */
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-card);
+}
+.head-tools .icon-btn {
+  position: relative;
+  border-color: transparent;
+  border-radius: 12px;
+  background: none;
+}
+@media (hover: hover) {
+  .head-tools .icon-btn:hover {
+    border-color: transparent;
+    background: var(--surface-sunken);
+  }
+}
+/* a tooltip with the control's name, under it, on hover and on keyboard focus */
+.head-tools [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 30;
+  translate: -50% 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--text-primary);
+  color: var(--surface-page);
+  font: 500 var(--text-sm) / 1.2 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.head-tools [data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  .head-tools [data-tip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
 
 /* footer */
 .site-footer {
@@ -1002,8 +1052,9 @@ h2 + .t-lead,
   border-block: 1px solid var(--border-default);
   background: var(--surface-sunken);
 }
+/* text shorter than its picture stands at the picture's middle (design-system audit, 2026-12-26) */
 .agents .grid {
-  align-items: start;
+  align-items: center;
 }
 .agents-copy {
   grid-column: 1 / span 5;
@@ -1061,7 +1112,7 @@ h2 + .t-lead,
   color: var(--text-secondary);
 }
 .split {
-  align-items: start;
+  align-items: center;
 }
 .split .copy-col {
   grid-column: 1 / span 5;
@@ -1262,21 +1313,24 @@ h2 + .t-lead,
   position: relative;
   height: 576px;
 }
+/* the heading stands above the questions, as above every other list on the site; the picture beside them */
 .faq-grid {
   align-items: start;
 }
 .faq-intro {
-  grid-column: 1 / span 5;
+  grid-column: 1 / -1;
+  max-width: 792px;
+  margin-bottom: var(--head-gap);
 }
-.faq-intro .pic {
+.faq-pic {
+  grid-column: 9 / span 4;
   height: 320px;
-  margin-top: 40px;
 }
 /* FAQ (owner, 2026-12-23): more room between the questions, lighter type, no shadow, and the answer opens and
    closes in about 180 ms */
 .faq-list {
   --dur-disclosure: 180ms;
-  grid-column: 7 / span 6;
+  grid-column: 1 / span 7;
   display: grid;
   gap: var(--space-4);
 }
@@ -1337,21 +1391,33 @@ h2 + .t-lead,
     border-color: var(--border-strong);
   }
 }
+/* the closing call is one head row: heading and lead at the left, the actions at the right, both on the row's
+   middle; the command and its picture below, side by side, so no half of the row stands empty */
 .close-grid {
-  align-items: start;
+  align-items: center;
+  row-gap: var(--head-gap);
 }
 .close-copy {
-  grid-column: 1 / span 5;
+  grid-column: 1 / span 7;
 }
-.close-copy .actions {
-  margin-top: 32px;
+.close-actions {
+  grid-column: 8 / span 5;
+  justify-content: flex-end;
 }
 .close-vis {
-  grid-column: 7 / span 6;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: center;
+}
+.close-vis .win {
+  grid-column: 1 / span 7;
+  min-width: 0;
 }
 .close-vis .pic {
+  grid-column: 8 / span 5;
   height: 280px;
-  margin-top: 24px;
 }
 
 /* ===== pricing ===== */
@@ -1409,25 +1475,37 @@ h2 + .t-lead,
   color: var(--text-muted);
   font-size: var(--text-md);
 }
-.lic,
 .when,
-.limits,
-.need,
-.docs-split {
+.need {
   align-items: start;
 }
+.lic,
+.limits,
+.docs-split {
+  align-items: center;
+}
+/* the heading stands above the three cards */
+.when-copy {
+  grid-column: 1 / -1;
+  max-width: 792px;
+}
+.when-list {
+  grid-column: 1 / -1;
+  margin-top: var(--head-gap);
+}
 .lic-copy,
-.when-copy,
 .limits-copy,
 .need-copy,
 .docs-copy {
   grid-column: 1 / span 5;
 }
+.ask-note {
+  margin-top: 20px;
+}
 .lic-copy .actions {
   margin-top: 32px;
 }
 .lic-vis,
-.when-list,
 .limits-list,
 .need-list,
 .docs-vis {
@@ -1465,6 +1543,7 @@ h2 + .t-lead,
 }
 .when-list {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 16px;
 }
 .when-item {
@@ -1656,13 +1735,13 @@ h2 + .t-lead,
 .apps {
   align-items: stretch;
 }
-/* Linux across the row, its terminal wide enough for a whole command; the two other ways below it. Each card is
-   as tall as its own content: no subgrid row and no stretch, so no terminal or list stands over empty space. */
+/* Linux across the row, its terminal wide enough for a whole command; the two other ways below it, as tall as
+   each other (chief, 2026-12-26). */
 .ways {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
 }
 .way {
   display: grid;
@@ -2047,9 +2126,18 @@ h2 + .t-lead,
   .family-pic {
     height: auto;
   }
-  .faq-intro .pic {
+  .faq-pic {
     height: auto;
-    margin-top: 24px;
+  }
+  .close-vis {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+  .close-vis > * {
+    grid-column: 1 / -1;
+  }
+  .close-actions {
+    justify-content: flex-start;
   }
   .close-vis .pic {
     height: auto;

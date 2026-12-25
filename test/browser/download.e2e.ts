@@ -6,7 +6,8 @@ import { Chrome, type Tab } from "./chrome"
 // of the header on every page.
 //
 // Seen 2026-12-24 at 1440 dark: the Linux terminal was one block of 20 wrapped lines, the "From source" terminal
-// stood two thirds empty, and the third card was empty under its two rows.
+// stood two thirds empty, and the third card was empty under its two rows. Chief, 2026-12-26: the two cards of the
+// second row stand as tall as each other, so only the taller of the two holds no empty space under its content.
 
 const SITE = process.env.SITE_URL
 if (!SITE) throw new Error("SITE_URL is not set: start the built site (next start) and point SITE_URL at it")
@@ -52,12 +53,13 @@ describe("the install cards", () => {
     it(`hold no empty stretch at ${width}`, async () => {
       for (const lang of LANGS)
         await at(SITE + pathOf(lang, "download"), width, async (tab) => {
-          const cards = await tab.ev<{ gap: number; win: number }[]>(`[...document.querySelectorAll('.way')].map((c) => {
+          const cards = await tab.ev<{ gap: number; win: number; top: number; height: number }[]>(`[...document.querySelectorAll('.way')].map((c) => {
             const pad = parseFloat(getComputedStyle(c).paddingBottom) + parseFloat(getComputedStyle(c).borderBottomWidth);
             const last = Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom));
             const win = c.querySelector('.win');
             const slack = win ? win.getBoundingClientRect().height - [...win.children].reduce((h, e) => h + e.getBoundingClientRect().height, 0) : 0;
-            return { gap: Math.round(c.getBoundingClientRect().bottom - pad - last), win: Math.round(slack) };
+            const r = c.getBoundingClientRect();
+            return { gap: Math.round(r.bottom - pad - last), win: Math.round(slack), top: Math.round(r.top), height: Math.round(r.height) };
           })`)
           expect(cards.length).toBe(3)
           // a long command scrolls inside its terminal; nothing in a card reaches past the card's edge
@@ -66,10 +68,14 @@ describe("the install cards", () => {
             return [...c.querySelectorAll('*')].filter((e) => !e.closest('pre') && e.getBoundingClientRect().right > edge + 0.5).map((e) => e.className || e.tagName);
           })`)
           expect(out, `${lang} at ${width}: past the card's edge`).toEqual([])
-          for (const [i, c] of cards.entries()) {
-            expect(c.gap, `${lang} card ${i + 1}: empty space under its content`).toBeLessThanOrEqual(1)
-            expect(c.win, `${lang} card ${i + 1}: terminal taller than its text`).toBeLessThanOrEqual(1)
-          }
+          const [linux, a, b] = cards
+          expect(linux.gap, `${lang} card 1: empty space under its content`).toBeLessThanOrEqual(1)
+          if (a.top === b.top) {
+            // side by side: as tall as each other, and the taller one is full
+            expect(Math.abs(a.height - b.height), `${lang} at ${width}: second row heights`).toBeLessThanOrEqual(1)
+            expect(Math.min(a.gap, b.gap), `${lang} at ${width}: second row, empty space under both`).toBeLessThanOrEqual(1)
+          } else for (const [i, c] of [a, b].entries()) expect(c.gap, `${lang} card ${i + 2}: empty space under its content`).toBeLessThanOrEqual(1)
+          for (const [i, c] of cards.entries()) expect(c.win, `${lang} card ${i + 1}: terminal taller than its text`).toBeLessThanOrEqual(1)
         })
     })
 })

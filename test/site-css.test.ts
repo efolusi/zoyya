@@ -86,6 +86,37 @@ describe("the site's stylesheets", () => {
     expect(readFileSync("components/site/pages/docs.tsx", "utf8")).not.toMatch(/<a[^>]*className="[^"]*step/)
   })
 
+  it("place the section headings by the design-system audit of 2026-12-26", () => {
+    // A: the heading stands above its list on the FAQ and on compare #when, as above every other list
+    expect(rule(".faq-intro")).toContain("grid-column: 1 / -1")
+    expect(rule(".faq-list")).toContain("grid-column: 1 / span 7")
+    expect(rule(".when-copy")).toContain("grid-column: 1 / -1")
+    expect(rule(".when-list")).toContain("grid-column: 1 / -1")
+    // B: text shorter than its picture stands at the picture's middle
+    for (const sel of [".split", ".agents .grid", ".lic,\n.limits,\n.docs-split"]) expect(rule(sel), sel).toContain("align-items: center")
+    // F: the closing call is one head row, the actions at the right, on the row's middle
+    expect(rule(".close-grid")).toContain("align-items: center")
+    expect(rule(".close-actions")).toContain("justify-content: flex-end")
+    expect(rule(".close-vis")).toContain("grid-column: 1 / -1")
+  })
+
+  it("give the two install cards of the second row the same height (chief, 2026-12-26)", () => {
+    expect(rule(".ways")).toContain("align-items: stretch")
+  })
+
+  it("keep each home install line on one row on a phone: it scrolls in its terminal, never breaks inside a word", () => {
+    expect(readFileSync("components/site/pages/home.tsx", "utf8")).toContain('<pre id="build-cmd" className="nowrap" tabIndex={0}>')
+    expect(rule(".win pre.nowrap")).toContain("white-space: pre")
+  })
+
+  it("box the header tools, each with a tooltip on hover and on keyboard focus", () => {
+    const chrome = readFileSync("components/site/chrome.tsx", "utf8")
+    expect(chrome).toMatch(/<div className="head-tools">[\s\S]*<LangLink[\s\S]*<ThemeButton[\s\S]*aria-label="GitHub" data-tip="GitHub"[\s\S]*<\/div>/)
+    expect(rule(".head-tools")).toContain("border: 1px solid var(--border-strong)")
+    expect(rule(".head-tools [data-tip]:focus-visible::after")).toContain("opacity: 1")
+    expect(css).toMatch(/@media \(hover: hover\) \{\s*\.head-tools \[data-tip\]:hover::after \{\s*opacity: 1;/)
+  })
+
   it("animate no h1: the heading is the LCP text and stands from the first frame", () => {
     // A rule that moves or fades an h1 (by tag, by its .t-display class, or by its hero's text column) brings LCP back
     // to the end of the animation on a phone.

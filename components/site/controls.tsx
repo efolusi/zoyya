@@ -126,7 +126,7 @@ export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: stri
   const { theme, toggleTheme } = useTheme()
   const dark = theme === "dark"
   return (
-    <button className="icon-btn theme-btn" type="button" aria-label={dark ? toLight : toDark} onClick={toggleTheme}>
+    <button className="icon-btn theme-btn" type="button" aria-label={dark ? toLight : toDark} data-tip={dark ? toLight : toDark} onClick={toggleTheme}>
       <I name={dark ? "sun" : "moon"} size={20} />
     </button>
   )

@@ -74,7 +74,7 @@ describe("every page", () => {
   })
 
   it("names every control and landmark in the language of the page", () => {
-    const SAME = new Set(["Menu", "zoyya --help", "Terminal"])
+    const SAME = new Set(["Menu", "zoyya --help", "Terminal", "GitHub"])
     for (const p of SITE.filter((q) => q.lang === "id")) {
       const en = new Set(attrs(page("en", p.page).html, "aria-label"))
       for (const label of attrs(p.html, "aria-label")) if (!SAME.has(label)) expect(en.has(label), `${p.path}: ${label}`).toBe(false)

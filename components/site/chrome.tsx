@@ -50,7 +50,14 @@ function LangLink({ lang, page, header = false }: { lang: Lang; page: Page; head
       </a>
     )
   return (
-    <a className="icon-btn lang hide-s" href={pathOf(other, page)} hrefLang={other} lang={other} aria-label={`${other.toUpperCase()}, ${name}`}>
+    <a
+      className="icon-btn lang hide-s"
+      href={pathOf(other, page)}
+      hrefLang={other}
+      lang={other}
+      aria-label={`${name} (${other.toUpperCase()})`}
+      data-tip={name}
+    >
       <I name="globe" size={16} />
       {other.toUpperCase()}
     </a>
@@ -70,12 +77,14 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
           <NavLinks lang={lang} page={page} />
         </nav>
         <div className="head-actions">
-          <LangLink lang={lang} page={page} header />
-          <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
-          <Button href={REPO_URL} variant="secondary" size="md" className="btn btn-m btn-secondary hide-s">
-            <I name="github" size={16} />
-            GitHub
-          </Button>
+          {/* the header tools, boxed: language, theme, GitHub; each 44 px with a tooltip that says its name */}
+          <div className="head-tools">
+            <LangLink lang={lang} page={page} header />
+            <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
+            <a className="icon-btn hide-s" href={REPO_URL} aria-label="GitHub" data-tip="GitHub">
+              <I name="github" size={20} />
+            </a>
+          </div>
           <Button href={pathOf(lang, "download")} variant="primary" size="md" className="btn btn-m btn-primary hide-s">
             <I name="download" size={16} />
             {t("Get Zoyya", "Dapatkan Zoyya")}
