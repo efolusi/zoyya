@@ -126,30 +126,9 @@ export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: stri
   const { theme, toggleTheme } = useTheme()
   const dark = theme === "dark"
   return (
-    <button className="icon-btn theme-btn" type="button" aria-label={dark ? toLight : toDark} data-tip={dark ? toLight : toDark} onClick={toggleTheme}>
+    <button className="tool tool-icon theme-btn" type="button" aria-label={dark ? toLight : toDark} title={dark ? toLight : toDark} onClick={toggleTheme}>
       <I name={dark ? "sun" : "moon"} size={20} />
     </button>
-  )
-}
-
-/**
- * The boxed header tools. Escape hides their tooltips until the pointer or the focus leaves the box (WCAG 1.4.13).
- */
-export function HeadTools({ children }: { children: React.ReactNode }) {
-  const [hidden, setHidden] = useState(false)
-  useEffect(() => {
-    if (hidden) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setHidden(true)
-    }
-    document.addEventListener("keydown", onKey)
-    return () => document.removeEventListener("keydown", onKey)
-  }, [hidden])
-  const show = () => setHidden(false)
-  return (
-    <div className="head-tools" data-tips={hidden ? "off" : undefined} onMouseLeave={show} onBlur={show}>
-      {children}
-    </div>
   )
 }
 

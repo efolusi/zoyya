@@ -118,13 +118,14 @@ describe("the site's stylesheets", () => {
     expect(rule(".win pre.nowrap")).toContain("white-space: pre")
   })
 
-  it("box the header tools, each with a tooltip on hover and on keyboard focus", () => {
+  it("draw the header tools as Meridian's SiteHeaderTools: language, theme, GitHub, primary; each boxed, 44 px", () => {
     const chrome = readFileSync("components/site/chrome.tsx", "utf8")
-    expect(chrome).toMatch(/<HeadTools>[\s\S]*<LangLink[\s\S]*<ThemeButton[\s\S]*aria-label="GitHub" data-tip="GitHub"[\s\S]*<\/HeadTools>/)
-    expect(rulesFor('.head-tools[data-tips="off"] [data-tip]::after')).toContain("visibility: hidden")
-    expect(rule(".head-tools")).toContain("border: 1px solid var(--border-strong)")
-    expect(rule(".head-tools [data-tip]:focus-visible::after")).toContain("opacity: 1")
-    expect(css).toMatch(/@media \(hover: hover\) \{\s*\.head-tools \[data-tip\]:hover::after \{\s*opacity: 1;/)
+    expect(chrome).toMatch(/<div className="head-tools">\s*<LangLink[^>]*\/>\s*<ThemeButton[^>]*\/>\s*<a className="tool tool-icon hide-s" href=\{REPO_URL\} aria-label="GitHub" title="GitHub">[\s\S]*?<\/a>\s*<Button[^>]*variant="primary"/)
+    const tool = rulesFor(".head-tools .tool")
+    for (const v of ["height: var(--tap-min)", "border: 1px solid var(--border-strong)", "border-radius: var(--radius-md)"]) expect(tool, v).toContain(v)
+    expect(rulesFor(".head-tools .tool-icon")).toContain("width: var(--tap-min)")
+    expect(rulesFor(".head-tools .btn.tool-primary")).toContain("height: var(--tap-min)")
+    expect(rulesFor(".head-tools")).toContain("gap: var(--space-2)")
   })
 
   it("animate no h1: the heading is the LCP text and stands from the first frame", () => {

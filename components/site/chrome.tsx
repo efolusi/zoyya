@@ -1,6 +1,6 @@
 import { Button } from "@efolusi/meridian/forms/Button.js"
 import type { ReactNode } from "react"
-import { FlowReplay, HeadTools, MobileMenu, Moments, ThemeButton } from "./controls"
+import { FlowReplay, MobileMenu, Moments, ThemeButton } from "./controls"
 import { I } from "./icon"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
@@ -51,15 +51,15 @@ function LangLink({ lang, page, header = false }: { lang: Lang; page: Page; head
     )
   return (
     <a
-      className="icon-btn lang hide-s"
+      className="tool tool-lang hide-s"
       href={pathOf(other, page)}
       hrefLang={other}
       lang={other}
       aria-label={`${name} (${other.toUpperCase()})`}
-      data-tip={name}
+      title={name}
     >
-      <I name="globe" size={16} />
-      {other.toUpperCase()}
+      <I name="globe" size={20} />
+      <span aria-hidden="true">{other.toUpperCase()}</span>
     </a>
   )
 }
@@ -77,18 +77,19 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
           <NavLinks lang={lang} page={page} />
         </nav>
         <div className="head-actions">
-          {/* the header tools, boxed: language, theme, GitHub; each 44 px with a tooltip that says its name */}
-          <HeadTools>
+          {/* the header tools in the order and form of Meridian's SiteHeaderTools (2.21.0): language, theme, GitHub, then
+              the primary action; each boxed and 44 px, with its name as the tooltip */}
+          <div className="head-tools">
             <LangLink lang={lang} page={page} header />
             <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
-            <a className="icon-btn hide-s" href={REPO_URL} aria-label="GitHub" data-tip="GitHub">
+            <a className="tool tool-icon hide-s" href={REPO_URL} aria-label="GitHub" title="GitHub">
               <I name="github" size={20} />
             </a>
-          </HeadTools>
-          <Button href={pathOf(lang, "download")} variant="primary" size="md" className="btn btn-m btn-primary hide-s">
-            <I name="download" size={16} />
-            {t("Get Zoyya", "Dapatkan Zoyya")}
-          </Button>
+            <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary tool-primary hide-s">
+              <I name="download" size={16} />
+              {t("Get Zoyya", "Dapatkan Zoyya")}
+            </Button>
+          </div>
           <MobileMenu label={t("Menu", "Menu")}>
             <nav aria-label={t("Main", "Utama")}>
               <NavLinks lang={lang} page={page} />

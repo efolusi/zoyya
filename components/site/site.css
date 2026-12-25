@@ -525,85 +525,61 @@ h2 + .t-lead,
     display: flex;
   }
 }
-.icon-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-card);
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: border-color var(--dur-fast);
-}
-.icon-btn.lang {
-  width: auto;
-  gap: 6px;
-  padding: 0 12px;
-  font: 600 var(--text-sm) / 1 var(--font-sans);
-  text-decoration: none;
-}
 @media (hover: hover) {
-  .icon-btn:hover,
   .menu-btn:hover {
     border-color: var(--text-muted);
   }
 }
-/* the header tools stand in one box; inside it the buttons lose their own border */
+/* the header tools, drawn as Meridian's SiteHeaderTools (2.21.0) draws them, so the move to it changes no pixel:
+   each boxed, 44 px high, 8 px apart; the language button shows the code, GitHub and the theme are square */
 .head-tools {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
+  gap: var(--space-2);
+}
+.head-tools .tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  flex: none;
+  box-sizing: border-box;
+  min-width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0 var(--space-2-5);
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  background: var(--surface-card);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans);
+  letter-spacing: var(--tracking-wide);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-enter), color var(--dur-fast) var(--ease-enter);
 }
-.head-tools .icon-btn {
-  position: relative;
-  border-color: transparent;
-  border-radius: 12px;
-  background: none;
+.head-tools .tool-icon {
+  width: var(--tap-min);
+  padding: 0;
 }
 @media (hover: hover) {
-  .head-tools .icon-btn:hover {
-    border-color: transparent;
+  .head-tools .tool:hover {
     background: var(--surface-sunken);
+    color: var(--text-primary);
   }
 }
-/* a tooltip with the control's name, under it, on hover and on keyboard focus */
-.head-tools [data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  z-index: 30;
-  translate: -50% 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--text-primary);
-  color: var(--surface-page);
-  font: 500 var(--text-sm) / 1.2 var(--font-sans);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
+.head-tools .tool:active {
+  background: var(--state-pressed);
+  color: var(--text-primary);
 }
-.head-tools [data-tip]:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-}
-@media (hover: hover) {
-  .head-tools [data-tip]:hover::after {
-    opacity: 1;
-    visibility: visible;
+@media (prefers-reduced-motion: reduce) {
+  .head-tools .tool {
+    transition: none;
   }
 }
-.head-tools[data-tips="off"] [data-tip]::after {
-  opacity: 0;
-  visibility: hidden;
+.head-tools .btn.tool-primary {
+  flex: none;
+  height: var(--tap-min);
+  min-height: var(--tap-min);
 }
 
 /* footer */

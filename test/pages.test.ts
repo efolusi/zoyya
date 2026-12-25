@@ -100,7 +100,7 @@ describe("every page", () => {
 
   it("has the theme switch and the phone menu as buttons with a name, the menu tied to its panel", () => {
     for (const p of SITE) {
-      expect(p.html).toMatch(/<button class="icon-btn theme-btn" type="button" aria-label="[^"]+"/)
+      expect(p.html).toMatch(/<button class="tool tool-icon theme-btn" type="button" aria-label="[^"]+" title="[^"]+"/)
       expect(p.html).toMatch(/<button class="menu-btn" id="menu" type="button" aria-label="[^"]+" aria-expanded="false" aria-controls="mnav"/)
       expect(p.html).toMatch(/<div class="mnav" id="mnav" hidden="">/)
     }
