@@ -36,10 +36,17 @@ describe("the headers rule", () => {
       "X-Frame-Options": "DENY",
       "Referrer-Policy": "strict-origin-when-cross-origin",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-      "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
       "Cross-Origin-Opener-Policy": "same-origin",
     })
     expect(SECURITY_HEADERS).toHaveLength(7)
+  })
+
+  it("sends HSTS with the value of the efolusi.com zone: one year, subdomains, no preload", () => {
+    // hosting.md sets HSTS once for every efolusi.com host; the Worker must not send a second value.
+    const hsts = SECURITY_HEADERS.find((h) => h.key === "Strict-Transport-Security")?.value
+    expect(hsts).toBe("max-age=31536000; includeSubDomains")
+    expect(hsts).not.toMatch(/preload/i)
   })
 
   it("sends no header twice", () => {
