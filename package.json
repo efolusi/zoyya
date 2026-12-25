@@ -20,13 +20,13 @@
   },
   "dependencies": {
     "@efolusi/meridian": "2.18.0",
-    "next": "16.5.3",
+    "next": "16.4.6",
     "react": "19.2.1",
     "react-dom": "19.2.1"
   },
   "devDependencies": {
-    "@next/eslint-plugin-next": "16.5.3",
-    "@opennextjs/cloudflare": "1.21.2",
+    "@next/eslint-plugin-next": "16.4.6",
+    "@opennextjs/cloudflare": "1.20.19",
     "@types/node": "22.0.0",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
