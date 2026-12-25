@@ -162,7 +162,7 @@ describe("the copy", () => {
       "Blocking", // the row of the comparison; zoyya's cell names the CLI's silent-deny and rule decisions
       "protected", // the name of a tier, printed by the CLI
       "It changes a protected target.", // the CLI's tier sentence
-      "It turns off a check of zoyya. It needs a person's yes.", // ditto
+      "It turns off a check of Zoyya. It needs a person's yes.", // ditto
       "safety", // the name of a tier
       "block-all", // the name of a mode, printed by the CLI
       "block it and log it", // the silent-deny mode, the CLI's own words

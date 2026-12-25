@@ -91,7 +91,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "Zoyya security: an agent can help, never loosen": [CHANGE_TIER, PERSON_TIER],
   "zoyyad checks it for each call, against a caller it reads from the kernel.": [README("It checks the tier of each request itself, from the caller it reads and the tier table.")],
   "It can be undone, or it only tightens.": [CHANGE_TIER],
-  "It turns off a check of zoyya.": [HELP("It turns off a check of zoyya. It needs a person's yes.")],
+  "It turns off a check of Zoyya.": [HELP("It turns off a check of Zoyya. It needs a person's yes.")],
   "zoyyad reads the caller's account and process from the kernel, never from the request.": [
     README("It reads the caller's account and process from the kernel, never from the request."),
   ],
