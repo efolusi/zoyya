@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: sgnd/zoyya
-          ref: f12a4313ac647da9409edfebc25e5cd721a29cf3
+          ref: 5ce7080b4c467e80657d2913c327246b93f68390
           path: zoyya-cli
           persist-credentials: false
       - run: pnpm test

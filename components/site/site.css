@@ -1988,7 +1988,7 @@ h2 + .t-lead,
   .chip {
     display: none;
   }
-  /* the two Coming soon labels stay on the picture, small, one line each */
+  /* the Coming soon label stays on the picture, small, on one line */
   .chip.has-soon {
     display: inline-flex;
     flex-direction: row;

@@ -87,8 +87,8 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("Blocking", "Pemblokiran")}</th>
                   <td className="z">
-                    {t("Sees and records every connection", "Melihat dan mencatat setiap sambungan")}
-                    {soon(t(`Blocking: ${SOON.en}`, `Pemblokiran: ${SOON.id}`))}
+                    {t("Allows or denies each connection by your rules", "Mengizinkan atau menolak setiap sambungan lewat aturan Anda")}
+                    {soon(t(`Asking you: ${SOON.en}`, `Bertanya kepada Anda: ${SOON.id}`))}
                   </td>
                   <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
                   <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
@@ -104,8 +104,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("Rules", "Aturan")}</th>
                   <td className="z">
-                    {t("One text file, rules.toml, fit for git", "Satu file teks, rules.toml, cocok untuk git")}
-                    {soon()}
+                    {t("One text file, rules.toml, fit for git; import from Little Snitch and LuLu", "Satu file teks, rules.toml, cocok untuk git; impor dari Little Snitch dan LuLu")}
                   </td>
                   <td>{t("Rules, profiles and blocklists in the app", "Aturan, profil, dan daftar blokir di aplikasi")}</td>
                   <td>{t("Rules in the app", "Aturan di aplikasi")}</td>

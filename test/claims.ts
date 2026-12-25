@@ -31,6 +31,13 @@ const POLKIT = README("with an admin's password each time")
 const TYPED = README("asks for a typed code instead")
 const AGENT_ABOVE = README("An AI agent among the processes above the caller, and a caller whose processes could not all be looked at, get `NEEDS_PERSON` before any check runs.")
 const PERSON_ONLY = README("A person-tier command (`service stop`, `service uninstall`, a `config set` that loosens) runs only after a person's yes")
+const DECIDED = CHANGELOG("holds each new outgoing TCP, UDP, ICMP and ICMPv6 flow until the rules decide it")
+const DROPPED = README("A flow that a deny or ask rule matches is dropped")
+const NAMES_RULE = CHANGELOG("A denied connection names the rule that denied it and that command.")
+const SILENT_DENY = CHANGELOG("`silent-deny` blocks what no rule allows")
+const BLOCK_ALL = CHANGELOG("`block-all` blocks everything but DNS and localhost, also what a rule allows.")
+const ROLLBACK = CHANGELOG("unless the same command confirms it within 60 seconds")
+const EXPORT_NEW = README("Writes the rules of this computer to a new file")
 
 export const CLAIMS: Record<string, readonly Source[]> = {
   // home
@@ -120,7 +127,6 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   // home, compare, security
   "A log that prunes itself": [PRUNE],
   "zoyyad prunes the log at start and every 5 minutes, by your retention setting (default 30 days) and a 1 GiB cap.": [PRUNE, RETENTION, CAP],
-  "Sees and records every connection": [SENSOR, LOG_ROW],
   "Stopping or removing the service, or a setting that loosens, needs an admin's password through polkit, or a code typed at the terminal where polkit cannot ask.": [PERSON_ONLY, POLKIT, TYPED],
   "A caller with an AI agent above it is refused before any check runs.": [AGENT_ABOVE],
   "A setting that zoyya does not apply yet is marked not in force, and config set refuses it, so nothing is stored that does nothing.": [
@@ -131,6 +137,23 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal.": [
     HELP("zoyyad asks the person to confirm it each time: an admin's password in polkit's prompt, or a code typed on the terminal."),
   ],
+  // blocking, the rule commands, export and import
+  "Rules in one file you can read decide each connection.": [README("in one `rules.toml` file"), DECIDED],
+  "Spotify denied by a rule": [DROPPED, NAMES_RULE],
+  "The zoyya promise: every program, every host, every port, written down and decided by your rules.": [SENSOR, LOG_ROW, DECIDED],
+  "allow, deny, ask, hide or notify, with an end time when you want one: 5m, 2h or 1d12h.": [
+    { file: "internal/rules/types.go", text: 'var actionNames = [...]string{"", "allow", "deny", "ask", "hide", "notify"}' },
+    README("`--expires 5m` (or `2h`, `1d12h`"),
+  ],
+  "A denied connection names the rule that denied it.": [NAMES_RULE],
+  "zoyya export writes your rules to a new file.": [EXPORT_NEW, CHANGELOG("export writes your rules to a new file")],
+  "block it and log it": [{ file: "internal/config/help.go", text: "block it and log it" }],
+  "block everything but DNS and localhost; goes back to the mode before after 60 seconds unless you confirm": [BLOCK_ALL, ROLLBACK],
+  "Allows or denies each connection by your rules": [DECIDED, DROPPED, SILENT_DENY],
+  "Blocks what no rule allows.": [SILENT_DENY],
+  "block-all blocks everything but DNS and localhost, and goes back to the mode before after 60 seconds unless the same command confirms it.": [BLOCK_ALL, ROLLBACK],
+  "Writes your rules to a new file.": [EXPORT_NEW],
+  "It never writes over a file.": [README("It never writes over a file.")],
 }
 
 /** Sentences that use one of the words but claim nothing zoyya does today, each with the reason. */
@@ -138,9 +161,11 @@ export const NOT_CLAIMS: Record<string, string> = {
   "Which systems does zoyya run on?": "a question",
   "Rules, profiles and blocklists in the app": "a fact of Little Snitch",
   "Allows or denies each connection": "a fact of Little Snitch and LuLu",
-  "Blocking": "the name of a row of the comparison; zoyya's cell says Coming soon",
+  "Blocking": "the name of a row of the comparison",
   "read": "the name of a tier",
   "Build zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.": "the licence, not a function",
   "silent-allow": "the name of a mode, printed by the command line",
+  "silent-deny": "the name of a mode, printed by the command line",
+  "block-all": "the name of a mode, printed by the command line",
   "Denied, failed": "the meaning of an exit code",
 }

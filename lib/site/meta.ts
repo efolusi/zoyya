@@ -8,12 +8,12 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
     en: {
       title: "zoyya: the per-program firewall for you and your AI agents",
       description:
-        "See which program talks to which host, and allow, deny or ask for each one. Open source, from the command line, for your own computer and the agents you run on it.",
+        "See which program talks to which host, and allow or deny each one by your rules. Open source, from the command line, for your own computer and the agents you run on it.",
     },
     id: {
       title: "zoyya: firewall per program untuk Anda dan agen AI Anda",
       description:
-        "Lihat program mana yang berbicara dengan host mana, lalu izinkan, tolak, atau minta ditanya. Sumber terbuka, dari baris perintah, untuk komputer Anda sendiri.",
+        "Lihat program mana yang berbicara dengan host mana, lalu izinkan atau tolak masing-masing lewat aturan Anda. Sumber terbuka, dari baris perintah, untuk komputer Anda sendiri.",
     },
   },
   pricing: {
@@ -61,11 +61,11 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
   download: {
     en: {
       title: "Get zoyya: the per-program firewall from the command line",
-      description: "Build the zoyya command line and its service from source. Packages for Homebrew, Linux and Windows, and the apps: Coming soon.",
+      description: "Install the zoyya command line on Linux from a deb or rpm package, for amd64 or arm64, or build it from source. macOS, Windows and the apps: Coming soon.",
     },
     id: {
       title: "Dapatkan zoyya: firewall per program dari baris perintah",
-      description: "Bangun baris perintah zoyya dan layanannya dari kode sumber. Paket untuk Homebrew, Linux, dan Windows, serta aplikasinya: Segera hadir.",
+      description: "Pasang baris perintah zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64, atau bangun dari kode sumber. macOS, Windows, dan aplikasinya: Segera hadir.",
     },
   },
 }

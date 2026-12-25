@@ -5,7 +5,7 @@ import { Brand, Btn, Ready, Soon, Win } from "../parts"
 import { InstallTabs } from "../install-tabs"
 import { fileOf } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
-import { RELEASE_DOWNLOAD as RELEASE, RELEASE_TAG, RELEASE_URL, REPO_URL } from "@/lib/addresses"
+import { RELEASE_DOWNLOAD as RELEASE, RELEASE_URL, REPO_URL } from "@/lib/addresses"
 
 const DEB = fileOf("deb", "amd64")
 
@@ -25,7 +25,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
             </p>
             <div className="actions enter">
               <Btn href={RELEASE_URL} icon="download" kind="primary">
-                {t(`Download ${RELEASE_TAG}`, `Unduh ${RELEASE_TAG}`)}
+                {t("Download the Linux packages", "Unduh paket Linux")}
               </Btn>
               <Btn href={REPO_URL} icon="github" kind="secondary">
                 {t("View the source", "Lihat kode sumber")}
