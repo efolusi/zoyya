@@ -52,7 +52,7 @@ export const TODAY = [
     "Adds a rule and prints the command that removes it again. rule edit and rule remove print their undo the same way.",
     "Menambahkan aturan dan mencetak perintah yang menghapusnya lagi. rule edit dan rule remove mencetak pembatalannya dengan cara yang sama.",
   ],
-  ["zoyya rule list", "The rules in the order in which they win.", "Aturan dalam urutan kemenangannya."],
+  ["zoyya rule list", "The rules in the order in which they win.", "Aturan, dari yang menang lebih dulu."],
   [
     "zoyya rule check",
     "What can be tidied in the rules in force, such as a rule whose end time passed.",

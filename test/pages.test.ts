@@ -188,6 +188,26 @@ describe("the copy", () => {
   })
 })
 
+describe("the install blocks", () => {
+  it("check the sum before any apt or dnf install", () => {
+    // A block that installs a package someone downloaded must verify it first, as the Download page does.
+    const blocks = SITE.flatMap((p) => [...p.html.matchAll(/<pre\b[\s\S]*?<\/pre>/g)].map((m) => [p.path, textOf(m[0])] as const))
+    const installs = blocks.filter(([, text]) => /\b(apt|dnf) install\b/.test(text))
+    expect(installs.length).toBeGreaterThan(0)
+    for (const [path, text] of installs) {
+      const at = text.search(/\b(apt|dnf) install\b/)
+      expect(text.slice(0, at), `${path}: ${text}`).toMatch(/sha256sum -c/)
+    }
+  })
+
+  it("check where the home package was built before it is installed", () => {
+    const pre = elementsWith(page("en", "home").html, "id").find((e) => e.value === "build-cmd")!.inner
+    const text = textOf(pre)
+    expect(text.indexOf("gh attestation verify")).toBeGreaterThan(-1)
+    expect(text.indexOf("gh attestation verify")).toBeLessThan(text.indexOf("apt install"))
+  })
+})
+
 describe("what the pages say zoyya does", () => {
   // The words of a claim. A sentence with one of them, outside a block labelled Coming soon, outside a code
   // block and outside a link, is a claim about the command line as it is: test/claims.ts lists each with the
