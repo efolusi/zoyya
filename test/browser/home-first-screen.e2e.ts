@@ -102,19 +102,22 @@ describe("the header", () => {
   })
 })
 
-// WCAG 1.4.13: a tooltip that shows on hover can be dismissed without moving the pointer.
+// WCAG 1.4.13: a tooltip that shows on hover or focus can be dismissed without moving the pointer or the focus.
 describe("the header tooltips", () => {
-  it("show on hover and go on Escape", async () => {
+  it("show on keyboard focus and go on Escape", async () => {
     const tab = await chrome.open(SITE + pathOf("en", "home"), { width: 1440, theme: "light" })
     try {
       const tip = `getComputedStyle(document.querySelector('.head-tools a[data-tip="GitHub"]'), '::after').visibility`
-      const at = await tab.ev<{ x: number; y: number }>(`(() => { const r = document.querySelector('.head-tools a[data-tip="GitHub"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
-      await tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: at.x, y: at.y })
+      // a key press first, so the focus that follows is keyboard focus (:focus-visible), as a Tab gives
+      await tab.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 })
+      await tab.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 })
+      await tab.ev(`document.querySelector('.head-tools a[data-tip="GitHub"]').focus()`)
       expect(await tab.ev<string>(tip)).toBe("visible")
-      await tab.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
-      await tab.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
+      // Escape again until the page has hydrated and its key handler runs, at most about a second
       let after = ""
       for (let i = 0; i < 20 && after !== "hidden"; i++) {
+        await tab.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
+        await tab.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
         after = await tab.ev<string>(tip)
         if (after !== "hidden") await new Promise((r) => setTimeout(r, 50))
       }
