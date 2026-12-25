@@ -6,6 +6,15 @@ const css = readFileSync("components/site/site.css", "utf8")
 // Comments may name what a sheet leaves out; only the rules are read.
 const globals = readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
 
+/** The bodies of every rule outside a media query whose selector list holds `selector`, joined. */
+function rulesFor(selector: string): string {
+  const flat = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")
+  return [...flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, sel]) => sel.split(",").map((s) => s.trim()).includes(selector))
+    .map(([, , body]) => body)
+    .join("\n")
+}
+
 /** The body of the first rule whose selector is exactly `selector`, inside an optional media query. */
 function rule(selector: string, media?: string): string {
   const source = media ? (css.split(`@media ${media} {`)[1] ?? "") : css
@@ -93,7 +102,7 @@ describe("the site's stylesheets", () => {
     expect(rule(".when-copy")).toContain("grid-column: 1 / -1")
     expect(rule(".when-list")).toContain("grid-column: 1 / -1")
     // B: text shorter than its picture stands at the picture's middle
-    for (const sel of [".split", ".agents .grid", ".lic,\n.limits,\n.docs-split"]) expect(rule(sel), sel).toContain("align-items: center")
+    for (const sel of [".split", ".agents .grid", ".lic", ".limits", ".docs-split"]) expect(rulesFor(sel), sel).toContain("align-items: center")
     // F: the closing call is one head row, the actions at the right, on the row's middle
     expect(rule(".close-grid")).toContain("align-items: center")
     expect(rule(".close-actions")).toContain("justify-content: flex-end")
@@ -111,7 +120,8 @@ describe("the site's stylesheets", () => {
 
   it("box the header tools, each with a tooltip on hover and on keyboard focus", () => {
     const chrome = readFileSync("components/site/chrome.tsx", "utf8")
-    expect(chrome).toMatch(/<div className="head-tools">[\s\S]*<LangLink[\s\S]*<ThemeButton[\s\S]*aria-label="GitHub" data-tip="GitHub"[\s\S]*<\/div>/)
+    expect(chrome).toMatch(/<HeadTools>[\s\S]*<LangLink[\s\S]*<ThemeButton[\s\S]*aria-label="GitHub" data-tip="GitHub"[\s\S]*<\/HeadTools>/)
+    expect(rulesFor('.head-tools[data-tips="off"] [data-tip]::after')).toContain("visibility: hidden")
     expect(rule(".head-tools")).toContain("border: 1px solid var(--border-strong)")
     expect(rule(".head-tools [data-tip]:focus-visible::after")).toContain("opacity: 1")
     expect(css).toMatch(/@media \(hover: hover\) \{\s*\.head-tools \[data-tip\]:hover::after \{\s*opacity: 1;/)

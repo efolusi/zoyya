@@ -133,6 +133,27 @@ export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: stri
 }
 
 /**
+ * The boxed header tools. Escape hides their tooltips until the pointer or the focus leaves the box (WCAG 1.4.13).
+ */
+export function HeadTools({ children }: { children: React.ReactNode }) {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    if (hidden) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setHidden(true)
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [hidden])
+  const show = () => setHidden(false)
+  return (
+    <div className="head-tools" data-tips={hidden ? "off" : undefined} onMouseLeave={show} onBlur={show}>
+      {children}
+    </div>
+  )
+}
+
+/**
  * The phone menu: the button and the panel it opens. Escape closes it and gives the focus back to the
  * button; so does a click outside it.
  */

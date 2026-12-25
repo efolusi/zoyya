@@ -601,6 +601,10 @@ h2 + .t-lead,
     visibility: visible;
   }
 }
+.head-tools[data-tips="off"] [data-tip]::after {
+  opacity: 0;
+  visibility: hidden;
+}
 
 /* footer */
 .site-footer {

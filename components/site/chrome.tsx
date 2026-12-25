@@ -1,6 +1,6 @@
 import { Button } from "@efolusi/meridian/forms/Button.js"
 import type { ReactNode } from "react"
-import { FlowReplay, MobileMenu, Moments, ThemeButton } from "./controls"
+import { FlowReplay, HeadTools, MobileMenu, Moments, ThemeButton } from "./controls"
 import { I } from "./icon"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
@@ -78,13 +78,13 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
         </nav>
         <div className="head-actions">
           {/* the header tools, boxed: language, theme, GitHub; each 44 px with a tooltip that says its name */}
-          <div className="head-tools">
+          <HeadTools>
             <LangLink lang={lang} page={page} header />
             <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
             <a className="icon-btn hide-s" href={REPO_URL} aria-label="GitHub" data-tip="GitHub">
               <I name="github" size={20} />
             </a>
-          </div>
+          </HeadTools>
           <Button href={pathOf(lang, "download")} variant="primary" size="md" className="btn btn-m btn-primary hide-s">
             <I name="download" size={16} />
             {t("Get Zoyya", "Dapatkan Zoyya")}
