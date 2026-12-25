@@ -189,23 +189,28 @@ describe("the copy", () => {
 })
 
 describe("the install blocks", () => {
-  it("check the sum before any apt or dnf install", () => {
-    // A block that installs a package someone downloaded must verify it first, as the Download page does.
-    const blocks = SITE.flatMap((p) => [...p.html.matchAll(/<pre\b[\s\S]*?<\/pre>/g)].map((m) => [p.path, textOf(m[0])] as const))
-    const installs = blocks.filter(([, text]) => /\b(apt|dnf) install\b/.test(text))
-    expect(installs.length).toBeGreaterThan(0)
-    for (const [path, text] of installs) {
-      const at = text.search(/\b(apt|dnf) install\b/)
-      expect(text.slice(0, at), `${path}: ${text}`).toMatch(/sha256sum -c/)
+  // A block that installs a package must check its sum and where it was built first, on every page.
+  const blocks = SITE.flatMap((p) => [...p.html.matchAll(/<pre\b[\s\S]*?<\/pre>/g)].map((m) => [p.path, textOf(m[0])] as const))
+  const installs = blocks.filter(([, text]) => /\b(apt|dnf) install\b|\bservice install\b/.test(text) && /\bcurl\b/.test(text))
+
+  it("are found on home and download", () => {
+    const paths = new Set(installs.map(([path]) => path))
+    for (const lang of LANGS) {
+      expect(paths, lang).toContain(pathOf(lang, "home"))
+      expect(paths, lang).toContain(pathOf(lang, "download"))
     }
   })
 
-  it("check where the home package was built before it is installed", () => {
-    const pre = elementsWith(page("en", "home").html, "id").find((e) => e.value === "build-cmd")!.inner
-    const text = textOf(pre)
-    expect(text.indexOf("gh attestation verify")).toBeGreaterThan(-1)
-    expect(text.indexOf("gh attestation verify")).toBeLessThan(text.indexOf("apt install"))
-  })
+  it.each(["sha256sum -c", "gh attestation verify", "--signer-workflow sgnd/zoyya/.github/workflows/release.yml"])(
+    "run %s before they install",
+    (step) => {
+      for (const [path, text] of installs) {
+        const at = text.search(/\b(apt|dnf) install\b|\btar -xzf\b/)
+        expect(at, `${path}: ${text}`).toBeGreaterThan(-1)
+        expect(text.slice(0, at), `${path}: ${text}`).toContain(step)
+      }
+    },
+  )
 })
 
 describe("what the pages say zoyya does", () => {

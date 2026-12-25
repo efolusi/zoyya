@@ -4,10 +4,8 @@ import { I } from "../icon"
 import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { homeHelp, OUTPUT } from "@/lib/cli/table"
-import { RELEASE_DOWNLOAD, REPO_URL } from "@/lib/addresses"
-import { fileOf } from "@/lib/install"
-
-const DEB = fileOf("deb", "amd64")
+import { REPO_URL } from "@/lib/addresses"
+import { linesOf } from "@/lib/install"
 import { BrandMark } from "@/components/shared/brand-mark"
 
 /**
@@ -712,11 +710,12 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="close-vis">
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
               <pre id="build-cmd">
-                <span className="p">$</span> curl -LO &quot;{RELEASE_DOWNLOAD}/{"{"}SHA256SUMS,{DEB}{"}"}&quot;{"\n"}
-                <span className="p">$</span> sha256sum -c --ignore-missing SHA256SUMS{"\n"}
-                <span className="p">$</span> gh attestation verify {DEB} --repo sgnd/zoyya{"\n"}
-                <span className="p">$</span> sudo apt install ./{DEB}{"\n"}
-                <span className="p">$</span> sudo zoyya service install
+                {linesOf("deb", "amd64").map((line, n, all) => (
+                  <span key={n}>
+                    <span className="p">$</span> {line}
+                    {n < all.length - 1 ? "\n" : null}
+                  </span>
+                ))}
               </pre>
             </Win>
             <div className="pic">

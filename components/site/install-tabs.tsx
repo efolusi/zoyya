@@ -99,10 +99,10 @@ export function InstallTabs({ lang }: { lang: Lang }) {
       <div role="tabpanel" id="install-panel" aria-labelledby={`install-tab-${kind}`}>
         <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="pkg-cmd">
           <pre id="pkg-cmd" className="nowrap" tabIndex={0} aria-label={`${names[kind]}, ${arch}`} data-kind={kind} data-arch={arch}>
-            {linesOf(kind, arch).map((line, n) => (
+            {linesOf(kind, arch).map((line, n, all) => (
               <span key={n}>
                 <span className="p">$</span> {line}
-                {n < 3 ? "\n" : null}
+                {n < all.length - 1 ? "\n" : null}
               </span>
             ))}
           </pre>

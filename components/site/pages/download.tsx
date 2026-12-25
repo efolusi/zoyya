@@ -3,7 +3,7 @@ import { tr } from "../chrome"
 import { I } from "../icon"
 import { Brand, Btn, Ready, Soon, Win } from "../parts"
 import { InstallTabs } from "../install-tabs"
-import { fileOf } from "@/lib/install"
+import { fileOf, SIGNER_WORKFLOW } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
 import { RELEASE_DOWNLOAD as RELEASE, RELEASE_URL, REPO_URL } from "@/lib/addresses"
 
@@ -134,7 +134,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 <span className="p">$</span> curl -LO $R/<span className="fn">{DEB}</span>{"\n"}
                 <span className="p">$</span> sha256sum -c --ignore-missing SHA256SUMS{"\n"}
                 <span className="p">$</span> gh attestation verify <span className="fn">{DEB}</span> --repo sgnd/zoyya \{"\n"}
-                {"    "}--signer-workflow sgnd/zoyya/.github/workflows/release.yml{"\n"}
+                {"    "}--signer-workflow {SIGNER_WORKFLOW}{"\n"}
                 <span className="c">
                   # {t("on arm64:", "di arm64:")} <span className="fn">{fileOf("deb", "arm64")}</span>
                 </span>
