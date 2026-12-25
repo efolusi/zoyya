@@ -116,7 +116,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
     README("gives a fix for each fault and lists what the sensor found on Linux"),
   ],
   "Ask any level of Zoyya for its next words with --help.": [HELP("for the next words of a command.")],
-  "The connections zoyya has seen, live.": [README("Lists the connections `zoyyad` recorded"), README("`--follow`")],
+  "The connections Zoyya has seen, live.": [README("Lists the connections `zoyyad` recorded"), README("`--follow`")],
   "The record of every change, every answer of the person check and the reads by AI agents.": [CHANGELOG("a hash-chained audit of every change, every answer of the person check, and the reads by AI agents")],
   "Walks the hash chain of the audit and names the first row that does not fit.": [README("Walks the hash chain of the audit"), README("with the first row that does not")],
   "How long the log keeps connections: 30 days by default.": [RETENTION],
