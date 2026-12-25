@@ -41,13 +41,13 @@ const EXPORT_NEW = README("Writes the rules of this computer to a new file")
 
 export const CLAIMS: Record<string, readonly Source[]> = {
   // home
-  "zoyya sees which program talks to which host and writes each connection down.": [SENSOR, LOG_ROW, README("Host names come from DNS answers only.")],
+  "Zoyya sees which program talks to which host and writes each connection down.": [SENSOR, LOG_ROW, README("Host names come from DNS answers only.")],
   "Sees every outgoing TCP and UDP connect on Linux, from the kernel": [SENSOR, README("On Linux `zoyyad` also runs the sensor: eBPF programs on the cgroup tree")],
   "An agent reads and tightens; only a person loosens": [READ_TIER, CHANGE_TIER, PERSON_TIER],
   "npm to github.com seen, logged": [SENSOR, LOG_ROW],
   "The sensor, in the kernel: the program proven": [PROVEN],
   "One file holds the rules, and every change to it is written down.": [README("in one `rules.toml` file"), AUDIT_FIRST],
-  "The zoyya sensor sees each connection at its source": [SENSOR],
+  "The Zoyya sensor sees each connection at its source": [SENSOR],
   "Small eBPF programs on the kernel's cgroup hooks see every outgoing connect, and zoyyad writes one log row for each.": [SENSOR, LOG_ROW],
   "The program, proven": [PROVEN],
   "A path counts as proven only when the file the kernel ran is the file at that path.": [PROVEN],
@@ -63,7 +63,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   ],
   "An edit that fails its checks changes nothing.": [README("An edit that fails its checks changes nothing.")],
   "let it pass and log it": [{ file: "internal/config/help.go", text: "let it pass and log it" }],
-  "The zoyya audit record keeps every change": [AUDIT_FIRST, README("A change of what is in force that no command makes gets its audit row before it applies")],
+  "The Zoyya audit record keeps every change": [AUDIT_FIRST, README("A change of what is in force that no command makes gets its audit row before it applies")],
   "A change that cannot be recorded is refused, and nothing is written.": [README("a change that cannot be recorded is refused and nothing is written")],
   "zoyyad checks the chain at each start and names the first row that was changed, removed, moved or cut off the end.": [
     README("`zoyyad` runs the same check at start"),
@@ -83,12 +83,12 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "An agent may read.": [READ_TIER],
   "Every command that loosens is for a person only, and no flag opens it for an agent.": [PERSON_TIER, README("a change not known to tighten is person tier")],
   "The sensor runs on Linux 5.9 and later with kernel BTF and cgroup v2.": [README("The sensor needs Linux 5.9 or later (the hook at a socket's close came in 5.9) with kernel BTF, cgroup v2")],
-  "zoyya works from a terminal and keeps its rules in one file.": [README("in one `rules.toml` file")],
+  "Zoyya works from a terminal and keeps its rules in one file.": [README("in one `rules.toml` file")],
   // pricing, compare
   "The Linux sensor and the audit record": [SENSOR, AUDIT_FIRST],
   "You want an agent to see and tighten the rules, and never to loosen them.": [READ_TIER, CHANGE_TIER, PERSON_TIER],
   // security
-  "zoyya security: an agent can help, never loosen": [CHANGE_TIER, PERSON_TIER],
+  "Zoyya security: an agent can help, never loosen": [CHANGE_TIER, PERSON_TIER],
   "zoyyad checks it for each call, against a caller it reads from the kernel.": [README("It checks the tier of each request itself, from the caller it reads and the tier table.")],
   "It can be undone, or it only tightens.": [CHANGE_TIER],
   "It turns off a check of zoyya.": [HELP("It turns off a check of zoyya. It needs a person's yes.")],
@@ -103,7 +103,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   ],
   "Its audit row is on disk before the change applies.": [AUDIT_FIRST],
   "An account that may write the database, which only root may, can rewrite it unseen.": [README("an account that may write the database, which only root may, can add rows with correct hashes")],
-  "A host name needs a lookup zoyya sees": [README("Host names come from DNS answers only.")],
+  "A host name needs a lookup Zoyya sees": [README("Host names come from DNS answers only.")],
   "On a kernel that does not describe btrfs's types, no program on btrfs is proven, and zoyya doctor shows it as a fault with its fix.": [
     README("on a kernel that does not describe them no program on btrfs is proven, and `zoyya doctor` shows that line as a fault with its fix"),
   ],
@@ -115,7 +115,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
     README("`zoyya doctor` checks the socket folder, the daemon, the state folder"),
     README("gives a fix for each fault and lists what the sensor found on Linux"),
   ],
-  "Ask any level of zoyya for its next words with --help.": [HELP("for the next words of a command.")],
+  "Ask any level of Zoyya for its next words with --help.": [HELP("for the next words of a command.")],
   "The connections zoyya has seen, live.": [README("Lists the connections `zoyyad` recorded"), README("`--follow`")],
   "The record of every change, every answer of the person check and the reads by AI agents.": [CHANGELOG("a hash-chained audit of every change, every answer of the person check, and the reads by AI agents")],
   "Walks the hash chain of the audit and names the first row that does not fit.": [README("Walks the hash chain of the audit"), README("with the first row that does not")],
@@ -123,13 +123,13 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "zoyyad prunes at start and every 5 minutes, and keeps the log under 1 GiB.": [PRUNE, CAP],
   "Needs a person's yes: an admin's password through polkit, or a code typed at the terminal where polkit cannot ask.": [PERSON_ONLY, POLKIT, TYPED],
   "A caller with an AI agent above it is refused.": [AGENT_ABOVE],
-  "polkit asks for an admin's password before a change that loosens; without it, zoyya asks for a typed code.": [PERSON_ONLY, POLKIT, TYPED],
+  "polkit asks for an admin's password before a change that loosens; without it, Zoyya asks for a typed code.": [PERSON_ONLY, POLKIT, TYPED],
   // home, compare, security
   "A log that prunes itself": [PRUNE],
   "zoyyad prunes the log at start and every 5 minutes, by your retention setting (default 30 days) and a 1 GiB cap.": [PRUNE, RETENTION, CAP],
   "Stopping or removing the service, or a setting that loosens, needs an admin's password through polkit, or a code typed at the terminal where polkit cannot ask.": [PERSON_ONLY, POLKIT, TYPED],
   "A caller with an AI agent above it is refused before any check runs.": [AGENT_ABOVE],
-  "A setting that zoyya does not apply yet is marked not in force, and config set refuses it, so nothing is stored that does nothing.": [
+  "A setting that Zoyya does not apply yet is marked not in force, and config set refuses it, so nothing is stored that does nothing.": [
     CHANGELOG("**`config set` refuses settings that are not built:**"),
     CHANGELOG("**Stored settings that are not in force are marked:**"),
   ],
@@ -140,7 +140,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   // blocking, the rule commands, export and import
   "Rules in one file you can read decide each connection.": [README("in one `rules.toml` file"), DECIDED],
   "Spotify denied by a rule": [DROPPED, NAMES_RULE],
-  "The zoyya promise: every program, every host, every port, written down and decided by your rules.": [SENSOR, LOG_ROW, DECIDED],
+  "The Zoyya promise: every program, every host, every port, written down and decided by your rules.": [SENSOR, LOG_ROW, DECIDED],
   "allow, deny, ask, hide or notify, with an end time when you want one: 5m, 2h or 1d12h.": [
     { file: "internal/rules/types.go", text: 'var actionNames = [...]string{"", "allow", "deny", "ask", "hide", "notify"}' },
     README("`--expires 5m` (or `2h`, `1d12h`"),
@@ -158,12 +158,12 @@ export const CLAIMS: Record<string, readonly Source[]> = {
 
 /** Sentences that use one of the words but claim nothing zoyya does today, each with the reason. */
 export const NOT_CLAIMS: Record<string, string> = {
-  "Which systems does zoyya run on?": "a question",
+  "Which systems does Zoyya run on?": "a question",
   "Rules, profiles and blocklists in the app": "a fact of Little Snitch",
   "Allows or denies each connection": "a fact of Little Snitch and LuLu",
   "Blocking": "the name of a row of the comparison",
   "read": "the name of a tier",
-  "Build zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.": "the licence, not a function",
+  "Build Zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.": "the licence, not a function",
   "silent-allow": "the name of a mode, printed by the command line",
   "silent-deny": "the name of a mode, printed by the command line",
   "block-all": "the name of a mode, printed by the command line",

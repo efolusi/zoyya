@@ -1,13 +1,13 @@
-# zoyya site
+# Zoyya site
 
-The website of zoyya, the open-source per-program firewall from the command line (https://github.com/sgnd/zoyya).
+The website of Zoyya, the open-source per-program firewall from the command line (https://github.com/sgnd/zoyya).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `zoyya` (`wrangler.jsonc`) on `zoyya.efolusi.com`.
 
 Six pages, in English at the root and in Indonesian under `/id`: the product (`/`), pricing, the comparison with
 Little Snitch and LuLu, security, the docs and the download page (`/pricing`, `/id/pricing` and so on). They are built
 from the approved design of 2026-12-22, on Meridian (pinned exactly in `package.json`).
 
-The site shows zoyya as the product it will ship. What the command line does today is shown as working; every part that
+The site shows Zoyya as the product it will ship. What the command line does today is shown as working; every part that
 is not built yet keeps its place with a "Coming soon" label. Every command, flag and sample output on the site is
 checked against the command line itself (see below).
 

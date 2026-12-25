@@ -3,4 +3,4 @@
  * it reads "Page not found · zoyya" instead of going through the layouts'
  * "%s | zoyya" template.
  */
-export const NOT_FOUND_TITLE = "Page not found · zoyya"
+export const NOT_FOUND_TITLE = "Page not found · Zoyya"

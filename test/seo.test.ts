@@ -15,7 +15,7 @@ describe("the metadata of a page", () => {
       expect(meta.title).toEqual({ absolute: c.title })
       expect(meta.description).toBe(c.description)
       expect(meta.alternates?.canonical).toBe(pathOf(lang, page))
-      expect(meta.openGraph).toMatchObject({ type: "website", locale: lang === "en" ? "en_US" : "id_ID", url: pathOf(lang, page), siteName: "zoyya", title: c.title })
+      expect(meta.openGraph).toMatchObject({ type: "website", locale: lang === "en" ? "en_US" : "id_ID", url: pathOf(lang, page), siteName: "Zoyya", title: c.title })
       expect(meta.twitter).toMatchObject({ card: "summary_large_image", title: c.title })
     }
   })

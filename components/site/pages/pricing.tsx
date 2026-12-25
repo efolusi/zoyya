@@ -12,11 +12,11 @@ export function PricingPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display">{t("zoyya pricing: free on your own computer", "Harga zoyya: gratis di komputer Anda sendiri")}</h1>
+            <h1 className="t-display">{t("Zoyya pricing: free on your own computer", "Harga Zoyya: gratis di komputer Anda sendiri")}</h1>
             <p className="t-lead enter">
               {t(
-                "The command line and its service cost nothing, for any purpose, at home or at work. The apps and zoyya Cloud are the paid plan.",
-                "Baris perintah dan layanannya tidak dipungut biaya, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan zoyya Cloud adalah paket berbayar.",
+                "The command line and its service cost nothing, for any purpose, at home or at work. The apps and Zoyya Cloud are the paid plan.",
+                "Baris perintah dan layanannya tidak dipungut biaya, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan Zoyya Cloud adalah paket berbayar.",
               )}
             </p>
             <div className="badges enter">
@@ -27,8 +27,8 @@ export function PricingPage({ lang }: { lang: Lang }) {
             <Art
               name="pricing"
               label={t(
-                "Three plinths of rising height: the free command line on a laptop, the apps on a laptop on a box, and zoyya Cloud on the highest.",
-                "Tiga alas yang makin tinggi: baris perintah gratis di laptop, aplikasi di laptop di atas kotak, dan zoyya Cloud di alas tertinggi.",
+                "Three plinths of rising height: the free command line on a laptop, the apps on a laptop on a box, and Zoyya Cloud on the highest.",
+                "Tiga alas yang makin tinggi: baris perintah gratis di laptop, aplikasi di laptop di atas kotak, dan Zoyya Cloud di alas tertinggi.",
               )}
             />
           </div>
@@ -38,7 +38,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
       <section className="sec" id="plans">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("The zoyya plans", "Paket zoyya")}</h2>
+            <h2 className="t-h2">{t("The Zoyya plans", "Paket Zoyya")}</h2>
             <p className="t-lead">
               {t(
                 "One engine and one rule file in every plan. A paid plan adds screens, sync and devices, never a rule the free one lacks.",
@@ -62,7 +62,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
               <ul className="list-check">
                 {(
                   [
-                    ["The zoyya command line and zoyyad", "Baris perintah zoyya dan zoyyad"],
+                    ["The Zoyya command line and zoyyad", "Baris perintah Zoyya dan zoyyad"],
                     ["The Linux sensor and the audit record", "Sensor Linux dan catatan audit"],
                     ["Every safety tier, rules and the strict modes", "Setiap tingkat keamanan, aturan, dan mode ketat"],
                     ["Text for you, JSON for your agent", "Teks untuk Anda, JSON untuk agen Anda"],
@@ -76,7 +76,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
               </ul>
               <div className="actions">
                 <Btn href={pathOf(lang, "download")} icon="download" kind="primary">
-                  {t("Get zoyya", "Dapatkan zoyya")}
+                  {t("Get Zoyya", "Dapatkan Zoyya")}
                 </Btn>
               </div>
             </div>
@@ -96,7 +96,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
                   [
                     ["laptop", "The Mac app: the question at the moment of the connection", "Aplikasi Mac: pertanyaan pada saat sambungan terjadi"],
                     ["smartphone", "iPhone and iPad: blocklists on the device", "iPhone dan iPad: daftar blokir di perangkat"],
-                    ["cloud", "zoyya Cloud: your rules on all your devices", "zoyya Cloud: aturan Anda di semua perangkat Anda"],
+                    ["cloud", "Zoyya Cloud: your rules on all your devices", "Zoyya Cloud: aturan Anda di semua perangkat Anda"],
                   ] as const
                 ).map(([icon, en, id]) => (
                   <li className="soon" key={en}>
@@ -138,7 +138,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
               </ul>
               <div className="actions">
                 <a className="link tap" href={pathOf(lang, "security")}>
-                  {t("Read how zoyya keeps devices safe", "Baca cara zoyya menjaga perangkat")}
+                  {t("Read how Zoyya keeps devices safe", "Baca cara Zoyya menjaga perangkat")}
                 </a>
               </div>
             </div>
@@ -156,11 +156,11 @@ export function PricingPage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="license">
         <div className="wrap grid lic">
           <div className="lic-copy">
-            <h2 className="t-h2">{t("The zoyya licence, in short", "Lisensi zoyya, singkatnya")}</h2>
+            <h2 className="t-h2">{t("The Zoyya licence, in short", "Lisensi Zoyya, singkatnya")}</h2>
             <p className="t-lead">
               {t(
-                "The command line is free software under AGPL-3.0. Build zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.",
-                "Baris perintahnya perangkat lunak bebas di bawah AGPL-3.0. Untuk membangun zoyya ke dalam produk tertutup, atau bekerja di tempat yang tidak mengizinkan AGPL: tersedia lisensi komersial.",
+                "The command line is free software under AGPL-3.0. Build Zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.",
+                "Baris perintahnya perangkat lunak bebas di bawah AGPL-3.0. Untuk membangun Zoyya ke dalam produk tertutup, atau bekerja di tempat yang tidak mengizinkan AGPL: tersedia lisensi komersial.",
               )}
             </p>
             <div className="actions">

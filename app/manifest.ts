@@ -8,8 +8,8 @@ import { ICON_VERSION, PAGE_META } from "@/lib/site/meta"
 export default function manifest(): MetadataRoute.Manifest {
   const icon = (name: string) => `/${name}?v=${ICON_VERSION}`
   return {
-    name: "zoyya",
-    short_name: "zoyya",
+    name: "Zoyya",
+    short_name: "Zoyya",
     description: PAGE_META.home.en.description,
     start_url: "/",
     display: "browser",

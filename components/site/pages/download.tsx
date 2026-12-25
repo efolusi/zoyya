@@ -16,11 +16,11 @@ export function DownloadPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display">{t("Get the zoyya command line", "Dapatkan baris perintah zoyya")}</h1>
+            <h1 className="t-display">{t("Get the Zoyya command line", "Dapatkan baris perintah Zoyya")}</h1>
             <p className="t-lead enter">
               {t(
-                "Install zoyya on Linux from a deb or rpm package, for amd64 or arm64. macOS, Windows and the apps: Coming soon.",
-                "Pasang zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64. macOS, Windows, dan aplikasinya: Segera hadir.",
+                "Install Zoyya on Linux from a deb or rpm package, for amd64 or arm64. macOS, Windows and the apps: Coming soon.",
+                "Pasang Zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64. macOS, Windows, dan aplikasinya: Segera hadir.",
               )}
             </p>
             <div className="actions enter">
@@ -36,8 +36,8 @@ export function DownloadPage({ lang }: { lang: Lang }) {
             <Art
               name="download"
               label={t(
-                "A laptop and the zoyya package beside it, with the path from the package into the laptop: the command line, installed from its package.",
-                "Laptop dan paket zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dipasang dari paketnya.",
+                "A laptop and the Zoyya package beside it, with the path from the package into the laptop: the command line, installed from its package.",
+                "Laptop dan paket Zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dipasang dari paketnya.",
               )}
             />
           </div>
@@ -47,7 +47,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
       <section className="sec" id="build">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("Ways to install zoyya", "Cara memasang zoyya")}</h2>
+            <h2 className="t-h2">{t("Ways to install Zoyya", "Cara memasang Zoyya")}</h2>
           </div>
           <div className="sec-body ways">
             <div className="card way way-linux">
@@ -147,7 +147,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="needs">
         <div className="wrap grid need">
           <div className="need-copy">
-            <h2 className="t-h2">{t("What the zoyya sensor needs", "Yang dibutuhkan sensor zoyya")}</h2>
+            <h2 className="t-h2">{t("What the Zoyya sensor needs", "Yang dibutuhkan sensor Zoyya")}</h2>
             <p className="t-lead">{t("zoyya doctor checks the service, its folders and what the sensor found, and gives a fix for each fault.", "zoyya doctor memeriksa layanan, folder-foldernya, dan temuan sensor, lalu memberi perbaikan untuk setiap gangguan.")}</p>
           </div>
           <div className="need-list">
@@ -159,8 +159,8 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                     "user",
                     ["systemd, and polkit 125 or newer", "systemd, dan polkit 125 atau yang lebih baru"],
                     [
-                      "systemd runs zoyyad. polkit asks for an admin's password before a change that loosens; without it, zoyya asks for a typed code.",
-                      "systemd menjalankan zoyyad. polkit meminta kata sandi admin sebelum perubahan yang melonggarkan; tanpa polkit, zoyya meminta kode yang diketik.",
+                      "systemd runs zoyyad. polkit asks for an admin's password before a change that loosens; without it, Zoyya asks for a typed code.",
+                      "systemd menjalankan zoyyad. polkit meminta kata sandi admin sebelum perubahan yang melonggarkan; tanpa polkit, Zoyya meminta kode yang diketik.",
                     ],
                   ],
                   [
@@ -188,7 +188,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
       <section className="sec" id="apps">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("The zoyya apps", "Aplikasi zoyya")}</h2>
+            <h2 className="t-h2">{t("The Zoyya apps", "Aplikasi Zoyya")}</h2>
             <p className="t-lead">{t("The paid plan, on the same engine and the same rules.", "Paket berbayar, di atas mesin dan aturan yang sama.")}</p>
           </div>
           <div className="cards3 sec-body apps">
@@ -209,7 +209,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                   "iPhone dan iPad",
                   ["Blocklists and your own rules on the device; answer a question of your Mac.", "Daftar blokir dan aturan Anda sendiri di perangkat; jawab pertanyaan Mac Anda."],
                 ],
-                ["cloud", "zoyya Cloud", "zoyya Cloud", ["Rules and profiles on all your devices, end-to-end encrypted.", "Aturan dan profil di semua perangkat Anda, terenkripsi ujung ke ujung."]],
+                ["cloud", "Zoyya Cloud", "Zoyya Cloud", ["Rules and profiles on all your devices, end-to-end encrypted.", "Aturan dan profil di semua perangkat Anda, terenkripsi ujung ke ujung."]],
               ] as const
             ).map(([icon, en, id, body]) => (
               <div className="card app" key={icon} data-soon-block="">

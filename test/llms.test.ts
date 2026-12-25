@@ -10,7 +10,7 @@ describe("/llms.txt", () => {
   const text = llmsTxt()
 
   it("starts with the name and the one-line description of the home page", () => {
-    expect(text.split("\n").slice(0, 3)).toEqual(["# zoyya", "", `> ${PAGE_META.home.en.description}`])
+    expect(text.split("\n").slice(0, 3)).toEqual(["# Zoyya", "", `> ${PAGE_META.home.en.description}`])
   })
 
   it("names the version of the release the site describes, so it cannot drift from it", () => {
@@ -18,7 +18,7 @@ describe("/llms.txt", () => {
     expect(text).toContain("- Systems: Linux; macOS and Windows: Coming soon")
     expect(text).toContain("- Source: https://github.com/sgnd/zoyya")
     expect(text).toContain(`- The command line: Made and published by ${CLI_HOLDER}`)
-    expect(text).toContain("- The site, the apps and zoyya Cloud: by PT Efolusi Dunia Teknologi (https://efolusi.com)")
+    expect(text).toContain("- The site, the apps and Zoyya Cloud: by PT Efolusi Dunia Teknologi (https://efolusi.com)")
   })
 
   it("links every page in both languages, with its own title and description", () => {

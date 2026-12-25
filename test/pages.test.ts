@@ -155,8 +155,8 @@ describe("the copy", () => {
     const CLAIM = /\b(protect\w*|secur(e|es|ed|ity)|safe|safely|safety|guarantee\w*|prevent\w*|block\w*|shield\w*|defen[cs]e\w*|defend\w*|detect\w*|keeps? you|complete\w*|comprehensive|100%|bulletproof)\b/i
     const READ = [
       "Security", // the name of the page, in the menu and the footer
-      "zoyya security: an agent can help, never loosen", // the title of that page
-      "The zoyya safety tiers", // the CLI's own name for them
+      "Zoyya security: an agent can help, never loosen", // the title of that page
+      "The Zoyya safety tiers", // the CLI's own name for them
       "Every command carries a safety tier.", // internal/tier
       "Every safety tier, rules and the strict modes", // what the free plan holds
       "Blocking", // the row of the comparison; zoyya's cell names the CLI's silent-deny and rule decisions
@@ -173,8 +173,8 @@ describe("the copy", () => {
       "iPhone and iPad: blocklists on the device", // ditto
       "Blocklists and your own rules on the device; answer a question of your Mac.", // ditto
       "Rules, profiles and blocklists in the app", // a fact of Little Snitch
-      "Read how zoyya keeps devices safe", // the link to the security page from the Office plan, Coming soon
-      "What zoyya does not protect against, so you can plan around it.", // the limits
+      "Read how Zoyya keeps devices safe", // the link to the security page from the Office plan, Coming soon
+      "What Zoyya does not protect against, so you can plan around it.", // the limits
       "Report a flaw", // the link to SECURITY.md
       "The docs and the security page hold the long ones.", // the name of the page
       // the command line's own output, word for word (lib/cli/command-table.json)

@@ -26,7 +26,7 @@ export function OgCard({ lang }: { lang: Lang }) {
         <path d={MARK_PATH} fillRule="evenodd" clipRule="evenodd" />
       </svg>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -4, lineHeight: 1 }}>zoyya</div>
+        <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -4, lineHeight: 1 }}>Zoyya</div>
         <div style={{ fontSize: 40, opacity: 0.8, maxWidth: 700 }}>{CARD[lang]}</div>
       </div>
     </div>

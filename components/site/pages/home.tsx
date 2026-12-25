@@ -52,13 +52,13 @@ export function HomePage({ lang }: { lang: Lang }) {
             <h1 className="t-display">{t("The per-program firewall for you and your AI agents", "Firewall per program untuk Anda dan agen AI Anda")}</h1>
             <p className="t-lead enter">
               {t(
-                "zoyya sees which program talks to which host and writes each connection down. From the command line, on your own Linux computer. Rules in one file you can read decide each connection. Asking you: Coming soon.",
-                "zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari baris perintah, di komputer Linux Anda sendiri. Aturan dalam satu file yang bisa Anda baca memutuskan setiap sambungan. Bertanya kepada Anda: Segera hadir.",
+                "Zoyya sees which program talks to which host and writes each connection down. From the command line, on your own Linux computer. Rules in one file you can read decide each connection. Asking you: Coming soon.",
+                "Zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari baris perintah, di komputer Linux Anda sendiri. Aturan dalam satu file yang bisa Anda baca memutuskan setiap sambungan. Bertanya kepada Anda: Segera hadir.",
               )}
             </p>
             <div className="actions enter">
               <Btn href={pathOf(lang, "download")} icon="download" kind="primary">
-                {t("Get zoyya", "Dapatkan zoyya")}
+                {t("Get Zoyya", "Dapatkan Zoyya")}
               </Btn>
               <Btn href={pathOf(lang, "docs")} icon="book-open" kind="secondary">
                 {t("Read the docs", "Baca dokumentasi")}
@@ -89,8 +89,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="hero"
                 label={t(
-                  "A Linux computer with three programs: npm, an AI agent and a terminal. Below them the kernel layer, where the zoyya sensor sees each connection. npm's connection passes the zoyya gate to github.com and is written to the log. A bar at the gate denies the third program by a rule. The agent's question at the gate: Coming soon.",
-                  "Komputer Linux dengan tiga program: npm, agen AI, dan terminal. Di bawahnya lapisan kernel, tempat sensor zoyya melihat setiap sambungan. Sambungan npm melewati gerbang zoyya ke github.com dan dicatat di log. Palang di gerbang menolak program ketiga karena sebuah aturan. Pertanyaan agen di gerbang: Segera hadir.",
+                  "A Linux computer with three programs: npm, an AI agent and a terminal. Below them the kernel layer, where the Zoyya sensor sees each connection. npm's connection passes the Zoyya gate to github.com and is written to the log. A bar at the gate denies the third program by a rule. The agent's question at the gate: Coming soon.",
+                  "Komputer Linux dengan tiga program: npm, agen AI, dan terminal. Di bawahnya lapisan kernel, tempat sensor Zoyya melihat setiap sambungan. Sambungan npm melewati gerbang Zoyya ke github.com dan dicatat di log. Palang di gerbang menolak program ketiga karena sebuah aturan. Pertanyaan agen di gerbang: Segera hadir.",
                 )}
               >
                 <HeroChips lang={lang} />
@@ -103,11 +103,11 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="agents" id="agents">
         <div className="wrap grid">
           <div className="agents-copy" data-soon-block="">
-            <h2 className="t-h2">{t("zoyya knows the AI agent behind each call", "zoyya mengenali agen AI di balik setiap panggilan")}</h2>
+            <h2 className="t-h2">{t("Zoyya knows the AI agent behind each call", "Zoyya mengenali agen AI di balik setiap panggilan")}</h2>
             <p className="t-lead">
               {t(
                 "It reads the caller's account and process from the kernel, never from the request. A request can say it comes from an agent; it cannot say it is a person.",
-                "zoyya membaca akun dan proses pemanggil dari kernel, tidak pernah dari permintaannya. Permintaan bisa menyebut dirinya dari agen; permintaan tidak bisa menyebut dirinya manusia.",
+                "Zoyya membaca akun dan proses pemanggil dari kernel, tidak pernah dari permintaannya. Permintaan bisa menyebut dirinya dari agen; permintaan tidak bisa menyebut dirinya manusia.",
               )}
             </p>
             <div className="badges">
@@ -139,8 +139,8 @@ export function HomePage({ lang }: { lang: Lang }) {
           <h2 className="mo-la__type">{t("See it before it leaves.", "Lihat sebelum keluar.")}</h2>
           <p className="mo-la__sub">
             {t(
-              "The zoyya promise: every program, every host, every port, written down and decided by your rules. Asking you: Coming soon.",
-              "Janji zoyya: setiap program, setiap host, setiap port, tercatat dan diputuskan oleh aturan Anda. Bertanya kepada Anda: Segera hadir.",
+              "The Zoyya promise: every program, every host, every port, written down and decided by your rules. Asking you: Coming soon.",
+              "Janji Zoyya: setiap program, setiap host, setiap port, tercatat dan diputuskan oleh aturan Anda. Bertanya kepada Anda: Segera hadir.",
             )}
           </p>
         </div>
@@ -149,7 +149,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="sensor">
         <div className="wrap grid split">
           <div className="copy-col">
-            <h2 className="t-h2">{t("The zoyya sensor sees each connection at its source", "Sensor zoyya melihat setiap sambungan dari sumbernya")}</h2>
+            <h2 className="t-h2">{t("The Zoyya sensor sees each connection at its source", "Sensor Zoyya melihat setiap sambungan dari sumbernya")}</h2>
             <p className="t-lead">
               {t(
                 "Small eBPF programs on the kernel's cgroup hooks see every outgoing connect, and zoyyad writes one log row for each.",
@@ -218,7 +218,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec" id="rules">
         <div className="wrap grid split">
           <div className="copy-col">
-            <h2 className="t-h2">{t("One zoyya rule file, readable and fit for git", "Satu file aturan zoyya, mudah dibaca dan cocok untuk git")}</h2>
+            <h2 className="t-h2">{t("One Zoyya rule file, readable and fit for git", "Satu file aturan Zoyya, mudah dibaca dan cocok untuk git")}</h2>
             <div className="badges">
               <Ready>{t("Available", "Tersedia")}</Ready>
             </div>
@@ -265,8 +265,8 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <b>{t("Export and import", "Ekspor dan impor")}</b>
                   <span>
                     {t(
-                      "zoyya export writes your rules to a new file. zoyya import adds the rules of a zoyya, Little Snitch or LuLu file, and skips and names a rule it cannot hold as it was meant.",
-                      "zoyya export menulis aturan Anda ke file baru. zoyya import menambahkan aturan dari file zoyya, Little Snitch, atau LuLu, lalu melewati dan menyebut aturan yang tidak bisa dipegangnya sesuai maksud aslinya.",
+                      "zoyya export writes your rules to a new file. zoyya import adds the rules of a Zoyya, Little Snitch or LuLu file, and skips and names a rule it cannot hold as it was meant.",
+                      "zoyya export menulis aturan Anda ke file baru. zoyya import menambahkan aturan dari file Zoyya, Little Snitch, atau LuLu, lalu melewati dan menyebut aturan yang tidak bisa dipegangnya sesuai maksud aslinya.",
                     )}
                   </span>
                 </div>
@@ -406,7 +406,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="record">
         <div className="wrap grid split">
           <div className="copy-col">
-            <h2 className="t-h2">{t("The zoyya audit record keeps every change", "Catatan audit zoyya menyimpan setiap perubahan")}</h2>
+            <h2 className="t-h2">{t("The Zoyya audit record keeps every change", "Catatan audit Zoyya menyimpan setiap perubahan")}</h2>
             <p className="t-lead">
               {t(
                 "A change to rules, lists or settings gets its audit row on disk first. A change that cannot be recorded is refused, and nothing is written.",
@@ -497,7 +497,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec" id="commands">
         <div className="wrap grid split">
           <div className="copy-col">
-            <h2 className="t-h2">{t("The zoyya command line speaks to people and to agents", "Baris perintah zoyya berbicara kepada manusia dan agen")}</h2>
+            <h2 className="t-h2">{t("The Zoyya command line speaks to people and to agents", "Baris perintah Zoyya berbicara kepada manusia dan agen")}</h2>
             <p className="t-lead">
               {t(
                 "One grammar, zoyya NOUN VERB. Plain text at a terminal, one JSON envelope when piped, so an agent reads the same facts you do.",
@@ -535,7 +535,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="family">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("zoyya on every device you own", "zoyya di setiap perangkat Anda")}</h2>
+            <h2 className="t-h2">{t("Zoyya on every device you own", "Zoyya di setiap perangkat Anda")}</h2>
             <p className="t-lead">
               {t(
                 "The command line and its service are free and open source. The apps and the cloud are the paid plan, on the same engine: Coming soon.",
@@ -567,7 +567,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   ],
                   [
                     "cloud",
-                    ["zoyya Cloud", "zoyya Cloud"],
+                    ["Zoyya Cloud", "Zoyya Cloud"],
                     [
                       "Your rules and profiles on all your devices, end-to-end encrypted. Answer a question of your Mac from your phone.",
                       "Aturan dan profil Anda di semua perangkat Anda, terenkripsi ujung ke ujung. Jawab pertanyaan Mac Anda dari ponsel.",
@@ -600,8 +600,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="suite"
                 label={t(
-                  "zoyyad at the centre, linked to a laptop with the command line, a Mac, an iPhone, an iPad and the cloud. The command line and zoyyad are available; the apps and zoyya Cloud: Coming soon.",
-                  "zoyyad di tengah, terhubung ke laptop dengan baris perintah, Mac, iPhone, iPad, dan cloud. Baris perintah dan zoyyad tersedia; aplikasi dan zoyya Cloud: Segera hadir.",
+                  "zoyyad at the centre, linked to a laptop with the command line, a Mac, an iPhone, an iPad and the cloud. The command line and zoyyad are available; the apps and Zoyya Cloud: Coming soon.",
+                  "zoyyad di tengah, terhubung ke laptop dengan baris perintah, Mac, iPhone, iPad, dan cloud. Baris perintah dan zoyyad tersedia; aplikasi dan Zoyya Cloud: Segera hadir.",
                 )}
               />
             </div>
@@ -612,14 +612,14 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec" id="faq">
         <div className="wrap grid faq-grid">
           <div className="faq-intro">
-            <h2 className="t-h2">{t("zoyya questions, answered", "Pertanyaan tentang zoyya, terjawab")}</h2>
+            <h2 className="t-h2">{t("Zoyya questions, answered", "Pertanyaan tentang Zoyya, terjawab")}</h2>
             <p className="t-lead">{t("The short answers. The docs and the security page hold the long ones.", "Jawaban singkatnya. Dokumentasi dan halaman keamanan memuat jawaban panjangnya.")}</p>
             <div className="pic">
               <Art
                 name="security"
                 label={t(
-                  "The zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
-                  "Gerbang zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
+                  "The Zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
+                  "Gerbang Zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
                 )}
               />
             </div>
@@ -627,26 +627,26 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="faq-list">
             <details open>
               <summary>
-                {t("Is zoyya free?", "Apakah zoyya gratis?")}
+                {t("Is Zoyya free?", "Apakah Zoyya gratis?")}
                 <I name="chevron-down" size={20} />
               </summary>
               <p>
                 {t(
-                  "The command line and zoyyad are free and open source under AGPL-3.0, for any purpose, at home or at work. The apps and zoyya Cloud are the paid plan: Coming soon.",
-                  "Baris perintah dan zoyyad gratis dan bersumber terbuka di bawah AGPL-3.0, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan zoyya Cloud adalah paket berbayar: Segera hadir.",
+                  "The command line and zoyyad are free and open source under AGPL-3.0, for any purpose, at home or at work. The apps and Zoyya Cloud are the paid plan: Coming soon.",
+                  "Baris perintah dan zoyyad gratis dan bersumber terbuka di bawah AGPL-3.0, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan Zoyya Cloud adalah paket berbayar: Segera hadir.",
                 )}
               </p>
             </details>
             <details>
               <summary>
-                {t("Does zoyya send my data anywhere?", "Apakah zoyya mengirim data saya ke mana pun?")}
+                {t("Does Zoyya send my data anywhere?", "Apakah Zoyya mengirim data saya ke mana pun?")}
                 <I name="chevron-down" size={20} />
               </summary>
               <p>{t("No. The log stays on your machine, readable by root only, with a retention setting.", "Tidak. Log tetap di mesin Anda, hanya bisa dibaca root, dengan pengaturan masa simpan.")}</p>
             </details>
             <details>
               <summary>
-                {t("Can my AI agent switch zoyya off?", "Bisakah agen AI saya mematikan zoyya?")}
+                {t("Can my AI agent switch Zoyya off?", "Bisakah agen AI saya mematikan Zoyya?")}
                 <I name="chevron-down" size={20} />
               </summary>
               <p>
@@ -658,7 +658,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             </details>
             <details>
               <summary>
-                {t("Which systems does zoyya run on?", "zoyya berjalan di sistem apa saja?")}
+                {t("Which systems does Zoyya run on?", "Zoyya berjalan di sistem apa saja?")}
                 <I name="chevron-down" size={20} />
               </summary>
               <p>
@@ -670,13 +670,13 @@ export function HomePage({ lang }: { lang: Lang }) {
             </details>
             <details>
               <summary>
-                {t("How is zoyya different from Little Snitch and LuLu?", "Apa beda zoyya dengan Little Snitch dan LuLu?")}
+                {t("How is Zoyya different from Little Snitch and LuLu?", "Apa beda Zoyya dengan Little Snitch dan LuLu?")}
                 <I name="chevron-down" size={20} />
               </summary>
               <p>
                 {t(
-                  "zoyya works from a terminal and keeps its rules in one file. zoyya run: Coming soon.",
-                  "zoyya bekerja dari terminal dan menyimpan aturannya dalam satu file. zoyya run: Segera hadir.",
+                  "Zoyya works from a terminal and keeps its rules in one file. zoyya run: Coming soon.",
+                  "Zoyya bekerja dari terminal dan menyimpan aturannya dalam satu file. zoyya run: Segera hadir.",
                 )}{" "}
                 <a className="link" href={pathOf(lang, "compare")}>
                   {t("See the comparison", "Lihat perbandingannya")}
@@ -691,7 +691,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="start">
         <div className="wrap grid close-grid">
           <div className="close-copy">
-            <h2 className="t-h2">{t("Get the zoyya command line", "Dapatkan baris perintah zoyya")}</h2>
+            <h2 className="t-h2">{t("Get the Zoyya command line", "Dapatkan baris perintah Zoyya")}</h2>
             <p className="t-lead">
               {t(
                 "Install it on Linux today from a deb or rpm package. Homebrew and Windows: Coming soon.",
@@ -700,7 +700,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             </p>
             <div className="actions">
               <Btn href={pathOf(lang, "download")} icon="download" kind="primary">
-                {t("Get zoyya", "Dapatkan zoyya")}
+                {t("Get Zoyya", "Dapatkan Zoyya")}
               </Btn>
               <Btn href={REPO_URL} icon="github" kind="secondary">
                 {t("View the source", "Lihat kode sumber")}
@@ -722,8 +722,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               <Art
                 name="download"
                 label={t(
-                  "A laptop and the zoyya package beside it, with the path from the package into the laptop: the command line, installed from its package.",
-                  "Laptop dan paket zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dipasang dari paketnya.",
+                  "A laptop and the Zoyya package beside it, with the path from the package into the laptop: the command line, installed from its package.",
+                  "Laptop dan paket Zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dipasang dari paketnya.",
                 )}
               />
             </div>

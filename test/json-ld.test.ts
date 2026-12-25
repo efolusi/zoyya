@@ -30,14 +30,14 @@ describe("the structured data", () => {
       "@type": "WebSite",
       "@id": "https://zoyya.efolusi.com/#website",
       url: "https://zoyya.efolusi.com",
-      name: "zoyya",
+      name: "Zoyya",
       inLanguage: ["en", "id"],
       publisher: ORG,
     })
     expect(ofType(nodes, "SoftwareApplication")).toEqual({
       "@type": "SoftwareApplication",
       "@id": "https://zoyya.efolusi.com/#software",
-      name: "zoyya",
+      name: "Zoyya",
       description: PAGE_META.home[lang].description,
       url: `https://zoyya.efolusi.com${pathOf(lang, "home")}`,
       applicationCategory: "SecurityApplication",

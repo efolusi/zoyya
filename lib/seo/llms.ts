@@ -15,19 +15,19 @@ export function llmsTxt(): string {
   const pages = (lang: Lang) =>
     PAGES.map((page) => `- [${PAGE_META[page][lang].title}](${origin}${pathOf(lang, page)}): ${PAGE_META[page][lang].description}`)
   return [
-    "# zoyya",
+    "# Zoyya",
     "",
     `> ${PAGE_META.home.en.description}`,
     "",
     `- Version of the command line: ${SOFTWARE_VERSION} (${RELEASE_URL})`,
     `- Systems: ${OPERATING_SYSTEMS}; macOS and Windows: Coming soon`,
-    "- Price: the command line is free; the apps and zoyya Cloud are the paid plan: Coming soon",
+    "- Price: the command line is free; the apps and Zoyya Cloud are the paid plan: Coming soon",
     `- Licence: ${LICENSE_URL}`,
     `- Source: ${REPO_URL}`,
     `- Security: ${SECURITY_URL}`,
     `- Issues: ${ISSUES_URL}`,
     `- The command line: Made and published by ${CLI_HOLDER}`,
-    `- The site, the apps and zoyya Cloud: by ${LEGAL_ENTITY} (${EFOLUSI_URL})`,
+    `- The site, the apps and Zoyya Cloud: by ${LEGAL_ENTITY} (${EFOLUSI_URL})`,
     "",
     "## Pages",
     "",

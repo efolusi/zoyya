@@ -11,7 +11,7 @@ export const TIERS = [
   ["shield-check", "change", "It can be undone, or it only tightens. An agent may run it.", "Bisa dibatalkan, atau hanya mengetatkan. Agen boleh menjalankannya."],
   ["lock", "protected", "It changes a protected target. It needs a person's yes.", "Mengubah target yang dilindungi. Perlu persetujuan manusia."],
   ["triangle-alert", "dangerous", "It cannot be undone. It needs a person's yes.", "Tidak bisa dibatalkan. Perlu persetujuan manusia."],
-  ["sliders-horizontal", "safety", "It turns off a check of zoyya. It needs a person's yes.", "Mematikan salah satu pemeriksaan zoyya. Perlu persetujuan manusia."],
+  ["sliders-horizontal", "safety", "It turns off a check of zoyya. It needs a person's yes.", "Mematikan salah satu pemeriksaan Zoyya. Perlu persetujuan manusia."],
   [
     "user",
     "person",
@@ -27,7 +27,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display">{t("zoyya security: an agent can help, never loosen", "Keamanan zoyya: agen boleh membantu, tidak pernah melonggarkan")}</h1>
+            <h1 className="t-display">{t("Zoyya security: an agent can help, never loosen", "Keamanan Zoyya: agen boleh membantu, tidak pernah melonggarkan")}</h1>
             <p className="t-lead enter">
               {t(
                 "Every command carries a safety tier. zoyyad checks it for each call, against a caller it reads from the kernel.",
@@ -44,8 +44,8 @@ export function SecurityPage({ lang }: { lang: Lang }) {
             <Art
               name="security"
               label={t(
-                "The zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
-                "Gerbang zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
+                "The Zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
+                "Gerbang Zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
               )}
             />
           </div>
@@ -55,8 +55,8 @@ export function SecurityPage({ lang }: { lang: Lang }) {
       <section className="sec" id="tiers">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("The zoyya safety tiers", "Tingkat keamanan zoyya")}</h2>
-            <p className="t-lead">{t("Word for word as zoyya prints them in the help of every command.", "Diterjemahkan dari kata-kata yang dicetak zoyya di bantuan setiap perintah.")}</p>
+            <h2 className="t-h2">{t("The Zoyya safety tiers", "Tingkat keamanan Zoyya")}</h2>
+            <p className="t-lead">{t("Word for word as Zoyya prints them in the help of every command.", "Diterjemahkan dari kata-kata yang dicetak Zoyya di bantuan setiap perintah.")}</p>
           </div>
           <div className="tiers sec-body">
             {TIERS.map(([icon, name, en, id]) => (
@@ -75,7 +75,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="guards">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="t-h2">{t("Five zoyya guards before a change counts", "Lima penjaga zoyya sebelum perubahan berlaku")}</h2>
+            <h2 className="t-h2">{t("Five Zoyya guards before a change counts", "Lima penjaga Zoyya sebelum perubahan berlaku")}</h2>
           </div>
           <div className="cards2 sec-body guards">
             {(
@@ -137,8 +137,8 @@ export function SecurityPage({ lang }: { lang: Lang }) {
       <section className="sec" id="limits">
         <div className="wrap grid limits">
           <div className="limits-copy">
-            <h2 className="t-h2">{t("The zoyya limits, in plain words", "Batasan zoyya, dengan kata-kata sederhana")}</h2>
-            <p className="t-lead">{t("What zoyya does not protect against, so you can plan around it.", "Apa yang tidak dijaga zoyya, agar Anda bisa memperhitungkannya.")}</p>
+            <h2 className="t-h2">{t("The Zoyya limits, in plain words", "Batasan Zoyya, dengan kata-kata sederhana")}</h2>
+            <p className="t-lead">{t("What Zoyya does not protect against, so you can plan around it.", "Apa yang tidak dijaga Zoyya, agar Anda bisa memperhitungkannya.")}</p>
             <div className="limits-pic">
               <Art
                 name="record"
@@ -155,8 +155,8 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                 [
                   ["Root malware is out of scope", "Malware dengan hak root di luar cakupan"],
                   [
-                    "zoyya is a tool for seeing and for policy, not a wall against a program that already runs as root.",
-                    "zoyya adalah alat untuk melihat dan untuk kebijakan, bukan tembok terhadap program yang sudah berjalan sebagai root.",
+                    "Zoyya is a tool for seeing and for policy, not a wall against a program that already runs as root.",
+                    "Zoyya adalah alat untuk melihat dan untuk kebijakan, bukan tembok terhadap program yang sudah berjalan sebagai root.",
                   ],
                 ],
                 [
@@ -167,7 +167,7 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   ],
                 ],
                 [
-                  ["A host name needs a lookup zoyya sees", "Nama host butuh pencarian DNS yang dilihat zoyya"],
+                  ["A host name needs a lookup Zoyya sees", "Nama host butuh pencarian DNS yang dilihat Zoyya"],
                   [
                     "A program that resolves names itself, such as a browser with its own encrypted DNS, is matched by its address.",
                     "Program yang menerjemahkan nama sendiri, seperti browser dengan DNS terenkripsinya sendiri, dicocokkan lewat alamatnya.",
