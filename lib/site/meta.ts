@@ -106,7 +106,7 @@ export const NOTICE: Record<Lang, { notFound: { title: string; body: string; hom
   }
 
 /** The label of the skip link, the first stop of the Tab key on every page. */
-export const SKIP_LABEL: Record<Lang, string> = { en: "Skip to content", id: "Lompat ke konten" }
+export const SKIP_LABEL: Record<Lang, string> = { en: "Skip to content", id: "Lewati ke konten" }
 
 function card(lang: Lang) {
   const { width, height } = OG_SIZE

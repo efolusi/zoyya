@@ -164,7 +164,7 @@ export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: stri
  * The phone menu: the button and the panel it opens. Escape closes it and gives the focus back to the
  * button; so does a click outside it.
  */
-export function MobileMenu({ label, children }: { label: string; children: React.ReactNode }) {
+export function MobileMenu({ open: openName, close: closeName, children }: { open: string; close: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -195,7 +195,7 @@ export function MobileMenu({ label, children }: { label: string; children: React
         className="menu-btn"
         id="menu"
         type="button"
-        aria-label={label}
+        aria-label={open ? closeName : openName}
         aria-expanded={open}
         aria-controls="mnav"
         onClick={() => setOpen(!open)}

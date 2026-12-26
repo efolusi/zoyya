@@ -45,10 +45,10 @@ describe("the site's stylesheets", () => {
     expect(rule(".table-scroll:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
   })
 
-  it("move the header links and buttons into the menu below 1000 px, where the Indonesian words do not fit", () => {
-    expect(rule(".nav-links,\n  .head-actions .hide-s", "(max-width: 999px)")).toContain("display: none")
-    expect(rule(".menu-btn", "(max-width: 999px)")).toContain("display: flex")
-    expect(rule(".mnav", "(min-width: 1000px)")).toContain("display: none")
+  it("move the header links and tools into the menu below 860 px, leaving the logo and the menu button (header standard)", () => {
+    expect(rule(".nav-links,\n  .head-actions > .head-tools", "(max-width: 859px)")).toContain("display: none")
+    expect(rule(".menu-btn", "(max-width: 859px)")).toContain("display: flex")
+    expect(rule(".mnav", "(min-width: 860px)")).toContain("display: none")
   })
 
   it("let a code bar with a badge wrap on a phone, so the file name is not covered", () => {
@@ -97,12 +97,12 @@ describe("the site's stylesheets", () => {
 
   it("place the section headings by the design-system audit of 2026-12-26", () => {
     // A: the heading stands above its list on the FAQ, compare #when, download #needs and security #limits (owner,
-    // 2026-12-26), as above every other list
+    // 2026-12-26), and pricing #license (chief, 2026-12-26), as above every other list
     expect(rule(".faq-intro")).toContain("grid-column: 1 / -1")
     expect(rule(".faq-list")).toContain("grid-column: 1 / span 7")
-    for (const sel of [".when-copy", ".when-list", ".need-copy", ".need-list", ".limits-copy", ".limits-list"]) expect(rulesFor(sel), sel).toContain("grid-column: 1 / -1")
+    for (const sel of [".when-copy", ".when-list", ".need-copy", ".need-list", ".limits-copy", ".limits-list", ".lic-copy", ".lic-list", ".lic-actions"]) expect(rulesFor(sel), sel).toContain("grid-column: 1 / -1")
     // B: text shorter than its picture stands at the picture's middle
-    for (const sel of [".split", ".agents .grid", ".lic", ".docs-split"]) expect(rulesFor(sel), sel).toContain("align-items: center")
+    for (const sel of [".split", ".agents .grid", ".docs-split"]) expect(rulesFor(sel), sel).toContain("align-items: center")
     // F: the closing call is one head row, the actions at the right, on the row's middle
     expect(rule(".close-grid")).toContain("align-items: center")
     expect(rule(".close-actions")).toContain("justify-content: flex-end")
@@ -118,11 +118,12 @@ describe("the site's stylesheets", () => {
     expect(rule(".win pre.nowrap")).toContain("white-space: pre")
   })
 
-  it("draw the header tools as Meridian's SiteHeaderTools: language, theme, GitHub, primary; each boxed, 44 px", () => {
+  it("draw the header tools as the header standard: language, theme, GitHub, primary; each boxed, 44 px", () => {
     const chrome = readFileSync("components/site/chrome.tsx", "utf8")
-    expect(chrome).toMatch(/<div className="head-tools">\s*<LangLink[^>]*\/>\s*<ThemeButton[^>]*\/>\s*<a className="tool tool-icon hide-s" href=\{REPO_URL\} aria-label=\{t\("GitHub", "GitHub"\)\} data-tip=\{t\("GitHub", "GitHub"\)\}>[\s\S]*?<\/a>\s*<Button[^>]*variant="primary"/)
+    expect(chrome).toMatch(/<>\s*<LangLink[^>]*\/>\s*<ThemeButton[^>]*\/>\s*<a className="tool tool-icon" href=\{REPO_URL\} aria-label="GitHub" data-tip="GitHub">/)
+    expect(chrome).toMatch(/<div className="head-tools">\s*<Tools[^>]*\/>\s*<Button[^>]*variant="primary"/)
     const tool = rulesFor(".head-tools .tool")
-    for (const v of ["height: var(--tap-min)", "border: 1px solid var(--border-strong)", "border-radius: var(--radius-md)"]) expect(tool, v).toContain(v)
+    for (const v of ["height: var(--tap-min)", "border: 1px solid var(--border-control)", "border-radius: var(--radius-md)"]) expect(tool, v).toContain(v)
     expect(rulesFor(".head-tools .tool-icon")).toContain("width: var(--tap-min)")
     expect(rulesFor(".head-tools .btn.tool-primary")).toContain("height: var(--tap-min)")
     expect(rulesFor(".head-tools")).toContain("gap: var(--space-2)")

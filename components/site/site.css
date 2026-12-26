@@ -422,7 +422,7 @@ h2 + .t-lead,
   background: var(--surface-page);
 }
 .site-header .bar {
-  height: 72px;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -442,10 +442,9 @@ h2 + .t-lead,
   margin-left: 8px;
 }
 .nav-links a {
-  height: 40px;
   display: flex;
   align-items: center;
-  padding: 0 12px;
+  padding: 10px 14px;
   border-radius: 10px;
   font: 500 var(--text-md) / 1 var(--font-sans);
   color: var(--text-secondary);
@@ -503,25 +502,24 @@ h2 + .t-lead,
 .mnav nav a[aria-current] {
   color: var(--text-primary);
 }
-.mnav-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* The phone menu row: Download across the menu, then language, theme and GitHub in one row */
+.mnav .mnav-download {
+  width: 100%;
   margin-top: 24px;
 }
-.mnav-actions .btn.ef-btn {
-  width: 100%;
+.mnav .mnav-tools {
+  margin-top: 16px;
 }
-/* The header holds the five links and three controls from 1000 px on (the Indonesian words need about
-   960 px). Below that the links and the two buttons go into the menu, as on a phone. */
-@media (min-width: 1000px) {
+/* The header holds the four links and the four tools from 860 px on. Below that the bar is the logo with its
+   word and the menu button; every link and tool is in the menu (header standard, 2026-12-26). */
+@media (min-width: 860px) {
   .mnav {
     display: none;
   }
 }
-@media (max-width: 999px) {
+@media (max-width: 859px) {
   .nav-links,
-  .head-actions .hide-s {
+  .head-actions > .head-tools {
     display: none;
   }
   .menu-btn {
@@ -550,7 +548,8 @@ h2 + .t-lead,
   min-width: var(--tap-min);
   height: var(--tap-min);
   padding: 0 var(--space-2-5);
-  border: 1px solid var(--border-strong);
+  /* 3:1 against the page, as a control's edge must be (WCAG 1.4.11) */
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
@@ -633,10 +632,13 @@ h2 + .t-lead,
     transition: none;
   }
 }
-.head-tools .btn.tool-primary {
+.head-tools .btn.tool-primary,
+.mnav .mnav-download {
   flex: none;
   height: var(--tap-min);
   min-height: var(--tap-min);
+  padding-inline: 18px;
+  border-radius: var(--radius-md);
 }
 
 /* footer */
@@ -2022,13 +2024,6 @@ h2 + .t-lead,
   }
   .site-header .bar {
     height: 64px;
-  }
-  .nav-links,
-  .head-actions .hide-s {
-    display: none;
-  }
-  .menu-btn {
-    display: flex;
   }
   .actions {
     flex-direction: column;

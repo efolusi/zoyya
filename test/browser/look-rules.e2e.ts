@@ -52,6 +52,7 @@ const both = (page: (typeof PAGES)[number], hash = "") => LANGS.map((l) => pathO
 const STACKED: [(typeof PAGES)[number], string, string, string][] = [
   ["download", "needs", ".need-copy", ".need-list"],
   ["security", "limits", ".limits-copy", ".limits-list"],
+  ["pricing", "license", ".lic-copy", ".lic-list"],
 ]
 
 describe("a heading above its list", () => {
@@ -64,8 +65,10 @@ describe("a heading above its list", () => {
         if (!h || !lead || !list) return { n: 0, bad: ['a part is missing'] };
         const L = (e) => e.getBoundingClientRect().left;
         const edge = L(h);
-        for (const [name, e] of [['lead', lead], ['list', list], ['first item', first]]) if (Math.abs(L(e) - edge) > 1) bad.push(name + ' starts ' + (L(e) - edge).toFixed(1) + ' px from the heading');
+        const btn = s.querySelector('.lic-actions .actions > *');
+        for (const [name, e] of [['lead', lead], ['list', list], ['first item', first], ...(btn ? [['button', btn]] : [])]) if (Math.abs(L(e) - edge) > 1) bad.push(name + ' starts ' + (L(e) - edge).toFixed(1) + ' px from the heading');
         if (list.getBoundingClientRect().top < lead.getBoundingClientRect().bottom) bad.push('the list is not below the lead');
+        if (btn && btn.getBoundingClientRect().top < list.getBoundingClientRect().bottom) bad.push('the button is not below the list');
         return { n: 1, bad };
       })()`
       await everywhere(both(page), check, WIDTHS, LANGS.length * THEMES.length * WIDTHS.length)
@@ -202,7 +205,7 @@ describe("the header tools", () => {
       if (gaps.some((g) => Math.abs(g - gaps[0]) > 1)) bad.push('the gaps between the tools are ' + gaps.map((g) => g.toFixed(1)).join(', '));
       return { n: 1, bad };
     })()`
-    await everywhere(LANGS.map((l) => pathOf(l, "home")), check, [390, 1440], 8)
+    await everywhere(LANGS.map((l) => pathOf(l, "home")), check, [1440], 4)
   })
 })
 
@@ -265,24 +268,43 @@ describe("a terminal in a card", () => {
 })
 
 describe("a text field", () => {
-  it("shows one focus ring, on the outer field", async () => {
-    const check = `(async () => {
-      const bad = []; let n = 0;
-      const ring = (e) => { const st = getComputedStyle(e); return (st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0) || /\\d+px \\d+px \\d+px [1-9]/.test(st.boxShadow) && st.boxShadow !== 'none' };
-      for (const i of document.querySelectorAll('input[type=search], input[type=text], input:not([type]), textarea')) {
-        if (!i.getClientRects().length) continue;
-        i.focus({ focusVisible: true });
-        await new Promise((r) => setTimeout(r, 50));
-        const field = i.closest('.docs-search, form, [role=search]') || i.parentElement;
-        const rings = [i, ...field.querySelectorAll('*'), field].filter((e, k, a) => a.indexOf(e) === k && ring(e));
-        n++;
-        if (rings.length !== 1) bad.push(i.className + ': ' + rings.length + ' focus rings');
-        i.blur();
-      }
-      return { n, bad };
-    })()`
-    await everywhere(both("docs"), check, [390, 1440], 1)
-  })
+  // the docs search is the site's one text field (no textarea or select). Focused, a row of pixels at its mid height
+  // across its left edge holds exactly one run of colour that is neither the page nor the field's ground.
+  for (const lang of LANGS)
+    for (const theme of THEMES)
+      it(`${lang} ${theme}: shows one focus line, on the outer field, at 3:1 against the page`, async () => {
+        const tab = await chrome.open(SITE + pathOf(lang, "docs"), { width: 1440, theme })
+        try {
+          const at = await tab.ev<{ x: number; y: number; page: number[]; ground: number[]; ratio: number }>(`(async () => {
+            const i = document.querySelector('.docs-search-input');
+            i.scrollIntoView({ block: 'center' });
+            i.focus({ focusVisible: true });
+            await new Promise((r) => setTimeout(r, 100));
+            const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+            const rgb = (css) => { c.clearRect(0, 0, 1, 1); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3) };
+            let g = i.parentElement; while (getComputedStyle(g).backgroundColor === 'rgba(0, 0, 0, 0)') g = g.parentElement;
+            const lum = (v) => { const l = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] };
+            const page = rgb(getComputedStyle(g).backgroundColor), ring = rgb(getComputedStyle(i).outlineColor);
+            const ratio = (Math.max(lum(page), lum(ring)) + 0.05) / (Math.min(lum(page), lum(ring)) + 0.05);
+            const r = i.getBoundingClientRect();
+            return { x: r.left, y: r.top + r.height / 2, page, ground: rgb(getComputedStyle(i).backgroundColor), ratio };
+          })()`)
+          expect(at.ratio, "the ring against the page").toBeGreaterThanOrEqual(3)
+          const { data } = await tab.send<{ data: string }>("Page.captureScreenshot", { format: "png" })
+          const row = await tab.ev<number[][]>(`(async () => {
+            const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+            const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
+            const out = []; for (let x = Math.round(${at.x}) - 10; x <= Math.round(${at.x}) + 10; x++) out.push([...c.getImageData(x, Math.round(${at.y}), 1, 1).data].slice(0, 3));
+            return out;
+          })()`)
+          const near = (a: number[], b: number[]) => a.every((v, k) => Math.abs(v - b[k]) <= 12)
+          const other = row.map((p) => !near(p, at.page) && !near(p, at.ground))
+          const runs = other.filter((o, k) => o && !other[k - 1]).length
+          expect(runs, `pixels ${JSON.stringify(row)}, page ${at.page}, ground ${at.ground}`).toBe(1)
+        } finally {
+          await tab.close()
+        }
+      })
 })
 
 describe("the header download control", () => {
@@ -330,7 +352,7 @@ describe("a card alone in its group", () => {
         n++;
         if (parseFloat(st.borderTopWidth) < 1 || parseFloat(st.borderTopLeftRadius) <= 0) bad.push(c.className + ' is not drawn as a box');
         const kin = [...c.parentElement.children].filter((k) => k.classList.contains('card') && k.getClientRects().length);
-        if (kin.length === 1 && !c.closest('.need-list, .limits-list, .docs-side') && c.getBoundingClientRect().width > wrap / 2 + 24) bad.push(c.className + ' stands alone ' + c.getBoundingClientRect().width.toFixed(0) + ' px wide');
+        if (kin.length === 1 && !c.closest('.need-list, .limits-list, .lic-list, .docs-side') && c.getBoundingClientRect().width > wrap / 2 + 24) bad.push(c.className + ' stands alone ' + c.getBoundingClientRect().width.toFixed(0) + ' px wide');
       }
       return { n, bad };
     })()`
@@ -383,4 +405,136 @@ describe("a header tool's name (WCAG 1.4.13)", () => {
           await tab.close()
         }
       })
+})
+
+describe("the header standard (2026-12-26)", () => {
+  const NAMES = {
+    en: { nav: ["Product", "Pricing", "Compare", "Docs"], skip: "Skip to content", lang: ["Bahasa Indonesia (ID)", "Bahasa Indonesia", "ID"], light: "Switch to light theme", dark: "Switch to dark theme", dl: "Download", open: "Open menu", close: "Close menu", home: "Zoyya home" },
+    id: { nav: ["Produk", "Harga", "Perbandingan", "Dokumentasi"], skip: "Lewati ke konten", lang: ["English (EN)", "English", "EN"], light: "Ganti ke tema terang", dark: "Ganti ke tema gelap", dl: "Unduh", open: "Buka menu", close: "Tutup menu", home: "Beranda Zoyya" },
+  }
+  for (const lang of LANGS)
+    for (const theme of THEMES)
+      for (const width of [390, 1440])
+        it(`${lang} ${theme} ${width}: the four links, the four tools, their names and boxes, the phone menu`, async () => {
+          const N = NAMES[lang]
+          const tab = await chrome.open(SITE + pathOf(lang, "home"), { width, theme })
+          try {
+            const common = await tab.ev<string[]>(`(() => {
+              const bad = [], N = ${JSON.stringify(N)};
+              const skip = document.querySelector('a[href="#main"]');
+              if (!skip || skip.textContent.trim() !== N.skip) bad.push('skip link: ' + (skip && skip.textContent.trim()));
+              const focusables = [...document.querySelectorAll('a[href], button')];
+              if (focusables[0] !== skip) bad.push('the skip link is not the first focusable');
+              const logo = document.querySelector('header .logo');
+              if (logo.getAttribute('aria-label') !== N.home || logo.textContent.trim() !== 'Zoyya') bad.push('logo: ' + logo.getAttribute('aria-label'));
+              if ([...document.querySelectorAll('header nav a')].some((a) => /\\/download$/.test(a.getAttribute('href')))) bad.push('a Download link in the nav');
+              // Security left the nav: the Product page and the footer still link to it
+              if (!document.querySelector('main a[href*="/security"]')) bad.push('no link to Security on the Product page');
+              if (!document.querySelector('footer a[href$="/security"]')) bad.push('no link to Security in the footer');
+              // the edges of language, theme and GitHub read 3:1 against the page (header and menu)
+              const rgb = (c) => (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
+              const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] };
+              const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) };
+              const page = getComputedStyle(document.querySelector('.site-header')).backgroundColor;
+              // an even, opaque --surface-page ground across the full width (the header scrolls with the page: not sticky)
+              const hd = document.querySelector('.site-header'), hs = getComputedStyle(hd), hb = hd.getBoundingClientRect();
+              const probe = document.createElement('i'); document.body.append(probe);
+              probe.style.color = 'var(--surface-page)'; const want = getComputedStyle(probe).color; probe.remove();
+              if (hs.backgroundColor !== want) bad.push('header ground ' + hs.backgroundColor + ', not ' + want);
+              if (hs.backdropFilter && hs.backdropFilter !== 'none') bad.push('header ground is blurred');
+              if (Math.abs(hb.left) > 0.5 || Math.abs(hb.width - document.documentElement.clientWidth) > 0.5) bad.push('header ground is ' + hb.width + ' wide');
+              for (const f of [0.02, 0.25, 0.5, 0.75, 0.98]) { const e = document.elementFromPoint(innerWidth * f, hb.top + 4); if (!e || !hd.contains(e)) bad.push('at ' + f * 100 + '% the header ground is covered by ' + (e && e.className)); }
+              for (const e of document.querySelectorAll('.head-tools .tool')) { const r = ratio(getComputedStyle(e).borderTopColor, page); if (r < 3) bad.push((e.dataset.tip || e.className) + ' edge reads ' + r.toFixed(2)); }
+              return bad;
+            })()`)
+            expect(common).toEqual([])
+            if (width === 1440) {
+              const r = await tab.ev<string[]>(`(async () => {
+                const bad = [], N = ${JSON.stringify(N)};
+                // the theme button takes its name after hydration
+                for (let i = 0; i < 40 && document.querySelector('.theme-btn').getAttribute('aria-label') !== (${JSON.stringify(theme)} === 'dark' ? N.light : N.dark); i++) await new Promise((r) => setTimeout(r, 50));
+                const bar = document.querySelector('.site-header .bar').getBoundingClientRect();
+                if (Math.abs(bar.height - 76) > 1) bad.push('bar ' + bar.height);
+                const nav = [...document.querySelectorAll('.nav-links a')];
+                if (nav.map((a) => a.textContent.trim()).join('|') !== N.nav.join('|')) bad.push('nav: ' + nav.map((a) => a.textContent.trim()).join(', '));
+                const want = ['', '/pricing', '/compare', '/docs'].map((p) => (${JSON.stringify(lang)} === 'id' ? '/id' : '') + p || '/');
+                nav.forEach((a, i) => { if (a.getAttribute('href') !== want[i]) bad.push(a.textContent + ' goes to ' + a.getAttribute('href')) });
+                const tools = [...document.querySelectorAll('.head-actions > .head-tools > *')];
+                const [lg, th, gh, dl] = tools;
+                if (tools.length !== 4) bad.push(tools.length + ' tools');
+                if (lg.getAttribute('aria-label') !== N.lang[0] || lg.dataset.tip !== N.lang[1] || lg.textContent.trim() !== N.lang[2] || !lg.querySelector('svg')) bad.push('language: ' + lg.getAttribute('aria-label') + ' / ' + lg.textContent.trim());
+                const thName = th.getAttribute('aria-label');
+                if (![N.light, N.dark].includes(thName) || th.dataset.tip !== thName || thName !== (${JSON.stringify(theme)} === 'dark' ? N.light : N.dark)) bad.push('theme: ' + thName);
+                if (gh.getAttribute('aria-label') !== 'GitHub' || gh.dataset.tip !== 'GitHub' || gh.textContent.trim()) bad.push('GitHub: ' + gh.getAttribute('aria-label'));
+                if (dl.textContent.trim() !== N.dl || !dl.matches('.btn-primary') || !/\\/download$/.test(dl.getAttribute('href')) || !dl.querySelector('svg')) bad.push('download: ' + dl.textContent.trim());
+                const b = tools.map((e) => e.getBoundingClientRect());
+                for (const [i, e] of b.entries()) if (Math.abs(e.height - 44) > 1) bad.push('tool ' + i + ' is ' + e.height + ' px high');
+                if (Math.abs(b[1].width - 44) > 1 || Math.abs(b[2].width - b[1].width) > 1) bad.push('theme ' + b[1].width + ', GitHub ' + b[2].width);
+                if (b[0].width < 44) bad.push('language ' + b[0].width + ' wide');
+                const gaps = b.slice(1).map((e, i) => e.left - b[i].right);
+                if (gaps.some((g) => Math.abs(g - 8) > 1)) bad.push('gaps ' + gaps.join(', '));
+                for (const e of [lg, th, gh]) {
+                  e.focus({ focusVisible: true }); await new Promise((r) => setTimeout(r, 50));
+                  const tip = getComputedStyle(e, '::after');
+                  if (tip.visibility !== 'visible' || tip.content.replace(/"/g, '') !== e.dataset.tip) bad.push(e.dataset.tip + ': no tooltip on focus');
+                  e.blur();
+                }
+                return bad;
+              })()`)
+              expect(r).toEqual([])
+            } else {
+              const r = await tab.ev<string[]>(`(async () => {
+                const bad = [], N = ${JSON.stringify(N)};
+                const shown = [...document.querySelectorAll('.site-header .bar *')].filter((e) => e.getClientRects().length && e.parentElement.matches('.bar, .head-actions') && !e.matches('.head-actions'));
+                const names = shown.map((e) => e.className);
+                if (names.join('|') !== 'logo|menu-btn') bad.push('the phone bar holds ' + names.join(', '));
+                const btn = document.querySelector('.menu-btn');
+                if (btn.getAttribute('aria-label') !== N.open) bad.push('menu button: ' + btn.getAttribute('aria-label'));
+                const mb = btn.getBoundingClientRect();
+                if (Math.abs(mb.width - 44) > 1 || Math.abs(mb.height - 44) > 1) bad.push('menu button ' + mb.width + ' x ' + mb.height);
+                btn.click(); await new Promise((r) => setTimeout(r, 100));
+                if (btn.getAttribute('aria-label') !== N.close) bad.push('open menu button: ' + btn.getAttribute('aria-label'));
+                const m = document.getElementById('mnav');
+                const links = [...m.querySelectorAll('nav a')];
+                if (links.map((a) => a.textContent.trim()).join('|') !== N.nav.join('|')) bad.push('menu links: ' + links.map((a) => a.textContent.trim()).join(', '));
+                const dl = m.querySelector('.mnav-download'), tools = [...m.querySelectorAll('.mnav-tools > *')];
+                const last = links[links.length - 1].getBoundingClientRect();
+                if (!dl || dl.textContent.trim() !== N.dl || dl.getBoundingClientRect().top < last.bottom) bad.push('Download is not after the links');
+                const wrap = m.querySelector('.wrap'), ws = getComputedStyle(wrap), inner = wrap.getBoundingClientRect().width - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight);
+                if (dl && Math.abs(dl.getBoundingClientRect().width - inner) > 1) bad.push('Download is ' + dl.getBoundingClientRect().width + ' wide, not ' + inner);
+                if (tools.length !== 3 || tools.some((t) => Math.abs(t.getBoundingClientRect().top - tools[0].getBoundingClientRect().top) > 1)) bad.push('language, theme and GitHub are not one row');
+                if (tools[0].getBoundingClientRect().top < dl.getBoundingClientRect().bottom) bad.push('the tools are not under Download');
+                if (tools[0].getAttribute('aria-label') !== N.lang[0] || tools[2].getAttribute('aria-label') !== 'GitHub' || tools[2].textContent.trim()) bad.push('menu tool names');
+                for (const e of [...links, dl, ...tools]) { const r = e.getBoundingClientRect(); if (r.height < 44 - 0.5 || r.width < 44 - 0.5) bad.push('"' + (e.textContent.trim() || e.getAttribute('aria-label')) + '" is ' + r.width.toFixed(0) + ' x ' + r.height.toFixed(0)); }
+                if (Math.abs(tools[2].getBoundingClientRect().width - 44) > 1 || Math.abs(tools[2].getBoundingClientRect().height - 44) > 1) bad.push('GitHub in the menu is not 44 x 44');
+                return bad;
+              })()`)
+              expect(r).toEqual([])
+            }
+            // the ground in pixels: a hard black and white block put right under the header; five samples 4 px from
+            // its top equal each other and --surface-page within 2 per channel
+            const want = await tab.ev<number[]>(`(() => {
+              const block = document.createElement('div');
+              block.style.height = '100vh';
+              block.style.background = 'linear-gradient(90deg, #000 0 35%, #fff 35% 65%, #000 65%)';
+              document.querySelector('main').prepend(block);
+              window.scrollTo(0, 0); document.querySelector('.menu-btn[aria-expanded="true"]')?.click();
+              const probe = document.body.appendChild(document.createElement('i'));
+              probe.style.background = 'var(--surface-page)';
+              const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+              c.fillStyle = getComputedStyle(probe).backgroundColor; c.fillRect(0, 0, 1, 1); probe.remove();
+              return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([...c.getImageData(0, 0, 1, 1).data].slice(0, 3)))));
+            })()`)
+            const { data } = await tab.send<{ data: string }>("Page.captureScreenshot", { format: "png" })
+            const got = await tab.ev<number[][]>(`(async () => {
+              const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+              const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
+              const w = document.documentElement.clientWidth, top = document.querySelector('.site-header').getBoundingClientRect().top;
+              return [2, w * 0.25, w * 0.5, w * 0.75, w - 3].map((x) => [...c.getImageData(Math.round(x), Math.round(top) + 4, 1, 1).data].slice(0, 3));
+            })()`)
+            for (const g of got) expect(g.every((v, i) => Math.abs(v - want[i]) <= 2), `header ground ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}`).toBe(true)
+          } finally {
+            await tab.close()
+          }
+        })
 })
