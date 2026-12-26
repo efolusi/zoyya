@@ -525,6 +525,7 @@ describe("the header standard (2026-12-26)", () => {
               })()`)
               expect(r).toEqual([])
             }
+            // The outer samples sit 16 px in from each edge: a headless overlay scroll bar can flash at the right edge (about 8 px) and is not the header.
             // the ground in pixels: a hard black and white block put right under the header; five samples 4 px from
             // its top equal each other and --surface-page within 2 per channel
             const want = await tab.ev<number[]>(`(() => {
@@ -544,7 +545,7 @@ describe("the header standard (2026-12-26)", () => {
               const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
               const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
               const w = document.documentElement.clientWidth, top = document.querySelector('.site-header').getBoundingClientRect().top;
-              return [2, w * 0.25, w * 0.5, w * 0.75, w - 3].map((x) => [...c.getImageData(Math.round(x), Math.round(top) + 4, 1, 1).data].slice(0, 3));
+              return [16, w * 0.25, w * 0.5, w * 0.75, w - 16].map((x) => [...c.getImageData(Math.round(x), Math.round(top) + 4, 1, 1).data].slice(0, 3));
             })()`)
             for (const g of got) expect(g.every((v, i) => Math.abs(v - want[i]) <= 2), `header ground ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}`).toBe(true)
           } finally {
