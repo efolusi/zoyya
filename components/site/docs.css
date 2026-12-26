@@ -308,3 +308,29 @@
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
+
+/* At 390 px nothing may push the page wider than the screen: every grid track can shrink, a table scrolls
+   inside its own box, and a type name or flag never breaks inside a word. */
+.docs-article,
+.docs-article section,
+.docs-head,
+.docs-find {
+  grid-template-columns: minmax(0, 1fr);
+}
+.docs-article > *,
+.docs-article section > * {
+  min-width: 0;
+}
+.docs-table {
+  max-width: 100%;
+}
+.docs-table table {
+  min-width: 560px;
+}
+.docs-table code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.docs-cmd {
+  max-width: 100%;
+}
