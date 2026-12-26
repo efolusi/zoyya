@@ -22,6 +22,7 @@ export class Tab {
     private chrome: Chrome,
     readonly sessionId: string,
     private targetId: string,
+    private contextId: string,
   ) {}
   send<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}): Promise<T> {
     return this.chrome.send<T>(method, params, this.sessionId)
@@ -36,8 +37,9 @@ export class Tab {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
     return r.result.value
   }
-  close() {
-    return this.chrome.send("Target.closeTarget", { targetId: this.targetId })
+  async close() {
+    await this.chrome.send("Target.closeTarget", { targetId: this.targetId })
+    await this.chrome.send("Target.disposeBrowserContext", { browserContextId: this.contextId })
   }
 }
 
@@ -90,9 +92,11 @@ export class Chrome {
 
   /** Opens `url` at a width and a theme, with reduced motion unless `motion` is set, and waits for the load and the fonts. */
   async open(url: string, view: View): Promise<Tab> {
-    const { targetId } = await this.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" })
+    // every tab in a context of its own: fresh storage, so no theme or other choice stored by an earlier tab
+    const { browserContextId } = await this.send<{ browserContextId: string }>("Target.createBrowserContext", { disposeOnDetach: false })
+    const { targetId } = await this.send<{ targetId: string }>("Target.createTarget", { url: "about:blank", browserContextId })
     const { sessionId } = await this.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true })
-    const tab = new Tab(this, sessionId, targetId)
+    const tab = new Tab(this, sessionId, targetId, browserContextId)
     await tab.send("Page.enable")
     await tab.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.height ?? (view.width < 600 ? 844 : 900), deviceScaleFactor: 1, mobile: view.width < 600 })
     await tab.send("Emulation.setEmulatedMedia", {
@@ -110,11 +114,12 @@ export class Chrome {
       }
       this.listeners.add(f)
     })
-    // every tab starts clean: no theme or other choice stored by an earlier tab in this profile
-    if (/^https?:/.test(url)) await this.send("Storage.clearDataForOrigin", { origin: new URL(url).origin, storageTypes: "local_storage,session_storage" })
     await tab.send("Page.navigate", { url })
     await loaded
     await tab.ev("document.fonts.ready.then(() => 1)")
+    // the theme comes from an effect after hydration (ThemeProvider starts light): wait for it, or a dark tab reads
+    // the first, light render
+    await tab.ev(`new Promise((r) => { const t = Date.now(); (function wait() { if (document.documentElement.dataset.theme || Date.now() - t > 5000) r(1); else setTimeout(wait, 20) })() })`)
     return tab
   }
 
