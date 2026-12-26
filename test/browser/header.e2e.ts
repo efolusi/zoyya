@@ -153,3 +153,203 @@ describe("header: phone menu", () => {
     expect(bad).toEqual([])
   })
 })
+
+// The note's standard test: nav, tools, boxes, phone rows and the opaque ground.
+
+const NAV_TEXT = { en: ["Product", "Pricing", "Compare", "Docs"], id: ["Produk", "Harga", "Perbandingan", "Dokumentasi"] }
+const NAV_PAGES = ["home", "pricing", "compare", "docs"] as const
+const WIDTHS = [1440, 390] as const
+
+// Opens the phone menu at 390 by a pointer click; at 1440 does nothing.
+async function openMenu(tab: Tab, width: number) {
+  if (width >= 860) return
+  await click(tab, "#menu")
+  await settle(tab)
+}
+
+// The nav that is on screen (the bar at 1440, the menu at 390): its links, and whether each target loads.
+const NAV = `(async () => {
+  const nav = [...document.querySelectorAll(".site-header nav")].find((n) => n.getClientRects().length)
+  if (!nav) return null
+  const links = [...nav.querySelectorAll("a")]
+  const ok = await Promise.all(links.map((a) => fetch(a.href).then((r) => r.ok, () => false)))
+  return links.map((a, i) => ({ text: a.textContent.trim(), path: new URL(a.href).pathname, ok: ok[i] }))
+})()`
+
+const strip = (p: string) => p.replace(/\/$/, "") || "/"
+
+describe("header standard: nav", () => {
+  it("exactly the four links, in order, with their texts and working targets; no Download link", async () => {
+    const bad: string[] = []
+    for (const lang of LANGS)
+      for (const theme of THEMES)
+        for (const width of WIDTHS) {
+          const path = pathOf(lang, "pricing")
+          const tab = await chrome.open(SITE + path, { width, theme })
+          try {
+            await openMenu(tab, width)
+            const links = await tab.ev<{ text: string; path: string; ok: boolean }[] | null>(NAV)
+            const at = `${path} ${theme} ${width}`
+            if (!links) {
+              bad.push(`${at}: no nav on screen`)
+              continue
+            }
+            const texts = links.map((l) => l.text)
+            if (JSON.stringify(texts) !== JSON.stringify(NAV_TEXT[lang])) bad.push(`${at}: links ${texts.join(", ")}`)
+            NAV_PAGES.forEach((p, i) => {
+              const l = links[i]
+              if (l && strip(l.path) !== strip(pathOf(lang, p))) bad.push(`${at}: ${l.text} goes to ${l.path}`)
+              if (l && !l.ok) bad.push(`${at}: ${l.text} does not load`)
+            })
+          } finally {
+            await tab.close()
+          }
+        }
+    expect(bad).toEqual([])
+  })
+})
+
+type Tool = { kind: string; name: string; tip: string | null; text: string; w: number; h: number; x: number; right: number; tipOnFocus: boolean }
+
+// The tools on screen, in order: the header row at 1440, the menu row and Download at 390.
+const TOOLS = `(() => {
+  const vis = (e) => e && e.getClientRects().length
+  const row = [...document.querySelectorAll(".head-tools")].find(vis)
+  if (!row) return null
+  const els = [...row.children].filter(vis)
+  const dl = document.querySelector(".mnav-download")
+  if (vis(dl)) els.push(dl)
+  return els.map((e) => {
+    const r = e.getBoundingClientRect()
+    let tipOnFocus = false
+    if (e.dataset.tip) {
+      e.focus({ focusVisible: true })
+      const after = getComputedStyle(e, "::after")
+      tipOnFocus = after.visibility === "visible" && after.opacity === "1" && after.content.includes(e.dataset.tip)
+      e.blur()
+    }
+    const kind = e.classList.contains("tool-lang") ? "lang" : e.classList.contains("theme-btn") ? "theme" : e.getAttribute("aria-label") === "GitHub" ? "github" : "download"
+    return { kind, name: e.getAttribute("aria-label") ?? e.textContent.trim(), tip: e.dataset.tip ?? null, text: e.textContent.trim(), w: r.width, h: r.height, x: r.x, right: r.right, tipOnFocus }
+  })
+})()`
+
+describe("header standard: tools and boxes", () => {
+  it("language, theme, GitHub, Download: names, tooltips on focus, 44 px boxes, equal gaps", async () => {
+    const bad: string[] = []
+    for (const lang of LANGS)
+      for (const theme of THEMES)
+        for (const width of WIDTHS) {
+          const path = pathOf(lang, "home")
+          const tab = await chrome.open(SITE + path, { width, theme })
+          try {
+            await openMenu(tab, width)
+            const tools = await tab.ev<Tool[] | null>(TOOLS)
+            const at = `${path} ${theme} ${width}`
+            if (!tools) {
+              bad.push(`${at}: no tools on screen`)
+              continue
+            }
+            const kinds = tools.map((t) => t.kind).join(",")
+            if (kinds !== "lang,theme,github,download") bad.push(`${at}: tools ${kinds}`)
+            const want: Record<string, { name: string; tip: string | null; text: string }> = {
+              lang: lang === "en" ? { name: "Bahasa Indonesia (ID)", tip: "Bahasa Indonesia", text: "ID" } : { name: "English (EN)", tip: "English", text: "EN" },
+              theme: { name: theme === "dark" ? (lang === "en" ? "Switch to light theme" : "Ganti ke tema terang") : lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap", tip: "", text: "" },
+              github: { name: "GitHub", tip: "GitHub", text: "" },
+              download: { name: lang === "en" ? "Download" : "Unduh", tip: null, text: lang === "en" ? "Download" : "Unduh" },
+            }
+            want.theme.tip = want.theme.name
+            for (const t of tools) {
+              const w = want[t.kind]
+              if (t.name !== w.name) bad.push(`${at}: ${t.kind} name "${t.name}"`)
+              if (t.tip !== w.tip) bad.push(`${at}: ${t.kind} tooltip "${t.tip}"`)
+              if (t.text !== w.text) bad.push(`${at}: ${t.kind} text "${t.text}"`)
+              if (t.tip && !t.tipOnFocus) bad.push(`${at}: ${t.kind} tooltip does not show on focus`)
+              if (Math.abs(t.h - 44) > 1) bad.push(`${at}: ${t.kind} is ${t.h}px high`)
+              if (t.kind === "lang" && t.w < 44) bad.push(`${at}: language is ${t.w}px wide`)
+            }
+            const theme_ = tools.find((t) => t.kind === "theme"), gh = tools.find((t) => t.kind === "github")
+            if (theme_ && gh && (Math.abs(theme_.w - gh.w) > 1 || Math.abs(theme_.h - gh.h) > 1)) bad.push(`${at}: theme ${theme_.w}x${theme_.h}, GitHub ${gh.w}x${gh.h}`)
+            // the gaps between tools on one row (at 390 Download has a row of its own)
+            const row = tools.filter((t) => width >= 860 || t.kind !== "download")
+            const gaps = row.slice(1).map((t, i) => t.x - row[i].right)
+            if (gaps.length && Math.max(...gaps) - Math.min(...gaps) > 1) bad.push(`${at}: gaps ${gaps.map((g) => g.toFixed(1)).join(", ")}`)
+          } finally {
+            await tab.close()
+          }
+        }
+    expect(bad).toEqual([])
+  })
+})
+
+describe("header standard: phone menu rows", () => {
+  it("links, then Download, then the tools; rows plain, 52 px or more, a divider under each; current page semibold", async () => {
+    const bad: string[] = []
+    for (const lang of LANGS)
+      for (const theme of THEMES) {
+        const path = pathOf(lang, "compare")
+        const tab = await chrome.open(SITE + path, { width: 390, theme })
+        try {
+          await openMenu(tab, 390)
+          type Row = { text: string; h: number; icon: boolean; bg: string; divider: string; current: boolean; weight: number }
+          const r = await tab.ev<{ order: string[]; small: string[]; rows: Row[] }>(`(() => {
+            const panel = document.getElementById("mnav").firstElementChild
+            const order = [...panel.children].map((c) => c.tagName === "NAV" ? "nav" : c.classList.contains("mnav-download") ? "download" : c.classList.contains("mnav-tools") ? "tools" : c.className)
+            const small = [...panel.querySelectorAll("a, button")].filter((e) => { const b = e.getBoundingClientRect(); return b.width < 44 || b.height < 44 }).map((e) => e.getAttribute("aria-label") || e.textContent.trim())
+            const rows = [...panel.querySelectorAll("nav a")].map((a) => { const cs = getComputedStyle(a); return { text: a.textContent.trim(), h: a.getBoundingClientRect().height, icon: !!a.querySelector("svg, img"), bg: cs.backgroundColor, divider: cs.borderBottomWidth + " " + cs.borderBottomStyle, current: a.getAttribute("aria-current") === "page", weight: Number(cs.fontWeight) } })
+            return { order, small, rows }
+          })()`)
+          const at = `${path} ${theme}`
+          if (r.order.join(",") !== "nav,download,tools") bad.push(`${at}: menu order ${r.order.join(",")}`)
+          if (r.small.length) bad.push(`${at}: targets under 44px: ${r.small.join(", ")}`)
+          for (const row of r.rows) {
+            if (row.h < 52) bad.push(`${at}: ${row.text} row ${row.h}px`)
+            if (row.icon) bad.push(`${at}: ${row.text} has an icon`)
+            if (row.bg !== "rgba(0, 0, 0, 0)") bad.push(`${at}: ${row.text} has a ground ${row.bg}`)
+            if (row.divider !== "1px solid") bad.push(`${at}: ${row.text} divider ${row.divider}`)
+            if (row.current !== (row.text === NAV_TEXT[lang][2])) bad.push(`${at}: ${row.text} aria-current ${row.current}`)
+            if (row.current ? row.weight < 600 : row.weight >= 600) bad.push(`${at}: ${row.text} weight ${row.weight}`)
+          }
+        } finally {
+          await tab.close()
+        }
+      }
+    expect(bad).toEqual([])
+  })
+})
+
+describe("header standard: opaque ground", () => {
+  it("the header ground is opaque --surface-page, the same at five x positions, with dark content scrolled near it", async () => {
+    const bad: string[] = []
+    for (const lang of LANGS)
+      for (const theme of THEMES)
+        for (const width of WIDTHS) {
+          const path = pathOf(lang, "home")
+          const tab = await chrome.open(SITE + path, { width, theme })
+          try {
+            const r = await tab.ev<{ grounds: string[]; page: string; inside: boolean[] }>(`(() => {
+              // a dark block placed under the header's box, as a dark section scrolled under it would be
+              const header = document.querySelector(".site-header")
+              const box = header.getBoundingClientRect()
+              const block = document.createElement("div")
+              block.style.cssText = "position:fixed;left:0;right:0;top:0;height:" + box.height + "px;background:#000;z-index:0"
+              document.body.prepend(block)
+              const probe = (v) => { const d = document.createElement("i"); d.style.color = v; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c }
+              const ground = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c !== "rgba(0, 0, 0, 0)") return c } return "none" }
+              const y = box.top + 3
+              const xs = [0.02, 0.25, 0.5, 0.75, 0.98].map((f) => box.width * f)
+              const hits = xs.map((x) => document.elementFromPoint(x, y))
+              const out = { grounds: hits.map(ground), page: probe(getComputedStyle(document.documentElement).getPropertyValue("--surface-page")), inside: hits.map((h) => !!h && header.contains(h)) }
+              block.remove()
+              return out
+            })()`)
+            const at = `${path} ${theme} ${width}`
+            if (r.inside.includes(false)) bad.push(`${at}: the dark block shows through at ${r.inside.map((v, i) => (v ? "" : i)).join(" ")}`)
+            if (new Set(r.grounds).size !== 1) bad.push(`${at}: grounds differ ${r.grounds.join(" | ")}`)
+            if (r.grounds[0] !== r.page) bad.push(`${at}: ground ${r.grounds[0]}, not --surface-page ${r.page}`)
+          } finally {
+            await tab.close()
+          }
+        }
+    expect(bad).toEqual([])
+  })
+})
