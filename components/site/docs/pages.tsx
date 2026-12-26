@@ -57,7 +57,7 @@ export function Search({ lang }: { lang: Lang }) {
 export function CmdBlock({ lang, lines, id, soon = false }: { lang: Lang; lines: string[]; id: string; soon?: boolean }) {
   return (
     <Win lang={lang} icon="terminal" name="Terminal" copy={id} className="docs-cmd" soon={soon}>
-      <pre>
+      <pre tabIndex={0} aria-label={lang === "en" ? "Commands" : "Perintah"}>
         <code id={id}>{lines.join("\n")}</code>
       </pre>
     </Win>
@@ -417,7 +417,7 @@ function GuideBlock({ lang, block, n }: { lang: Lang; block: Block; n: number })
   if (block.kind === "out")
     return (
       <Win lang={lang} icon="file-text" name={tr(lang)("Output", "Keluaran")} className="docs-cmd docs-out">
-        <pre data-output-source={block.source}>{block.lines.join("\n")}</pre>
+        <pre tabIndex={0} aria-label={tr(lang)("Output", "Keluaran")} data-output-source={block.source}>{block.lines.join("\n")}</pre>
       </Win>
     )
   return <CmdBlock lang={lang} lines={block.lines} id={`cmd-${n}`} />

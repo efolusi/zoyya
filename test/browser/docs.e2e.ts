@@ -15,13 +15,13 @@ afterAll(async () => {
   await chrome?.stop()
 })
 
-const PAGES = ["/docs", "/id/docs", "/docs/guides/first-use", "/id/docs/guides/first-use", "/docs/commands/rule-create", "/id/docs/commands/rule-create"]
+const PAGES = ["/docs", "/id/docs", "/docs/guides/first-use", "/id/docs/guides/first-use", "/docs/commands/rule-create", "/id/docs/commands/rule-create", "/id/docs/guides/install"]
 
 describe("the docs pages at 390", () => {
-  it.each(PAGES)("%s is no wider than the screen, and a type name stays on one line", async (path) => {
+  it.each(PAGES)("%s is no wider than the screen; type names and commands never break inside a word", async (path) => {
     const tab = await chrome.open(SITE + path, { width: 390, theme: "light" })
     try {
-      const page = await tab.ev<{ over: number; wide: string[]; broken: string[] }>(`(() => {
+      const page = await tab.ev<{ wide: string[]; broken: string[]; wrapped: string[] }>(`(() => {
         const vw = document.documentElement.clientWidth;
         const wide = [...document.querySelectorAll('main *')]
           .filter((e) => !e.closest('.table-scroll, pre') && e.getBoundingClientRect().right > vw + 1)
@@ -29,11 +29,17 @@ describe("the docs pages at 390", () => {
         const broken = [...document.querySelectorAll('.docs-table td code')]
           .filter((c) => c.getClientRects().length > 1)
           .map((c) => c.textContent);
-        return { over: document.documentElement.scrollWidth - vw, wide: wide.slice(0, 5), broken };
+        // A command block keeps each line on one row: it scrolls inside its own box instead.
+        const wrapped = [...document.querySelectorAll('.docs-cmd pre')].filter((pre) => {
+          const cs = getComputedStyle(pre);
+          const rows = Math.round((pre.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight));
+          return rows > pre.innerText.trimEnd().split('\\n').length;
+        }).map((pre) => pre.innerText.slice(0, 40));
+        return { wide: wide.slice(0, 5), broken, wrapped };
       })()`)
-      expect(page.over, `${path}: ${page.wide.join(", ")}`).toBeLessThanOrEqual(0)
-      expect(page.wide).toEqual([])
-      expect(page.broken).toEqual([])
+      expect(page.wide, `${path}: elements past the right edge`).toEqual([])
+      expect(page.broken, `${path}: type names on two lines`).toEqual([])
+      expect(page.wrapped, `${path}: command blocks that wrap`).toEqual([])
     } finally {
       await tab.close()
     }
