@@ -162,15 +162,18 @@ export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: stri
 
 /**
  * The phone menu: the button and the panel it opens. Escape closes it and gives the focus back to the
- * button; so does a click outside it.
+ * button; so does a click outside it. On open the focus moves to the first link, with its ring only when the
+ * menu was opened by keyboard (header standard, 2026-12-26).
  */
 export function MobileMenu({ open: openName, close: closeName, children }: { open: string; close: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const byKeyboard = useRef(false)
 
   useEffect(() => {
     if (!open) return
+    panel.current?.querySelector<HTMLElement>("a[href]")?.focus({ focusVisible: byKeyboard.current } as FocusOptions)
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
       setOpen(false)
@@ -198,7 +201,11 @@ export function MobileMenu({ open: openName, close: closeName, children }: { ope
         aria-label={open ? closeName : openName}
         aria-expanded={open}
         aria-controls="mnav"
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          // a click by keyboard (Enter or Space) has no pointer position: detail is 0
+          byKeyboard.current = event.detail === 0
+          setOpen(!open)
+        }}
       >
         <I name="menu" size={20} />
       </button>
