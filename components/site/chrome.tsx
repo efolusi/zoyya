@@ -1,6 +1,6 @@
 import { Button } from "@efolusi/meridian/forms/Button.js"
 import type { ReactNode } from "react"
-import { FlowReplay, MobileMenu, Moments, ThemeButton } from "./controls"
+import { FlowReplay, MobileMenu, Moments, ThemeButton, TipDismiss } from "./controls"
 import { I } from "./icon"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
@@ -78,6 +78,7 @@ function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
           <NavLinks lang={lang} page={page} />
         </nav>
         <div className="head-actions">
+          <TipDismiss />
           {/* the header tools in the order and form of Meridian's SiteHeaderTools (2.21.0): language, theme, GitHub, then
               the primary action; each boxed and 44 px, with its name as the tooltip on hover and on keyboard focus */}
           <div className="head-tools">
@@ -88,7 +89,7 @@ function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
             </a>
             <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary tool-primary hide-s">
               <I name="download" size={16} />
-              {t("Get Zoyya", "Dapatkan Zoyya")}
+              {t("Download", "Unduh")}
             </Button>
           </div>
           <MobileMenu label={t("Menu", "Menu")}>
@@ -99,7 +100,7 @@ function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
             <div className="mnav-actions">
               <Button href={pathOf(lang, "download")} variant="primary" className="btn btn-primary">
                 <I name="download" size={18} />
-                {t("Get Zoyya", "Dapatkan Zoyya")}
+                {t("Download", "Unduh")}
               </Button>
               <Button href={REPO_URL} variant="secondary" className="btn btn-secondary">
                 <I name="github" size={18} />

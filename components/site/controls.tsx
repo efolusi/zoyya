@@ -121,6 +121,34 @@ export function Moments() {
   return null
 }
 
+/**
+ * Escape closes a header tool's name (WCAG 1.4.13) and leaves the focus where it is; the name comes back once the
+ * pointer leaves the tool or the focus moves on.
+ */
+export function TipDismiss() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      for (const tool of document.querySelectorAll<HTMLElement>(".head-tools .tool[data-tip]"))
+        if (tool.matches(":hover, :focus-visible")) tool.dataset.tipClosed = ""
+    }
+    const reopen = (e: Event) => {
+      const tool = e.target instanceof Element ? e.target.closest<HTMLElement>(".head-tools .tool[data-tip]") : null
+      if (!tool || (e instanceof PointerEvent && e.relatedTarget instanceof Node && tool.contains(e.relatedTarget))) return
+      delete tool.dataset.tipClosed
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("focusout", reopen)
+    document.addEventListener("pointerout", reopen)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("focusout", reopen)
+      document.removeEventListener("pointerout", reopen)
+    }
+  }, [])
+  return null
+}
+
 /** The theme switch: an icon button whose name says the theme it switches to. */
 export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: string }) {
   const { theme, toggleTheme } = useTheme()
