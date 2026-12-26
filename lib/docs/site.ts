@@ -34,8 +34,8 @@ function commandPage(c: Command): DocPage {
     slug: c.slug,
     title: { en: `${name} command`, id: `Perintah ${name}` },
     description: {
-      en: `${soon("en")}${c.short.en}. The usage, flags, output and error codes of ${name}, from the catalogue of Zoyya ${REF.release}.`,
-      id: `${soon("id")}${c.short.id}. Cara pakai, flag, keluaran, dan kode error ${name}, dari katalog Zoyya ${REF.release}.`,
+      en: `${soon("en")}${c.short.en}. The usage, flags, output and error codes of ${name}, from the catalogue that the command line prints.`,
+      id: `${soon("id")}${c.short.id}. Cara pakai, flag, keluaran, dan kode error ${name}, dari katalog yang dicetak command line itu.`,
     },
   }
 }
@@ -45,8 +45,8 @@ export const COMMANDS_PAGE: DocPage = {
   slug: "commands",
   title: { en: "Zoyya command reference", id: "Referensi perintah Zoyya" },
   description: {
-    en: `Every command of the Zoyya command line ${REF.release}, with its flags, output and error codes, made from the catalogue the command line prints.`,
-    id: `Setiap perintah command line Zoyya ${REF.release}, dengan flag, keluaran, dan kode error-nya, dibuat dari katalog yang dicetak command line itu.`,
+    en: `Every command of the Zoyya command line, with its flags, output and error codes, made from the catalogue the command line prints.`,
+    id: `Setiap perintah command line Zoyya, dengan flag, keluaran, dan kode error-nya, dibuat dari katalog yang dicetak command line itu.`,
   },
 }
 

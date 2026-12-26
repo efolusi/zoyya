@@ -56,7 +56,7 @@ export function Search({ lang }: { lang: Lang }) {
 /** A block of commands with a copy button that copies exactly these lines. */
 export function CmdBlock({ lang, lines, id, soon = false }: { lang: Lang; lines: string[]; id: string; soon?: boolean }) {
   return (
-    <Win lang={lang} icon="terminal" name={lines[0].split(" ").slice(0, 3).join(" ")} copy={id} className="docs-cmd" soon={soon}>
+    <Win lang={lang} icon="terminal" name="Terminal" copy={id} className="docs-cmd" soon={soon}>
       <pre>
         <code id={id}>{lines.join("\n")}</code>
       </pre>
@@ -173,7 +173,7 @@ export function CommandPage({ lang, slug }: { lang: Lang; slug: string }) {
           <code>{c.path}</code>
         </h1>
         <p className="t-lead">{c.short[lang]}.</p>
-        <div className="badges">{c.soon ? <Soon lang={lang} /> : <Ready>{t(`Available since ${c.release}`, `Tersedia sejak ${c.release}`)}</Ready>}</div>
+        <div className="badges">{c.soon ? <Soon lang={lang} /> : <Ready>{t("Available", "Tersedia")}</Ready>}</div>
       </header>
 
       <section aria-labelledby="usage" data-soon-block={c.soon ? "" : undefined}>
@@ -413,6 +413,12 @@ function GuideBlock({ lang, block, n }: { lang: Lang; block: Block; n: number })
           <li key={item.en}>{item[lang]}</li>
         ))}
       </ul>
+    )
+  if (block.kind === "out")
+    return (
+      <Win lang={lang} icon="file-text" name={tr(lang)("Output", "Keluaran")} className="docs-cmd docs-out">
+        <pre data-output-source={block.source}>{block.lines.join("\n")}</pre>
+      </Win>
     )
   return <CmdBlock lang={lang} lines={block.lines} id={`cmd-${n}`} />
 }

@@ -13,6 +13,8 @@ export type Block =
   | { kind: "p"; text: Words }
   | { kind: "list"; items: Words[] }
   | { kind: "cmd"; lines: string[] }
+  /** What the command line prints, quoted word for word from its README or tests at the release the site offers. */
+  | { kind: "out"; lines: string[]; source: string }
 
 export type Guide = { slug: string; title: Words; description: Words; blocks: Block[] }
 
@@ -20,6 +22,7 @@ const h = (id: string, en: string, idText: string): Block => ({ kind: "h", id, t
 const p = (en: string, id: string): Block => ({ kind: "p", text: { en, id } })
 const list = (...items: [string, string][]): Block => ({ kind: "list", items: items.map(([en, id]) => ({ en, id })) })
 const cmd = (...lines: string[]): Block => ({ kind: "cmd", lines })
+const out = (source: string, ...lines: string[]): Block => ({ kind: "out", lines, source })
 
 export const GUIDES: Guide[] = [
   {
@@ -50,6 +53,12 @@ export const GUIDES: Guide[] = [
         "Buka arsipnya, lalu jalankan pemasangan di foldernya. Perintah ini menyalin zoyya ke /usr/local/bin.",
       ),
       cmd(...linesOf("archive", "amd64")),
+      p("For arm64:", "Untuk arm64:"),
+      cmd(...linesOf("archive", "arm64")),
+      p(
+        "On Fedora, sudo does not search /usr/local/bin. Run the installed command as sudo /usr/local/bin/zoyya.",
+        "Di Fedora, sudo tidak mencari di /usr/local/bin. Jalankan perintah yang terpasang sebagai sudo /usr/local/bin/zoyya.",
+      ),
       h("check", "What the checks do", "Fungsi pemeriksaannya"),
       list(
         ["sha256sum compares the file with the list of sums in SHA256SUMS.", "sha256sum membandingkan file dengan daftar sum di SHA256SUMS."],
@@ -72,11 +81,17 @@ export const GUIDES: Guide[] = [
       id: "Jalankan Zoyya, lihat program mana yang berbicara dengan host mana, blokir satu program dengan aturan, lalu batalkan. Tiap langkah punya satu perintah.",
     },
     blocks: [
-      p("Start with Zoyya installed. If it is not, read the install guide first.", "Mulailah dengan Zoyya yang sudah terpasang. Jika belum, baca panduan pemasangan dulu."),
-      h("start", "1. Start the service", "1. Jalankan layanannya"),
-      p("zoyyad is the part that watches the network. Start it once:", "zoyyad adalah bagian yang mengawasi jaringan. Jalankan sekali:"),
-      cmd("sudo zoyya service install"),
-      p("It also starts at every boot from now on.", "Mulai sekarang layanan ini juga berjalan di setiap boot."),
+      p(
+        "You need a Linux computer and a terminal. This guide uses Debian or Ubuntu on amd64. The install guide has the other packages.",
+        "Anda butuh komputer Linux dan terminal. Panduan ini memakai Debian atau Ubuntu di amd64. Panduan pemasangan memuat paket lainnya.",
+      ),
+      h("start", "1. Install Zoyya and start it", "1. Pasang Zoyya dan jalankan"),
+      p(
+        "These lines download the package, check it, install it and start zoyyad. zoyyad is the part that watches the network.",
+        "Baris-baris ini mengunduh paket, memeriksanya, memasangnya, lalu menjalankan zoyyad. zoyyad adalah bagian yang mengawasi jaringan.",
+      ),
+      cmd(...linesOf("deb", "amd64")),
+      p("zoyyad also starts at every boot from now on.", "Mulai sekarang zoyyad juga berjalan di setiap boot."),
       h("state", "2. Check the state", "2. Periksa keadaannya"),
       cmd("zoyya status"),
       p(
@@ -86,17 +101,24 @@ export const GUIDES: Guide[] = [
       h("see", "3. See the connections", "3. Lihat sambungannya"),
       p("A connection is one program reaching one host. List them, one row per program:", "Sambungan adalah satu program yang menjangkau satu host. Daftarkan, satu baris per program:"),
       cmd("zoyya connection list --group program"),
+      p("Without --group you see one row per connection, like this:", "Tanpa --group Anda melihat satu baris per sambungan, seperti ini:"),
+      out(
+        "internal/cli/connection_test.go",
+        "ID      TIME                 DIR  PROTO  SERVER                             PROGRAM",
+        "41      2026-12-01 09:00:00  out  tcp    www.example.com:443                /usr/bin/curl",
+        "Only your account's connections are shown; with sudo, every account's.",
+      ),
       p("Watch new ones live. Press Ctrl-C to stop:", "Lihat sambungan baru secara langsung. Tekan Ctrl-C untuk berhenti:"),
       cmd("zoyya connection list --follow"),
       h("block", "4. Block one program", "4. Blokir satu program"),
       p("A rule says what to do with a program or a host. This one stops curl from reaching one host:", "Aturan menyebut apa yang dilakukan pada program atau host. Aturan ini mencegah curl menjangkau satu host:"),
       cmd("sudo zoyya rule create --program curl --host tracker.example --action deny"),
-      p("Zoyya prints the command that removes the rule again. Keep it.", "Zoyya mencetak perintah yang menghapus aturan itu lagi. Simpan perintah itu."),
+      p("Zoyya prints the rule and the command that removes it again, like this:", "Zoyya mencetak aturannya dan perintah yang menghapusnya lagi, seperti ini:"),
+      out("internal/cli/rules_test.go", "rule 3 created: --program curl --host tracker.example --action deny", "to undo it: sudo zoyya rule remove 3"),
       h("undo", "5. Undo it", "5. Batalkan"),
-      p("List the rules to find its number:", "Daftarkan aturan untuk menemukan nomornya:"),
-      cmd("zoyya rule list"),
-      p("Remove it by its number, here 1:", "Hapus dengan nomornya, di sini 1:"),
-      cmd("sudo zoyya rule remove 1"),
+      p("Run the command after to undo it. Its number is the number of your rule:", "Jalankan perintah setelah to undo it. Nomornya adalah nomor aturan Anda:"),
+      cmd("sudo zoyya rule remove 3"),
+      p("zoyya rule list shows every rule with its number.", "zoyya rule list menampilkan setiap aturan beserta nomornya."),
       p(
         "Removing a deny rule loosens the firewall, so Zoyya asks for your password or a code first.",
         "Menghapus aturan deny melonggarkan firewall, jadi Zoyya meminta kata sandi atau kode Anda dulu.",
@@ -165,8 +187,15 @@ export const GUIDES: Guide[] = [
         "If zoyyad cannot start again in a strict mode, open the network at the console as root:",
         "Jika zoyyad tidak bisa berjalan lagi dalam mode ketat, buka jaringan dari konsol sebagai root:",
       ),
-      cmd("sudo rm -r /sys/fs/bpf/zoyya"),
-      p("A reboot also opens it until zoyyad runs again.", "Reboot juga membukanya sampai zoyyad berjalan lagi."),
+      cmd("sudo systemctl disable --now zoyyad", "sudo rm -r /sys/fs/bpf/zoyya", "sudo nft delete table inet zoyya"),
+      p(
+        "The first line stops zoyyad and keeps it from starting at boot. The second detaches its programs. The third removes the table a strict mode left behind; if there is none, nft says so and nothing changes.",
+        "Baris pertama menghentikan zoyyad dan mencegahnya berjalan saat boot. Baris kedua melepas programnya. Baris ketiga menghapus tabel yang ditinggalkan mode ketat; jika tidak ada, nft memberi tahu dan tidak ada yang berubah.",
+      ),
+      p(
+        "A reboot also opens the network until zoyyad runs again. Then fix /etc/zoyya/rules.toml, or remove Zoyya.",
+        "Reboot juga membuka jaringan sampai zoyyad berjalan lagi. Lalu perbaiki /etc/zoyya/rules.toml, atau hapus Zoyya.",
+      ),
     ],
   },
   {
@@ -204,7 +233,11 @@ export const GUIDES: Guide[] = [
       p("If a strict mode blocks what you need, set the default mode:", "Jika mode ketat memblokir yang Anda butuhkan, pasang mode bawaan:"),
       cmd("sudo zoyya config set mode silent-allow"),
       p("If zoyyad does not run at all, open the network at the console:", "Jika zoyyad tidak berjalan sama sekali, buka jaringan dari konsol:"),
-      cmd("sudo rm -r /sys/fs/bpf/zoyya"),
+      cmd("sudo systemctl disable --now zoyyad", "sudo rm -r /sys/fs/bpf/zoyya", "sudo nft delete table inet zoyya"),
+      p(
+        "The last line is needed only when a strict mode left its table. The rules and modes guide says what each line does.",
+        "Baris terakhir hanya dibutuhkan saat mode ketat meninggalkan tabelnya. Panduan aturan dan mode menjelaskan fungsi setiap baris.",
+      ),
       h("log", "Read the log of Zoyya itself", "Membaca log Zoyya sendiri"),
       cmd("zoyya service read --since 30m"),
       h("help", "Still stuck", "Masih buntu"),

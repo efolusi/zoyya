@@ -12,12 +12,12 @@ export const ERROR_HELP: Record<string, Record<Lang, { means: string; fix: strin
     id: { means: "Anda menghentikan perintah sebelum selesai.", fix: "Jalankan lagi saat Anda siap." },
   },
   NOT_BUILT: {
-    en: { means: "The command is known but has no code behind it yet.", fix: "Wait for the release that builds it. Its page says Coming soon." },
-    id: { means: "Perintahnya dikenal, tetapi belum ada kodenya.", fix: "Tunggu rilis yang membangunnya. Halamannya bertanda Segera hadir." },
+    en: { means: "The command is known but has no code behind it yet.", fix: "Its page says Coming soon." },
+    id: { means: "Perintahnya dikenal, tetapi belum ada kodenya.", fix: "Halamannya bertanda Segera hadir." },
   },
   TIER_MISSING: {
-    en: { means: "No tier check can run for this command yet.", fix: "Use a command that is built today, or wait for the release that enforces it." },
-    id: { means: "Belum ada pemeriksaan tingkat yang bisa berjalan untuk perintah ini.", fix: "Pakai perintah yang sudah ada hari ini, atau tunggu rilis yang menerapkannya." },
+    en: { means: "No tier check can run for this command yet.", fix: "Use a command that is Available today." },
+    id: { means: "Belum ada pemeriksaan tingkat yang bisa berjalan untuk perintah ini.", fix: "Pakai perintah yang Tersedia hari ini." },
   },
   USAGE: {
     en: { means: "A word, flag or value is wrong for this command.", fix: "Add --help to the command to see what it takes." },

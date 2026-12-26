@@ -130,7 +130,36 @@ describe("the guides", () => {
   })
 })
 
+describe("the output and the way out in the guides", () => {
+  const outs = GUIDES.flatMap((g) => g.blocks).filter((b): b is Extract<typeof b, { kind: "out" }> => b.kind === "out")
+
+  it("quote output only from a test or the README of the command line", () => {
+    expect(outs.length).toBeGreaterThan(1)
+    for (const block of outs) expect(block.source).toMatch(/^(README\.md|internal\/cli\/[a-z_]+_test\.go)$/)
+  })
+
+  // CI checks sgnd/zoyya out at the pinned commit (ZOYYA_CLI_DIR); there every quoted line is held to the file it names.
+  it.skipIf(!process.env.ZOYYA_CLI_DIR)("quote output word for word from the file named, at the pinned commit", () => {
+    for (const block of outs) {
+      const source = readFileSync(`${process.env.ZOYYA_CLI_DIR}/${block.source}`, "utf8")
+      // A row of a list holds a local time the test fills in at run time; every other piece is in the source.
+      for (const line of block.lines) for (const piece of line.split("2026-12-01 09:00:00")) expect(source, line).toContain(piece.trimEnd())
+    }
+  })
+
+  it("give the whole way out of a closed network, as the README of the release says", () => {
+    for (const slug of ["rules-and-modes", "troubleshooting"]) {
+      const lines = GUIDES.find((g) => g.slug === slug)!.blocks.flatMap((b) => (b.kind === "cmd" ? b.lines : []))
+      for (const line of ["sudo systemctl disable --now zoyyad", "sudo rm -r /sys/fs/bpf/zoyya", "sudo nft delete table inet zoyya"]) expect(lines, slug).toContain(line)
+    }
+  })
+})
+
 describe("the docs pages", () => {
+  it.each(ALL.filter((p) => p.page.kind !== "commands").map((p) => [p.path, p] as const))("%s names no release number in its text (only Available or Coming soon)", (_path, { html }) => {
+    expect(textOf(html.replace(/<pre[\s\S]*?<\/pre>/g, ""))).not.toMatch(/\bv\d+\.\d+\.\d+\b/)
+  })
+
   it("are the same pages in both languages, each once", () => {
     expect(new Set(DOC_PATHS).size).toBe(DOC_PATHS.length)
     expect(DOC_PATHS).toHaveLength(2 * (GUIDES.length + COMMAND_PAGES.length + 2))
@@ -158,7 +187,7 @@ describe("the docs pages", () => {
     for (const code of c.errors) expect(html).toContain(`href="${docPath(lang, `errors#${code}`)}"`)
     for (const example of c.examples) expect(text).toContain(example)
     expect(html.includes('data-soon=""')).toBe(c.soon || REF.commands.some((o) => o.group === c.group && o.slug !== c.slug && o.soon))
-    expect(text).toContain(c.soon ? (lang === "en" ? "Coming soon" : "Segera hadir") : c.release)
+    expect(text).toContain(c.soon ? (lang === "en" ? "Coming soon" : "Segera hadir") : lang === "en" ? "Available" : "Tersedia")
   })
 
   it("links each error code of the index by an anchor the command pages use", () => {
