@@ -16,7 +16,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
             <p className="t-lead enter">
               {t(
                 "The command line and its service cost nothing, for any purpose, at home or at work. The apps and Zoyya Cloud are the paid plan.",
-                "Baris perintah dan layanannya tidak dipungut biaya, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan Zoyya Cloud adalah paket berbayar.",
+                "Command line dan layanannya tidak dipungut biaya, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan Zoyya Cloud adalah paket berbayar.",
               )}
             </p>
             <div className="badges enter">
@@ -28,7 +28,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
               name="pricing"
               label={t(
                 "Three plinths of rising height: the free command line on a laptop, the apps on a laptop on a box, and Zoyya Cloud on the highest.",
-                "Tiga alas yang makin tinggi: baris perintah gratis di laptop, aplikasi di laptop di atas kotak, dan Zoyya Cloud di alas tertinggi.",
+                "Tiga alas yang makin tinggi: command line gratis di laptop, aplikasi di laptop di atas kotak, dan Zoyya Cloud di alas tertinggi.",
               )}
             />
           </div>
@@ -62,7 +62,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
               <ul className="list-check">
                 {(
                   [
-                    ["The Zoyya command line and zoyyad", "Baris perintah Zoyya dan zoyyad"],
+                    ["The Zoyya command line and zoyyad", "Command line Zoyya dan zoyyad"],
                     ["The Linux sensor and the audit record", "Sensor Linux dan catatan audit"],
                     ["Every safety tier, rules and the strict modes", "Setiap tingkat keamanan, aturan, dan mode ketat"],
                     ["Text for you, JSON for your agent", "Teks untuk Anda, JSON untuk agen Anda"],
@@ -160,7 +160,7 @@ export function PricingPage({ lang }: { lang: Lang }) {
             <p className="t-lead">
               {t(
                 "The command line is free software under AGPL-3.0. Build Zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.",
-                "Baris perintahnya perangkat lunak bebas di bawah AGPL-3.0. Untuk membangun Zoyya ke dalam produk tertutup, atau bekerja di tempat yang tidak mengizinkan AGPL: tersedia lisensi komersial.",
+                "Command line-nya perangkat lunak bebas di bawah AGPL-3.0. Untuk membangun Zoyya ke dalam produk tertutup, atau bekerja di tempat yang tidak mengizinkan AGPL: tersedia lisensi komersial.",
               )}
             </p>
           </div>

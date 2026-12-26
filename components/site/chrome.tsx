@@ -121,7 +121,7 @@ function Footer({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
             <p className="t-small">
               {t(
                 "A per-program firewall from the command line, for your own computer and the AI agents you run on it.",
-                "Firewall per program dari baris perintah, untuk komputer Anda sendiri dan agen AI yang Anda jalankan di dalamnya.",
+                "Firewall per program dari command line, untuk komputer Anda sendiri dan agen AI yang Anda jalankan di dalamnya.",
               )}
             </p>
           </div>
@@ -155,7 +155,7 @@ function Footer({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
           <span className="t-small">
             {t(
               `© 2026 ${LEGAL_ENTITY}. The command line is free software under AGPL-3.0, © ${CLI_HOLDER}. Product names and logos are trademarks of their owners.`,
-              `© 2026 ${LEGAL_ENTITY}. Baris perintahnya perangkat lunak bebas di bawah AGPL-3.0, © ${CLI_HOLDER}. Nama dan logo produk adalah merek dagang pemiliknya.`,
+              `© 2026 ${LEGAL_ENTITY}. Command line-nya perangkat lunak bebas di bawah AGPL-3.0, © ${CLI_HOLDER}. Nama dan logo produk adalah merek dagang pemiliknya.`,
             )}
           </span>
           <nav className="foot-links" aria-label={t("Language and legal", "Bahasa dan hukum")}>

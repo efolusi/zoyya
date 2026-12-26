@@ -116,7 +116,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
               name="docs"
               label={t(
                 "A stack of rule sheets beside a laptop with the Zoyya command line open.",
-                "Tumpukan lembar aturan di samping laptop yang membuka baris perintah Zoyya.",
+                "Tumpukan lembar aturan di samping laptop yang membuka command line Zoyya.",
               )}
             />
           </div>
