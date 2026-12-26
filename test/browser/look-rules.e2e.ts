@@ -525,7 +525,9 @@ describe("the header standard (2026-12-26)", () => {
               })()`)
               expect(r).toEqual([])
             }
-            // The outer samples sit 16 px in from each edge: a headless overlay scroll bar can flash at the right edge (about 8 px) and is not the header.
+            // A headless overlay scroll bar can flash at the right edge (about 8 px) after load and is not the header, so the
+            // page's scroll bars are hidden for this sample only (the header's own ground is what is read). The samples then
+            // cover the full width: 2 px and 16 px in from each edge, and the quarters.
             // the ground in pixels: a hard black and white block put right under the header; five samples 4 px from
             // its top equal each other and --surface-page within 2 per channel
             const want = await tab.ev<number[]>(`(() => {
@@ -540,12 +542,14 @@ describe("the header standard (2026-12-26)", () => {
               c.fillStyle = getComputedStyle(probe).backgroundColor; c.fillRect(0, 0, 1, 1); probe.remove();
               return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([...c.getImageData(0, 0, 1, 1).data].slice(0, 3)))));
             })()`)
+            await tab.send("Emulation.setScrollbarsHidden", { hidden: true })
             const { data } = await tab.send<{ data: string }>("Page.captureScreenshot", { format: "png" })
+            await tab.send("Emulation.setScrollbarsHidden", { hidden: false })
             const got = await tab.ev<number[][]>(`(async () => {
               const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
               const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
               const w = document.documentElement.clientWidth, top = document.querySelector('.site-header').getBoundingClientRect().top;
-              return [16, w * 0.25, w * 0.5, w * 0.75, w - 16].map((x) => [...c.getImageData(Math.round(x), Math.round(top) + 4, 1, 1).data].slice(0, 3));
+              return [2, 16, w * 0.25, w * 0.5, w * 0.75, w - 16, w - 3].map((x) => [...c.getImageData(Math.round(x), Math.round(top) + 4, 1, 1).data].slice(0, 3));
             })()`)
             for (const g of got) expect(g.every((v, i) => Math.abs(v - want[i]) <= 2), `header ground ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}`).toBe(true)
           } finally {
