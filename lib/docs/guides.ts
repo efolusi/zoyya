@@ -128,8 +128,8 @@ export const GUIDES: Guide[] = [
       cmd("sudo zoyya rule remove r-00000003"),
       p("zoyya rule list shows every rule with its number.", "zoyya rule list menampilkan setiap aturan beserta nomornya."),
       p(
-        "A rule with a bare name in --program or --via (one with no /, other than kernel or *), such as --program curl, does nothing. Find such rules with zoyya rule list, and make them again with the real path.",
-        "Aturan dengan nama saja di --program atau --via (tanpa /, selain kernel atau *), misalnya --program curl, tidak berpengaruh apa pun. Temukan aturan seperti itu dengan zoyya rule list, lalu buat lagi dengan path aslinya.",
+        "zoyya rule create, zoyya rule edit and zoyya import refuse a program in --program or --via (or in the imported file) that is not its full path (other than kernel or *), such as curl, and print the command that finds the full path. A rule made with a name alone in an older release matches no program: find such rules with zoyya rule list, and make them again with the full path.",
+        "zoyya rule create, zoyya rule edit, dan zoyya import menolak program di --program atau --via (atau di berkas yang diimpor) yang bukan path lengkapnya (selain kernel atau *), misalnya curl, lalu menampilkan perintah untuk menemukan path lengkapnya. Aturan yang dibuat dengan nama saja di rilis lama tidak cocok dengan program apa pun: temukan aturan seperti itu dengan zoyya rule list, lalu buat lagi dengan path lengkapnya.",
       ),
       p(
         "Removing a deny rule loosens the firewall, so Zoyya asks for your password or a code first.",

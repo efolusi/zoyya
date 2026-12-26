@@ -24,6 +24,9 @@
   --accent-contrast: var(--brand-100);
   --accent-edge: var(--olive-800);
   --accent-subtle: var(--olive-100);
+  /* Meridian's --accent-subtle-border is the Efolusi copper (brand-200 #EFCFAC, dark #5A3622): peach on olive.
+     Zoyya's own olive until Meridian gives each product its hue (1.46:1 on the tint, plain line 1.21) */
+  --accent-subtle-border: var(--olive-300);
   --accent-subtle-fg: var(--olive-800);
   --text-link: var(--olive-700);
   --stage: var(--olive-50);
@@ -44,6 +47,9 @@
   --code-dim: #8f8778;
   --sec: 128px;
   --head-gap: 48px;
+  /* the space from the last line of a text to a chip under it: Meridian's chip row after its content
+     (.ef-paycard__chip-row) */
+  --text-chip-gap: var(--space-4);
   --card-pad: 32px;
   /* the names the moments read (public/assets/moments) */
   --p-bg: var(--surface-page);
@@ -62,6 +68,7 @@
   --accent-contrast: #1e1a14;
   --accent-edge: var(--olive-300);
   --accent-subtle: #2b2e17;
+  --accent-subtle-border: #4a4f26;
   --accent-subtle-fg: var(--olive-200);
   --text-link: var(--olive-300);
   --stage: #22231a;
@@ -88,6 +95,7 @@
     --accent-contrast: #1e1a14;
     --accent-edge: var(--olive-300);
     --accent-subtle: #2b2e17;
+    --accent-subtle-border: #4a4f26;
     --accent-subtle-fg: var(--olive-200);
     --text-link: var(--olive-300);
     --stage: #22231a;
@@ -419,7 +427,7 @@ h2 + .t-lead,
   background: var(--surface-page);
 }
 .site-header .bar {
-  height: 72px;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -439,10 +447,9 @@ h2 + .t-lead,
   margin-left: 8px;
 }
 .nav-links a {
-  height: 40px;
   display: flex;
   align-items: center;
-  padding: 0 12px;
+  padding: 10px 14px;
   border-radius: 10px;
   font: 500 var(--text-md) / 1 var(--font-sans);
   color: var(--text-secondary);
@@ -500,25 +507,24 @@ h2 + .t-lead,
 .mnav nav a[aria-current] {
   color: var(--text-primary);
 }
-.mnav-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* The phone menu row: Download across the menu, then language, theme and GitHub in one row */
+.mnav .mnav-download {
+  width: 100%;
   margin-top: 24px;
 }
-.mnav-actions .btn.ef-btn {
-  width: 100%;
+.mnav .mnav-tools {
+  margin-top: 16px;
 }
-/* The header holds the five links and three controls from 1000 px on (the Indonesian words need about
-   960 px). Below that the links and the two buttons go into the menu, as on a phone. */
-@media (min-width: 1000px) {
+/* The header holds the four links and the four tools from 860 px on. Below that the bar is the logo with its
+   word and the menu button; every link and tool is in the menu (header standard, 2026-12-26). */
+@media (min-width: 860px) {
   .mnav {
     display: none;
   }
 }
-@media (max-width: 999px) {
+@media (max-width: 859px) {
   .nav-links,
-  .head-actions .hide-s {
+  .head-actions > .head-tools {
     display: none;
   }
   .menu-btn {
@@ -547,7 +553,8 @@ h2 + .t-lead,
   min-width: var(--tap-min);
   height: var(--tap-min);
   padding: 0 var(--space-2-5);
-  border: 1px solid var(--border-strong);
+  /* 3:1 against the page, as a control's edge must be (WCAG 1.4.11) */
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
@@ -561,6 +568,59 @@ h2 + .t-lead,
   width: var(--tap-min);
   padding: 0;
 }
+/* a tool's name as its tooltip, under it, on hover and on keyboard focus (a native title shows on neither touch
+   nor focus) */
+.head-tools .tool[data-tip] {
+  position: relative;
+}
+.head-tools .tool[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 30;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--text-primary);
+  color: var(--surface-page);
+  font: var(--weight-medium) var(--text-xs) / 1.4 var(--font-sans);
+  letter-spacing: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-enter), visibility var(--dur-fast);
+}
+.head-tools .tool[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+/* the name stays while the pointer moves onto it: a clear bridge over the gap, and the name takes the pointer */
+.head-tools .tool[data-tip]::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--space-2);
+  display: none;
+}
+@media (hover: hover) {
+  .head-tools .tool[data-tip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .head-tools .tool[data-tip]:hover::before {
+    display: block;
+  }
+}
+/* Escape closed it (TipDismiss) */
+.head-tools .tool[data-tip][data-tip-closed]::after {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 @media (hover: hover) {
   .head-tools .tool:hover {
     background: var(--surface-sunken);
@@ -572,14 +632,18 @@ h2 + .t-lead,
   color: var(--text-primary);
 }
 @media (prefers-reduced-motion: reduce) {
-  .head-tools .tool {
+  .head-tools .tool,
+  .head-tools .tool[data-tip]::after {
     transition: none;
   }
 }
-.head-tools .btn.tool-primary {
+.head-tools .btn.tool-primary,
+.mnav .mnav-download {
   flex: none;
   height: var(--tap-min);
   min-height: var(--tap-min);
+  padding-inline: 18px;
+  border-radius: var(--radius-md);
 }
 
 /* footer */
@@ -798,7 +862,17 @@ h2 + .t-lead,
 }
 
 /* inner pages: shared parts */
-.ph-copy .badges {
+/* A chip under a text stands --text-chip-gap below the letters of its last line: the text's last line drops
+   its half-leading (text-box), so the margin is the whole gap (owner, 2026-12-26: a chip almost touched its
+   text). */
+:is(.t-lead, .cell-text):has(+ .badges) {
+  text-box: trim-end text;
+}
+:is(.t-lead, .cell-text) + .badges {
+  margin-top: var(--text-chip-gap);
+}
+/* --text-chip-gap is a minimum: the page heroes keep their wider 24 px, set on purpose */
+.ph-copy .t-lead + .badges {
   margin-top: 24px;
 }
 .badges {
@@ -1455,41 +1529,47 @@ h2 + .t-lead,
   color: var(--text-muted);
   font-size: var(--text-md);
 }
+/* the heading and its lead stand above their list, at its left edge, as above the questions (owner,
+   2026-12-26) */
 .when,
-.need {
+.need,
+.limits,
+.lic {
   align-items: start;
 }
-.lic,
-.limits,
 .docs-split {
   align-items: center;
 }
-/* the heading stands above the three cards */
-.when-copy {
+.when-copy,
+.limits-copy,
+.need-copy,
+.lic-copy {
   grid-column: 1 / -1;
   max-width: 792px;
 }
-.when-list {
+.when-list,
+.limits-list,
+.need-list,
+.lic-list {
   grid-column: 1 / -1;
   margin-top: var(--head-gap);
 }
-.lic-copy,
-.limits-copy,
-.need-copy,
 .docs-copy {
   grid-column: 1 / span 5;
+}
+.docs-vis {
+  grid-column: 7 / span 6;
 }
 .ask-note {
   margin-top: 20px;
 }
-.lic-copy .actions {
-  margin-top: 32px;
+/* the licence stands as the other lists: title, lead, the list at the content measure, then the button */
+.lic-list {
+  max-width: 792px;
 }
-.lic-vis,
-.limits-list,
-.need-list,
-.docs-vis {
-  grid-column: 7 / span 6;
+.lic-actions {
+  grid-column: 1 / -1;
+  margin-top: 32px;
 }
 .lic-card {
   display: grid;
@@ -1504,19 +1584,25 @@ h2 + .t-lead,
 .cmp th {
   width: 26%;
 }
+/* the row lines run through the Zoyya column at the same width and height, in a colour that reads on its tint */
 .cmp .z {
   background: var(--accent-subtle);
+  border-bottom-color: var(--accent-subtle-border);
 }
 .cmp thead .z {
   background: var(--olive-200);
   color: var(--olive-800);
+  border-bottom-color: var(--olive-300);
+}
+.cmp .cell-text code {
+  font: 500 var(--text-sm) / 1.5 var(--font-mono);
+  color: var(--text-primary);
+  background: none;
+  padding: 0;
 }
 .cmp .yes {
   color: var(--accent-subtle-fg);
   font-weight: 600;
-}
-.cmp td .badge {
-  margin-top: 8px;
 }
 .src {
   margin-top: 24px;
@@ -1943,13 +2029,6 @@ h2 + .t-lead,
   }
   .site-header .bar {
     height: 64px;
-  }
-  .nav-links,
-  .head-actions .hide-s {
-    display: none;
-  }
-  .menu-btn {
-    display: flex;
   }
   .actions {
     flex-direction: column;

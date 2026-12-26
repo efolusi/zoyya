@@ -94,6 +94,10 @@
   display: grid;
   gap: 12px;
 }
+/* the grid's gap is part of the space between the lead and its chip */
+.docs-head .t-lead + .badges {
+  margin-top: calc(var(--text-chip-gap) - 12px);
+}
 .docs-title {
   font: 700 var(--text-4xl) / 1.15 var(--font-display);
   letter-spacing: -0.02em;
@@ -235,6 +239,8 @@
   font: inherit;
 }
 .docs-search-input:focus-visible {
+  /* one focus line: the ring, the field's own edge steps aside (Meridian's detail rule 6) */
+  border-color: transparent;
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }

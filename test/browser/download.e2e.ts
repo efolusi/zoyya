@@ -143,7 +143,7 @@ describe("the language link of the header", () => {
         await at(SITE + pathOf(lang, page), 1440, async (tab) => {
           const href = await tab.ev<string>("document.querySelector('.head-actions a.tool-lang').getAttribute('href')")
           expect(href, pathOf(lang, page)).toBe(pathOf(otherLang(lang), page))
-          const menu = await tab.ev<string[]>("[...document.querySelectorAll('.mnav nav a[hreflang]')].map((a) => a.getAttribute('href'))")
+          const menu = await tab.ev<string[]>("[...document.querySelectorAll('.mnav .mnav-tools a[hreflang]')].map((a) => a.getAttribute('href'))")
           expect(menu, `${pathOf(lang, page)}: menu`).toEqual([pathOf(otherLang(lang), page)])
         })
   })

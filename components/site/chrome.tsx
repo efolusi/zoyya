@@ -1,6 +1,6 @@
 import { Button } from "@efolusi/meridian/forms/Button.js"
 import type { ReactNode } from "react"
-import { FlowReplay, MobileMenu, Moments, ThemeButton } from "./controls"
+import { FlowReplay, MobileMenu, Moments, ThemeButton, TipDismiss } from "./controls"
 import { I } from "./icon"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
@@ -19,7 +19,6 @@ const NAV: readonly [Page, string, string][] = [
   ["home", "Product", "Produk"],
   ["pricing", "Pricing", "Harga"],
   ["compare", "Compare", "Perbandingan"],
-  ["security", "Security", "Keamanan"],
   ["docs", "Docs", "Dokumentasi"],
 ]
 
@@ -38,30 +37,31 @@ function NavLinks({ lang, page }: { lang: Lang; page: Page }) {
 
 /**
  * The same page in the other language, as efolusi.com's header does it: a plain link (Enter follows it), named
- * for the language it leads to. With `header` it is the globe button beside the theme; without, the menu row.
+ * for the language it leads to: the globe and the code it switches to.
  */
-function LangLink({ lang, page, alt, header = false }: { lang: Lang; page: Page; alt?: Alt; header?: boolean }) {
+function LangLink({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
   const other = otherLang(lang)
   const href = alt ? alt[other] : pathOf(other, page)
   const name = other === "id" ? "Bahasa Indonesia" : "English"
-  if (!header)
-    return (
-      <a href={href} hrefLang={other} lang={other}>
-        {name}
-      </a>
-    )
   return (
-    <a
-      className="tool tool-lang hide-s"
-      href={href}
-      hrefLang={other}
-      lang={other}
-      aria-label={`${name} (${other.toUpperCase()})`}
-      title={name}
-    >
+    <a className="tool tool-lang" href={href} hrefLang={other} lang={other} aria-label={`${name} (${other.toUpperCase()})`} data-tip={name}>
       <I name="globe" size={20} />
       <span aria-hidden="true">{other.toUpperCase()}</span>
     </a>
+  )
+}
+
+/** Language, theme and GitHub, as boxed 44 px tools: in the header bar, and in one row of the phone menu. */
+function Tools({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
+  const t = tr(lang)
+  return (
+    <>
+      <LangLink lang={lang} page={page} alt={alt} />
+      <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
+      <a className="tool tool-icon" href={REPO_URL} aria-label="GitHub" data-tip="GitHub">
+        <I name="github" size={20} />
+      </a>
+    </>
   )
 }
 
@@ -78,33 +78,26 @@ function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
           <NavLinks lang={lang} page={page} />
         </nav>
         <div className="head-actions">
-          {/* the header tools in the order and form of Meridian's SiteHeaderTools (2.21.0): language, theme, GitHub, then
-              the primary action; each boxed and 44 px, with its name as the tooltip */}
+          <TipDismiss />
+          {/* the header standard of 2026-12-26 (Meridian note "One header for every product site"): language,
+              theme, GitHub, then Download; each boxed and 44 px, its name as the tooltip on hover and on focus */}
           <div className="head-tools">
-            <LangLink lang={lang} page={page} alt={alt} header />
-            <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
-            <a className="tool tool-icon hide-s" href={REPO_URL} aria-label="GitHub" title="GitHub">
-              <I name="github" size={20} />
-            </a>
-            <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary tool-primary hide-s">
-              <I name="download" size={16} />
-              {t("Get Zoyya", "Dapatkan Zoyya")}
+            <Tools lang={lang} page={page} alt={alt} />
+            <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary tool-primary">
+              <I name="download" size={20} />
+              {t("Download", "Unduh")}
             </Button>
           </div>
-          <MobileMenu label={t("Menu", "Menu")}>
+          <MobileMenu open={t("Open menu", "Buka menu")} close={t("Close menu", "Tutup menu")}>
             <nav aria-label={t("Main", "Utama")}>
               <NavLinks lang={lang} page={page} />
-              <LangLink lang={lang} page={page} alt={alt} />
             </nav>
-            <div className="mnav-actions">
-              <Button href={pathOf(lang, "download")} variant="primary" className="btn btn-primary">
-                <I name="download" size={18} />
-                {t("Get Zoyya", "Dapatkan Zoyya")}
-              </Button>
-              <Button href={REPO_URL} variant="secondary" className="btn btn-secondary">
-                <I name="github" size={18} />
-                GitHub
-              </Button>
+            <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary mnav-download">
+              <I name="download" size={20} />
+              {t("Download", "Unduh")}
+            </Button>
+            <div className="head-tools mnav-tools">
+              <Tools lang={lang} page={page} alt={alt} />
             </div>
           </MobileMenu>
         </div>

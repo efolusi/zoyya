@@ -121,12 +121,40 @@ export function Moments() {
   return null
 }
 
+/**
+ * Escape closes a header tool's name (WCAG 1.4.13) and leaves the focus where it is; the name comes back once the
+ * pointer leaves the tool or the focus moves on.
+ */
+export function TipDismiss() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      for (const tool of document.querySelectorAll<HTMLElement>(".head-tools .tool[data-tip]"))
+        if (tool.matches(":hover, :focus-visible")) tool.dataset.tipClosed = ""
+    }
+    const reopen = (e: Event) => {
+      const tool = e.target instanceof Element ? e.target.closest<HTMLElement>(".head-tools .tool[data-tip]") : null
+      if (!tool || (e instanceof PointerEvent && e.relatedTarget instanceof Node && tool.contains(e.relatedTarget))) return
+      delete tool.dataset.tipClosed
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("focusout", reopen)
+    document.addEventListener("pointerout", reopen)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("focusout", reopen)
+      document.removeEventListener("pointerout", reopen)
+    }
+  }, [])
+  return null
+}
+
 /** The theme switch: an icon button whose name says the theme it switches to. */
 export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: string }) {
   const { theme, toggleTheme } = useTheme()
   const dark = theme === "dark"
   return (
-    <button className="tool tool-icon theme-btn" type="button" aria-label={dark ? toLight : toDark} title={dark ? toLight : toDark} onClick={toggleTheme}>
+    <button className="tool tool-icon theme-btn" type="button" aria-label={dark ? toLight : toDark} data-tip={dark ? toLight : toDark} onClick={toggleTheme}>
       <I name={dark ? "sun" : "moon"} size={20} />
     </button>
   )
@@ -136,7 +164,7 @@ export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: stri
  * The phone menu: the button and the panel it opens. Escape closes it and gives the focus back to the
  * button; so does a click outside it.
  */
-export function MobileMenu({ label, children }: { label: string; children: React.ReactNode }) {
+export function MobileMenu({ open: openName, close: closeName, children }: { open: string; close: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -167,7 +195,7 @@ export function MobileMenu({ label, children }: { label: string; children: React
         className="menu-btn"
         id="menu"
         type="button"
-        aria-label={label}
+        aria-label={open ? closeName : openName}
         aria-expanded={open}
         aria-controls="mnav"
         onClick={() => setOpen(!open)}

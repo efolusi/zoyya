@@ -99,7 +99,6 @@
   "a port or a range of ports": "port atau rentang port",
   "the rule wins over every rule that is not a priority": "aturan ini menang atas setiap aturan yang bukan prioritas",
   "the profile the rule or answer belongs to": "profil pemilik aturan atau jawaban itu",
-  "the program, by the name a person knows": "programnya, dengan nama yang dikenal orang",
   "a change to it needs a person": "perubahan padanya butuh manusia",
   "tcp, udp, icmp, a number or any": "tcp, udp, icmp, angka, atau any",
   "take these groups out": "keluarkan grup ini",
@@ -109,7 +108,8 @@
   "from this point in time (30m, 7d, today, a date)": "sejak waktu ini (30m, 7d, today, tanggal)",
   "up to this point in time": "sampai waktu ini",
   "show how often each rule matched": "tampilkan seberapa sering setiap aturan cocok",
-  "the program that acts through another program": "program yang bertindak lewat program lain",
+  "the program that acts through another program, by its full path, or kernel": "program yang bertindak lewat program lain, dengan path lengkapnya, atau kernel",
+  "the program, by its full path such as /usr/bin/curl, or kernel": "programnya, dengan path lengkapnya seperti /usr/bin/curl, atau kernel",
   "who made it: person, agent, management, break-glass, daemon or file": "siapa yang membuatnya: person, agent, management, break-glass, daemon, atau file",
 
   "text or json; JSON by default when piped": "text atau json; JSON secara bawaan saat disalurkan",

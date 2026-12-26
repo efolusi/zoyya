@@ -1,6 +1,6 @@
 {
   "name": "zoyya",
-  "release": "v0.4.1",
+  "release": "v0.4.2",
   "contract": 1,
   "globalFlags": [
     {
@@ -1152,8 +1152,8 @@
           "shorthand": "",
           "type": "string",
           "usage": {
-            "en": "the program that acts through another program",
-            "id": "program yang bertindak lewat program lain"
+            "en": "the program that acts through another program, by its full path, or kernel",
+            "id": "program yang bertindak lewat program lain, dengan path lengkapnya, atau kernel"
           }
         },
         {
@@ -1496,7 +1496,7 @@
       },
       "examples": [
         "zoyya rule create --program Spotify --action deny",
-        "zoyya rule create --program curl --host example.com --action deny --dry-run",
+        "zoyya rule create --program /usr/bin/curl --host example.com --action deny --dry-run",
         "zoyya rule create --connection 12 --action deny"
       ],
       "flags": [
@@ -1514,8 +1514,8 @@
           "shorthand": "",
           "type": "string",
           "usage": {
-            "en": "the program, by the name a person knows",
-            "id": "programnya, dengan nama yang dikenal orang"
+            "en": "the program, by its full path such as /usr/bin/curl, or kernel",
+            "id": "programnya, dengan path lengkapnya seperti /usr/bin/curl, atau kernel"
           }
         },
         {
@@ -1523,8 +1523,8 @@
           "shorthand": "",
           "type": "string",
           "usage": {
-            "en": "the program that acts through another program",
-            "id": "program yang bertindak lewat program lain"
+            "en": "the program that acts through another program, by its full path, or kernel",
+            "id": "program yang bertindak lewat program lain, dengan path lengkapnya, atau kernel"
           }
         },
         {
@@ -1747,8 +1747,8 @@
           "shorthand": "",
           "type": "string",
           "usage": {
-            "en": "the program, by the name a person knows",
-            "id": "programnya, dengan nama yang dikenal orang"
+            "en": "the program, by its full path such as /usr/bin/curl, or kernel",
+            "id": "programnya, dengan path lengkapnya seperti /usr/bin/curl, atau kernel"
           }
         },
         {
@@ -1756,8 +1756,8 @@
           "shorthand": "",
           "type": "string",
           "usage": {
-            "en": "the program that acts through another program",
-            "id": "program yang bertindak lewat program lain"
+            "en": "the program that acts through another program, by its full path, or kernel",
+            "id": "program yang bertindak lewat program lain, dengan path lengkapnya, atau kernel"
           }
         },
         {

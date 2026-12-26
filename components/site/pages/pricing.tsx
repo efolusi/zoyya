@@ -163,13 +163,8 @@ export function PricingPage({ lang }: { lang: Lang }) {
                 "Baris perintahnya perangkat lunak bebas di bawah AGPL-3.0. Untuk membangun Zoyya ke dalam produk tertutup, atau bekerja di tempat yang tidak mengizinkan AGPL: tersedia lisensi komersial.",
               )}
             </p>
-            <div className="actions">
-              <Btn href={COMMERCIAL_LICENSE_URL} icon="file-text" kind="secondary">
-                {t("Read the commercial licence", "Baca lisensi komersial")}
-              </Btn>
-            </div>
           </div>
-          <div className="lic-vis">
+          <div className="lic-list">
             <div className="card lic-card">
               <span className="disc">
                 <I name="file-text" size={24} />
@@ -189,6 +184,13 @@ export function PricingPage({ lang }: { lang: Lang }) {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+          <div className="lic-actions">
+            <div className="actions">
+              <Btn href={COMMERCIAL_LICENSE_URL} icon="file-text" kind="secondary">
+                {t("Read the commercial licence", "Baca lisensi komersial")}
+              </Btn>
             </div>
           </div>
         </div>
