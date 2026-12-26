@@ -162,15 +162,19 @@ export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: stri
 
 /**
  * The phone menu: the button and the panel it opens. Escape closes it and gives the focus back to the
- * button; so does a click outside it.
+ * button; so does a click outside it. On open the focus moves to the first link, with its ring only when the
+ * menu was opened by keyboard (header standard, 2026-12-26). Focus that leaves the header closes it, so a
+ * focused control is never hidden under the panel. The button shows an X while the menu is open.
  */
 export function MobileMenu({ open: openName, close: closeName, children }: { open: string; close: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const byKeyboard = useRef(false)
 
   useEffect(() => {
     if (!open) return
+    panel.current?.querySelector<HTMLElement>("a[href]")?.focus({ focusVisible: byKeyboard.current } as FocusOptions)
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
       setOpen(false)
@@ -180,11 +184,17 @@ export function MobileMenu({ open: openName, close: closeName, children }: { ope
       const at = event.target as Node
       if (!panel.current?.contains(at) && !button.current?.contains(at)) setOpen(false)
     }
+    const onFocus = (event: FocusEvent) => {
+      const at = event.target as Node
+      if (!panel.current?.contains(at) && !button.current?.contains(at)) setOpen(false)
+    }
     document.addEventListener("keydown", onKey)
     document.addEventListener("click", onClick)
+    document.addEventListener("focusin", onFocus)
     return () => {
       document.removeEventListener("keydown", onKey)
       document.removeEventListener("click", onClick)
+      document.removeEventListener("focusin", onFocus)
     }
   }, [open])
 
@@ -198,9 +208,13 @@ export function MobileMenu({ open: openName, close: closeName, children }: { ope
         aria-label={open ? closeName : openName}
         aria-expanded={open}
         aria-controls="mnav"
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          // a click by keyboard (Enter or Space) has no pointer position: detail is 0
+          byKeyboard.current = event.detail === 0
+          setOpen(!open)
+        }}
       >
-        <I name="menu" size={20} />
+        <I name={open ? "x" : "menu"} size={20} />
       </button>
       <div ref={panel} className="mnav" id="mnav" hidden={!open}>
         <div className="wrap">{children}</div>

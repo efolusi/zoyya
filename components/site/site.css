@@ -430,6 +430,13 @@ h2 + .t-lead,
   border-bottom: 1px solid var(--border-default);
   background: var(--surface-page);
 }
+/* while the phone menu is open the bar with the logo and the close button stays at the top, and the panel,
+   as tall as its content, scrolls inside the rest of the screen when it is longer */
+.site-header:has(.mnav:not([hidden])) {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
 .site-header .bar {
   height: 76px;
   display: flex;
@@ -461,11 +468,11 @@ h2 + .t-lead,
     background-color var(--dur-fast),
     color var(--dur-fast);
 }
+/* the current page: a light rounded ground, no underline (header standard, 2026-12-26) */
 .nav-links a[aria-current] {
   color: var(--text-primary);
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--accent);
-  border-radius: 0;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
 }
 .head-actions {
   margin-left: auto;
@@ -493,23 +500,30 @@ h2 + .t-lead,
   z-index: 20;
   background: var(--surface-page);
   border-bottom: 1px solid var(--border-default);
-  padding: 8px 0 24px;
+  padding: 8px 0 16px;
+  max-height: calc(100dvh - 100% - 1px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: 0 16px 32px rgba(30, 26, 20, 0.1);
 }
 .mnav nav {
   display: flex;
   flex-direction: column;
 }
+/* the phone menu rows of the header standard (form A): plain text, no icon or ground, 52 px or more, a divider
+   under each; the current page is semibold */
 .mnav nav a {
-  min-height: 48px;
+  min-height: 52px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  font: 500 var(--text-lg) / 1 var(--font-sans);
-  color: var(--text-secondary);
+  padding: 14px 4px;
+  font: 400 17px / 1.4 var(--font-sans);
+  color: var(--text-primary);
   border-bottom: 1px solid var(--border-default);
 }
 .mnav nav a[aria-current] {
-  color: var(--text-primary);
+  font-weight: 600;
 }
 /* The phone menu row: Download across the menu, then language, theme and GitHub in one row */
 .mnav .mnav-download {
@@ -518,6 +532,16 @@ h2 + .t-lead,
 }
 .mnav .mnav-tools {
   margin-top: 16px;
+}
+/* in the menu a tool's name opens above it, inside the panel: under the last row it made the panel overflow and
+   drew a scroll bar at its right edge */
+.mnav .head-tools .tool[data-tip]::after {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
+.mnav .head-tools .tool[data-tip]::before {
+  top: auto;
+  bottom: 100%;
 }
 /* The header holds the four links and the four tools from 860 px on. Below that the bar is the logo with its
    word and the menu button; every link and tool is in the menu (header standard, 2026-12-26). */

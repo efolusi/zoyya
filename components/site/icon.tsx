@@ -42,6 +42,7 @@ import { terminalGlyph } from "@efolusi/meridian/icons/terminal.js"
 import { triangleAlertGlyph } from "@efolusi/meridian/icons/triangle-alert.js"
 import { userGlyph } from "@efolusi/meridian/icons/user.js"
 import { usersGlyph } from "@efolusi/meridian/icons/users.js"
+import { xGlyph } from "@efolusi/meridian/icons/x.js"
 
 /**
  * The glyphs the site draws, imported one by one so a page ships only these: Meridian 2.18.0 draws a bare name
@@ -92,6 +93,7 @@ export const GLYPHS: Record<string, IconGlyph> = {
   "triangle-alert": triangleAlertGlyph,
   user: userGlyph,
   users: usersGlyph,
+  x: xGlyph,
 }
 
 /**
