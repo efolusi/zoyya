@@ -2,10 +2,12 @@ import { Art } from "../art"
 import { tr } from "../chrome"
 import { I } from "../icon"
 import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
+import { Search } from "../docs/pages"
 import type { Lang } from "@/lib/site/i18n"
 import { commandOf, isBuilt, OUTPUT } from "@/lib/cli/table"
 import { README_URL } from "@/lib/addresses"
 import { DOCS_HEADLINE } from "@/lib/seo/json-ld"
+import { COMMANDS_PAGE, ERRORS_PAGE, GUIDE_PAGES, docPath, restOf, type DocPage } from "@/lib/docs/site"
 
 /**
  * The five commands of the first use: the lines under "Start here" of `zoyya --help`, word for word and in
@@ -117,6 +119,34 @@ export function DocsPage({ lang }: { lang: Lang }) {
                 "Tumpukan lembar aturan di samping laptop yang membuka baris perintah Zoyya.",
               )}
             />
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" id="find">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 className="t-h2">{t("Guides and the command reference", "Panduan dan referensi perintah")}</h2>
+            <p className="t-lead">
+              {t(
+                "Short guides for a first install, and a page for every command, flag and error code, made from the command line's own catalogue.",
+                "Panduan singkat untuk pemasangan pertama, dan satu halaman untuk setiap perintah, flag, dan kode error, dibuat dari katalog command line itu sendiri.",
+              )}
+            </p>
+          </div>
+          <div className="sec-body docs-find">
+            <Search lang={lang} />
+            <ul className="docs-find-links">
+              {[...GUIDE_PAGES, COMMANDS_PAGE, ERRORS_PAGE].map((page: DocPage) => (
+                <li key={page.slug}>
+                  <a className="card" href={docPath(lang, restOf(page))}>
+                    <I name={page.kind === "guide" ? "book-open" : page.kind === "errors" ? "circle-alert" : "terminal"} size={20} />
+                    <b>{page.title[lang]}</b>
+                    <span className="t-small">{page.description[lang]}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

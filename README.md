@@ -54,6 +54,26 @@ ZOYYA_CLI_DIR=$PWD/zoyya-cli pnpm test # names every page that must change
 A command that ships moves from "Coming soon" to "Available" on its own where the page reads the table (the docs page,
 the help block); elsewhere the test names the place. `test/ci.test.ts` keeps the pin and CI in step.
 
+## The docs pages
+
+The pages below `/docs` (four guides, a page per command, the command index and the error codes, in English and
+Indonesian) are made from `lib/docs/catalogue.json`, the output of `zoyya schema -o json` of the release the site offers.
+
+- `tools/docs-gen.mjs` writes `lib/docs/reference.json` from the catalogue and the Indonesian words in
+  `lib/docs/words.id.json`. It stops on a text with no Indonesian words and on words the catalogue no longer has.
+- `lib/docs/guides.ts` holds the guides, `lib/docs/errors.ts` what each error code means and what to do.
+- `test/docs.test.ts` fails when `reference.json` differs from what the script makes now, when the catalogue is not of
+  the release in `lib/addresses.ts`, when a guide names a command that is not built or a flag it does not take, and
+  when a page links to an anchor that is not there.
+
+At a new release, build the command line at its tag, then:
+
+```bash
+zoyya schema -o json > lib/docs/catalogue.json
+node tools/docs-gen.mjs                # writes lib/docs/reference.json; names any missing Indonesian text
+pnpm test
+```
+
 ## Motion
 
 The motion layer is at the end of `site.css`, inside `prefers-reduced-motion: no-preference`; under reduced motion

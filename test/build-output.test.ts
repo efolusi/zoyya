@@ -4,7 +4,8 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from "../next.config"
 import { cssViolations, parsePolicy, violations } from "../lib/csp-test-support"
-import { ALL_PATHS } from "../lib/site/meta"
+import { ALL_PATHS as SIX_PAGES } from "../lib/site/meta"
+import { DOC_PATHS } from "../lib/docs/site"
 import { THEME_SCRIPT } from "../lib/theme"
 
 /**
@@ -19,6 +20,9 @@ import { THEME_SCRIPT } from "../lib/theme"
  * policy; and no page except /healthz is rendered on demand.
  */
 const DIR = process.env.ZOYYA_BUILD_DIR
+
+// The six pages and the pages below /docs (guides, commands, error codes), in both languages.
+const ALL_PATHS = [...SIX_PAGES, ...DOC_PATHS]
 
 const PAGES = [...ALL_PATHS, "/_not-found"]
 const ROUTES = [...PAGES, "/_global-error", "/llms.txt", "/manifest.webmanifest", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
@@ -87,9 +91,12 @@ describe.skipIf(!DIR)("the build output", () => {
   it("prerenders every page and file route, and renders only /healthz on demand", () => {
     const prerender = json("prerender-manifest.json")
     expect(Object.keys(prerender.routes).sort()).toEqual([...ROUTES].sort())
-    expect(prerender.dynamicRoutes).toEqual({})
+    // The command and guide pages are two dynamic routes per language whose every slug is prerendered: any other is a 404.
+    const dynamic = prerender.dynamicRoutes as Record<string, { fallback: unknown }>
+    expect(Object.keys(dynamic).sort()).toEqual(["/docs/commands/[slug]", "/docs/guides/[slug]", "/id/docs/commands/[slug]", "/id/docs/guides/[slug]"])
+    for (const route of Object.values(dynamic)) expect(route.fallback).toBe(false)
     const appRoutes = Object.values(json("app-path-routes-manifest.json")) as string[]
-    expect(appRoutes.filter((route) => !(route in prerender.routes)).sort()).toEqual(["/healthz"])
+    expect(appRoutes.filter((route) => !(route in prerender.routes) && !(route in dynamic)).sort()).toEqual(["/healthz"])
   })
 
   it("ships the favicon set and the logo files as they are in public/", () => {
@@ -103,10 +110,19 @@ describe.skipIf(!DIR)("the build output", () => {
     const data = JSON.parse(blocks[0]) as { "@context": string; "@graph": Record<string, unknown>[] }
     expect(data["@context"]).toBe("https://schema.org")
     const types = data["@graph"].map((n) => n["@type"])
-    const kind = route === "/" || route === "/id" ? ["Organization", "WebSite", "SoftwareApplication", "Person"] : route.endsWith("/docs") ? ["BreadcrumbList", "TechArticle"] : ["BreadcrumbList"]
+    const kind =
+      route === "/" || route === "/id"
+        ? ["Organization", "WebSite", "SoftwareApplication", "Person"]
+        : route.endsWith("/docs")
+          ? ["BreadcrumbList", "TechArticle"]
+          : route.includes("/docs/")
+            ? ["BreadcrumbList", "TechArticle", "Person"]
+            : ["BreadcrumbList"]
     expect(types).toEqual(kind)
     // Home and docs point to the one company record of efolusi.com by its @id.
-    if (kind.length > 1) expect(blocks[0]).toContain('"@id":"https://efolusi.com/#organization"')
+    if (kind.length === 2 || kind.length === 4) expect(blocks[0]).toContain('"@id":"https://efolusi.com/#organization"')
+    // A page below /docs describes the open command line: its holder, in person, is author, copyright holder and publisher.
+    if (route.includes("/docs/")) expect(blocks[0]).toContain('"publisher":{"@id":"https://efolusi.com/#holder"}')
   })
 
   it("dates every page of the sitemap when the build had the history to read it", () => {

@@ -2,6 +2,7 @@ import { EFOLUSI_URL, LICENSE_URL, RELEASE_TAG, REPO_URL } from "../addresses"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../legal"
 import { PAGE_META } from "../site/meta"
 import { pathOf, type Lang, type Page } from "../site/i18n"
+import { docPath, restOf, type DocPage } from "../docs/site"
 import { PRODUCTION_HOST } from "./hosts"
 import { pageLastModified } from "./lastmod"
 
@@ -104,6 +105,42 @@ function techArticle(lang: Lang, modified: string | undefined): Node {
 export function pageJsonLd(lang: Lang, page: Page, modified = pageLastModified(page)): Node {
   const graph = page === "home" ? homeGraph(lang) : page === "docs" ? [breadcrumb(lang, page), techArticle(lang, modified)] : [breadcrumb(lang, page)]
   return { "@context": "https://schema.org", "@graph": graph }
+}
+
+/**
+ * The JSON-LD of a page below /docs: BreadcrumbList (Zoyya, Docs, the page) and a TechArticle. These pages
+ * describe the open command line, so its holder, in person, is their author, copyright holder and publisher,
+ * as the legal text says; the Person record is in the same graph.
+ */
+export function docPageJsonLd(lang: Lang, page: DocPage, modified = pageLastModified("reference")): Node {
+  const own = `${ORIGIN}${docPath(lang, restOf(page))}`
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: CRUMB.home[lang], item: url(lang, "home") },
+          { "@type": "ListItem", position: 2, name: CRUMB.docs[lang], item: url(lang, "docs") },
+          { "@type": "ListItem", position: 3, name: page.title[lang], item: own },
+        ],
+      },
+      {
+        "@type": "TechArticle",
+        headline: page.title[lang],
+        description: page.description[lang],
+        url: own,
+        inLanguage: lang,
+        ...(modified ? { dateModified: modified } : {}),
+        about: { "@id": SOFTWARE_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+        author: holder,
+        copyrightHolder: holder,
+        publisher: holder,
+      },
+      { "@type": "Person", "@id": HOLDER_ID, name: CLI_HOLDER },
+    ],
+  }
 }
 
 /** The text of the <script type="application/ld+json">: `<` escaped, so no text inside can close the tag. */

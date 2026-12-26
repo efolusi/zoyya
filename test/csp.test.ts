@@ -41,6 +41,7 @@ describe("the pages under the policy", () => {
       "app/globals.css",
       "app/global-error.css",
       "components/site/site.css",
+      "components/site/docs.css",
       "public/assets/moments/letters-assemble/moment.css",
       "public/assets/moments/iris-opens/moment.css",
     ]) {

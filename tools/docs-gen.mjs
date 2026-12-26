@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// Writes lib/docs/reference.json: the command reference of the docs, made from the command line's own
+// catalogue (lib/docs/catalogue.json, the output of `zoyya schema -o json` of the release the site offers)
+// and the Indonesian words of lib/docs/words.id.json. The command pages, the error index and the search
+// list read only this file, and test/docs.test.ts fails when it differs from what this script makes now,
+// so the pages cannot drift from the catalogue.
+//
+//   node tools/docs-gen.mjs            write lib/docs/reference.json
+//
+// To move to a new release: build the command line at its tag, run `zoyya schema -o json` into
+// lib/docs/catalogue.json, run this script and fix what it names (a new English text needs its
+// Indonesian words). Nothing is sent anywhere.
+import { readFileSync, writeFileSync } from "node:fs"
+
+const DASHES = /[\u2013\u2014]/
+
+/** v0.4.0 against v0.5.0: negative, zero or positive. */
+function compareVersions(a, b) {
+  const pa = a.replace(/^v/, "").split(".").map(Number)
+  const pb = b.replace(/^v/, "").split(".").map(Number)
+  for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] - pb[i]
+  return 0
+}
+
+/** The error codes a command can answer, as its catalogue entry says: its admin mark, tier, approvals and release. */
+const APPROVAL = { person: "NEEDS_PERSON", protected: "PROTECTED_TARGET", dangerous: "CONFIRM_REQUIRED", safety: "SAFETY_SETTING" }
+
+/**
+ * The reference made from a catalogue and the Indonesian words. Throws on a missing Indonesian text, on a
+ * dash in any text, and on a catalogue that is not a successful `zoyya schema` answer.
+ */
+export function generate(catalogue, words) {
+  if (catalogue.ok !== true || catalogue.command !== "schema") throw new Error("the catalogue is not the answer of zoyya schema -o json")
+  const data = catalogue.data
+  const release = `v${catalogue.meta.version}`
+  if (!/^v\d+\.\d+\.\d+$/.test(release)) throw new Error(`the catalogue names no release version: ${catalogue.meta.version}`)
+  const missing = []
+  const both = (en) => {
+    if (DASHES.test(en)) throw new Error(`a dash in the catalogue text: ${en}`)
+    const id = words[en]
+    if (id === undefined) missing.push(en)
+    else if (DASHES.test(id)) throw new Error(`a dash in the Indonesian text: ${id}`)
+    return { en, id: id ?? "" }
+  }
+  const flag = (f) => ({ name: f.name, shorthand: f.shorthand ?? "", type: f.type, usage: both(f.usage) })
+  const codes = new Set(data.error_codes.map((e) => e.code))
+  const commands = data.commands
+    .filter((c) => c.runnable)
+    .map((c) => {
+      const words = c.path.split(" ").slice(1)
+      const soon = compareVersions(c.release, release) > 0
+      const errors = ["USAGE"]
+      if (c.admin) errors.push("ADMIN_REQUIRED")
+      if (c.tier === "person") errors.push("NEEDS_PERSON")
+      for (const x of c.confirm) errors.push(APPROVAL[x.tier] ?? "")
+      if (soon) errors.push("NOT_BUILT")
+      const unique = [...new Set(errors)]
+      for (const code of unique) if (!codes.has(code)) throw new Error(`${c.path}: no error code for "${code}" in the catalogue`)
+      return {
+        path: c.path,
+        slug: words.join("-"),
+        group: words[0],
+        usage: c.usage,
+        short: both(c.short),
+        examples: c.example ? c.example.split("\n").filter(Boolean) : [],
+        flags: c.flags.map(flag),
+        tier: c.tier,
+        admin: c.admin,
+        release: c.release,
+        soon,
+        confirm: c.confirm.map((x) => ({ tier: x.tier, flag: x.flag, when: both(x.when) })),
+        errors: unique,
+      }
+    })
+  const reference = {
+    name: data.name,
+    release,
+    contract: data.contract,
+    globalFlags: data.global_flags.map(flag),
+    envelope: Object.entries(data.envelope).map(([key, meaning]) => ({ key, meaning: both(meaning) })),
+    exits: Object.entries(data.exit_codes).map(([code, meaning]) => ({ code: Number(code), meaning: both(meaning) })),
+    errors: data.error_codes.map((e) => ({ code: e.code, exit: e.exit })),
+    commands,
+  }
+  if (missing.length) throw new Error(`lib/docs/words.id.json has no Indonesian text for:\n${missing.join("\n")}`)
+  const used = new Set()
+  JSON.stringify(reference, (k, v) => (k === "en" ? (used.add(v), v) : v))
+  const unused = Object.keys(words).filter((en) => !used.has(en))
+  if (unused.length) throw new Error(`lib/docs/words.id.json has texts the catalogue no longer has:\n${unused.join("\n")}`)
+  return reference
+}
+
+/** The file as this script writes it. */
+export function serialise(reference) {
+  return `${JSON.stringify(reference, null, 2)}\n`
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"))
+  const out = serialise(generate(read("lib/docs/catalogue.json"), read("lib/docs/words.id.json")))
+  writeFileSync(new URL("../lib/docs/reference.json", import.meta.url), out)
+  console.log("wrote lib/docs/reference.json")
+}

@@ -1,0 +1,267 @@
+import { readFileSync } from "node:fs"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it } from "vitest"
+import { generate, serialise } from "../tools/docs-gen.mjs"
+import CATALOGUE from "../lib/docs/catalogue.json"
+import WORDS from "../lib/docs/words.id.json"
+import { CommandPage, CommandsIndexPage, ErrorsPage, GuidePage } from "../components/site/docs/pages"
+import { filterItems } from "../components/site/docs/search"
+import { RELEASE_TAG } from "../lib/addresses"
+import { ERROR_HELP } from "../lib/docs/errors"
+import { GUIDES } from "../lib/docs/guides"
+import { CLI_HOLDER } from "../lib/legal"
+import { COMMAND_PAGES, DOC_PAGES, DOC_PATHS, GUIDE_PAGES, REF, docPath, restOf, type DocPage } from "../lib/docs/site"
+import { docPageJsonLd } from "../lib/seo/json-ld"
+import { llmsTxt } from "../lib/seo/llms"
+import { LANGS, type Lang } from "../lib/site/i18n"
+import { attrs, decode, elementsWith, textOf } from "./site"
+
+/**
+ * The pages below /docs against the catalogue of the command line (lib/docs/catalogue.json, the output of
+ * `zoyya schema -o json` at the release the site offers). The reference the pages read must be exactly what
+ * tools/docs-gen.mjs makes from the catalogue now, so a catalogue that moves without the pages fails here.
+ */
+
+const DASH = /[\u2013\u2014]/
+const wordsCopy = () => ({ ...(WORDS as Record<string, string>) })
+
+function render(lang: Lang, page: DocPage): string {
+  if (page.kind === "command") return renderToStaticMarkup(createElement(CommandPage, { lang, slug: page.slug }))
+  if (page.kind === "guide") return renderToStaticMarkup(createElement(GuidePage, { lang, slug: page.slug }))
+  if (page.kind === "errors") return renderToStaticMarkup(createElement(ErrorsPage, { lang }))
+  return renderToStaticMarkup(createElement(CommandsIndexPage, { lang }))
+}
+const ALL = LANGS.flatMap((lang) => DOC_PAGES.map((page) => ({ lang, page, path: docPath(lang, restOf(page)), html: render(lang, page) })))
+
+describe("the reference and the catalogue", () => {
+  it("is exactly what tools/docs-gen.mjs makes from the committed catalogue", () => {
+    expect(readFileSync("lib/docs/reference.json", "utf8")).toBe(serialise(generate(CATALOGUE, WORDS)))
+  })
+
+  it("is the catalogue of the release the site offers", () => {
+    expect(`v${CATALOGUE.meta.version}`).toBe(RELEASE_TAG)
+    expect(REF.release).toBe(RELEASE_TAG)
+  })
+
+  it("has a page for every command the catalogue can run, and no other", () => {
+    const runnable = CATALOGUE.data.commands.filter((c) => c.runnable).map((c) => c.path)
+    expect(COMMAND_PAGES.map((p) => p.title.en.replace(/ command$/, ""))).toEqual(runnable)
+    expect(new Set(COMMAND_PAGES.map((p) => p.slug)).size).toBe(runnable.length)
+  })
+
+  it("marks Coming soon exactly the commands of a later release than the one offered", () => {
+    const later = CATALOGUE.data.commands.filter((c) => c.release.localeCompare(RELEASE_TAG, undefined, { numeric: true }) > 0).map((c) => c.path)
+    expect(REF.commands.filter((c) => c.soon).map((c) => c.path)).toEqual(later)
+    expect(later).toContain("zoyya run")
+  })
+
+  it("stops on an English text with no Indonesian words, and on words the catalogue no longer has", () => {
+    const missing = wordsCopy()
+    delete missing["Change one setting"]
+    expect(() => generate(CATALOGUE, missing)).toThrow(/no Indonesian text for:\nChange one setting/)
+    expect(() => generate(CATALOGUE, { ...wordsCopy(), "an old text": "teks lama" })).toThrow(/no longer has:\nan old text/)
+  })
+
+  it("stops on a dash, and on a catalogue that is not a schema answer", () => {
+    const words = wordsCopy()
+    words["Change one setting"] = "Mengubah \u2014 satu pengaturan"
+    expect(() => generate(CATALOGUE, words)).toThrow(/dash/)
+    expect(() => generate({ ...CATALOGUE, ok: false }, WORDS)).toThrow(/not the answer/)
+  })
+
+  it("explains every error code of the catalogue, in both languages, and no other", () => {
+    expect(Object.keys(ERROR_HELP).sort()).toEqual(CATALOGUE.data.error_codes.map((e) => e.code).sort())
+    for (const [code, help] of Object.entries(ERROR_HELP))
+      for (const lang of LANGS) {
+        expect(help[lang].means, code).toMatch(/\.$/)
+        expect(help[lang].fix, code).toMatch(/\.$/)
+        expect(`${help[lang].means} ${help[lang].fix}`, code).not.toMatch(DASH)
+      }
+  })
+})
+
+describe("the guides", () => {
+  const commandOf = (line: string) => {
+    const words = line.replace(/^sudo\s+/, "").split(/\s+/)
+    if (words[0] !== "zoyya" && words[0] !== "./zoyya") return undefined
+    for (let n = words.length; n > 1; n--) {
+      const c = REF.commands.find((x) => x.path === ["zoyya", ...words.slice(1, n)].join(" "))
+      if (c) return { c, words }
+    }
+    throw new Error(`no command of the catalogue in: ${line}`)
+  }
+
+  it("name only built commands of the catalogue, with flags those commands take", () => {
+    const global = REF.globalFlags.flatMap((f) => [`--${f.name}`, ...(f.shorthand ? [`-${f.shorthand}`] : [])])
+    let seen = 0
+    for (const guide of GUIDES)
+      for (const block of guide.blocks) {
+        if (block.kind !== "cmd") continue
+        for (const line of block.lines.flatMap((l) => l.split(" && "))) {
+          const found = commandOf(line.trim())
+          if (!found) continue
+          seen++
+          expect(found.c.soon, line).toBe(false)
+          const flags = [...global, ...found.c.flags.map((f) => `--${f.name}`)]
+          for (const word of found.words.filter((w) => w.startsWith("-"))) expect(flags, line).toContain(word.split("=")[0])
+        }
+      }
+    expect(seen).toBeGreaterThan(15)
+  })
+
+  it("say every step in both languages, with no dash", () => {
+    for (const guide of GUIDES) {
+      for (const lang of LANGS) {
+        expect(guide.title[lang]).toBeTruthy()
+        expect(guide.description[lang].length, `${guide.slug} ${lang}`).toBeGreaterThanOrEqual(110)
+        expect(guide.description[lang].length, `${guide.slug} ${lang}`).toBeLessThanOrEqual(160)
+      }
+      for (const block of guide.blocks) {
+        const texts = block.kind === "h" || block.kind === "p" ? [block.text] : block.kind === "list" ? block.items : []
+        for (const text of texts) {
+          expect(text.en, guide.slug).toBeTruthy()
+          expect(text.id, guide.slug).toBeTruthy()
+          expect(text.id, guide.slug).not.toBe(text.en)
+          expect(`${text.en} ${text.id}`).not.toMatch(DASH)
+        }
+      }
+    }
+  })
+})
+
+describe("the docs pages", () => {
+  it("are the same pages in both languages, each once", () => {
+    expect(new Set(DOC_PATHS).size).toBe(DOC_PATHS.length)
+    expect(DOC_PATHS).toHaveLength(2 * (GUIDES.length + COMMAND_PAGES.length + 2))
+    for (const path of DOC_PATHS.filter((p) => !p.startsWith("/id"))) expect(DOC_PATHS).toContain(`/id${path}`)
+  })
+
+  it.each(ALL.map((p) => [p.path, p] as const))("%s has one h1, unique ids, no dash, and a copy button for each code block", (_path, { html }) => {
+    expect(html.match(/<h1\b/g)).toHaveLength(1)
+    const ids = attrs(html, "id")
+    expect(new Set(ids).size, ids.join(" ")).toBe(ids.length)
+    expect(textOf(html)).not.toMatch(DASH)
+    // Every code window copies a block that is on the page.
+    for (const win of elementsWith(html, "data-ui")) {
+      const target = /<code id="([^"]+)"/.exec(win.inner)?.[1]
+      if (!target) continue
+      expect(win.inner).toMatch(/class="[^"]*copy/)
+    }
+  })
+
+  it.each(ALL.filter((p) => p.page.kind === "command").map((p) => [p.path, p] as const))("%s shows its usage, every flag, its errors and its state", (_path, { lang, page, html }) => {
+    const c = REF.commands.find((x) => x.slug === page.slug)!
+    const text = decode(html)
+    expect(text).toContain(c.usage)
+    for (const f of c.flags) expect(text).toContain(`--${f.name}`)
+    for (const code of c.errors) expect(html).toContain(`href="${docPath(lang, `errors#${code}`)}"`)
+    for (const example of c.examples) expect(text).toContain(example)
+    expect(html.includes('data-soon=""')).toBe(c.soon || REF.commands.some((o) => o.group === c.group && o.slug !== c.slug && o.soon))
+    expect(text).toContain(c.soon ? (lang === "en" ? "Coming soon" : "Segera hadir") : c.release)
+  })
+
+  it("links each error code of the index by an anchor the command pages use", () => {
+    for (const lang of LANGS) {
+      const html = ALL.find((p) => p.lang === lang && p.page.kind === "errors")!.html
+      for (const e of REF.errors) expect(html).toContain(`id="${e.code}"`)
+    }
+  })
+
+  it("link only to pages that exist", () => {
+    const known = new Set([...DOC_PATHS, "/", "/id", "/docs", "/id/docs", "/pricing", "/id/pricing", "/compare", "/id/compare", "/security", "/id/security", "/download", "/id/download"])
+    for (const { path, html } of ALL)
+      for (const href of attrs(html, "href").filter((h) => h.startsWith("/") && !/\.[a-z]+$/.test(h.split("#")[0]))) {
+        const [route, hash] = href.split("#")
+        expect(known.has(route), `${path} links to ${href}`).toBe(true)
+        if (hash && DOC_PATHS.includes(route)) {
+          const target = ALL.find((p) => p.path === route)!.html
+          expect(target, `${path} links to ${href}`).toContain(`id="${hash}"`)
+        }
+      }
+  })
+
+  it("name the language switch for the same page in the other language", () => {
+    const page = ALL.find((p) => p.path === "/docs/commands/rule-create")!
+    expect(page.html).toContain('href="/id/docs/commands/rule-create" hrefLang="id"')
+  })
+})
+
+describe("what engines read", () => {
+  it("names the holder in person as author, copyright holder and publisher of every docs page", () => {
+    for (const lang of LANGS)
+      for (const page of DOC_PAGES) {
+        const graph = (docPageJsonLd(lang, page, "2026-12-26") as { "@graph": Record<string, unknown>[] })["@graph"]
+        const article = graph.find((n) => n["@type"] === "TechArticle")!
+        const person = graph.find((n) => n["@type"] === "Person")!
+        expect(person.name).toBe(CLI_HOLDER)
+        for (const key of ["author", "copyrightHolder", "publisher"]) expect(article[key]).toEqual({ "@id": person["@id"] })
+        expect(article.url).toBe(`https://zoyya.efolusi.com${docPath(lang, restOf(page))}`)
+        expect(article.dateModified).toBe("2026-12-26")
+      }
+  })
+
+  it("leaves the date out when the build had no history", () => {
+    const graph = (docPageJsonLd("en", GUIDE_PAGES[0], undefined) as { "@graph": Record<string, unknown>[] })["@graph"]
+    expect(graph.find((n) => n["@type"] === "TechArticle")).not.toHaveProperty("dateModified")
+  })
+
+  it("lists every docs page in llms.txt, in both languages", () => {
+    const text = llmsTxt()
+    for (const path of DOC_PATHS) expect(text).toContain(`https://zoyya.efolusi.com${path})`)
+  })
+})
+
+describe("the search", () => {
+  const items = [
+    { title: "zoyya rule create command", description: "Create a rule", path: "/a", group: "Command" },
+    { title: "Rules and the strict modes", description: "block-all rolls back", path: "/b", group: "Guide" },
+    { title: "Zoyya error codes", description: "NEEDS_PERSON and the rest", path: "/c", group: "Reference" },
+  ]
+  it("finds pages that hold every word, in any case, and nothing for an empty query", () => {
+    expect(filterItems(items, "RULE create").map((i) => i.path)).toEqual(["/a"])
+    expect(filterItems(items, "rule").map((i) => i.path)).toEqual(["/a", "/b"])
+    expect(filterItems(items, "needs_person").map((i) => i.path)).toEqual(["/c"])
+    expect(filterItems(items, "   ")).toEqual([])
+    expect(filterItems(items, "nothing-like-this")).toEqual([])
+  })
+  it("shows at most eight results", () => {
+    const many = Array.from({ length: 20 }, (_, n) => ({ ...items[0], path: `/${n}` }))
+    expect(filterItems(many, "rule")).toHaveLength(8)
+  })
+})
+
+describe("the claims of the guides and the error help", () => {
+  // As in test/pages.test.ts: a sentence that says protect, safe or block is held to what the command line does.
+  // Each one below was read against the README of the release the site offers; a new one fails until it is read.
+  const CLAIM = /\b(protect\w*|secur(e|es|ed|ity)|safe|safely|safety|guarantee\w*|prevent\w*|block\w*|shield\w*|defen[cs]e\w*|defend\w*|detect\w*|keeps? you|complete\w*|comprehensive|100%|bulletproof)\b/i
+  const READ: string[] = [
+     "Each step below downloads the file, checks it, installs it and starts the service. zoyyad is that service: it records and blocks connections.",
+     "Start Zoyya, see which program talks to which host, block one program with a rule, and undo it. Each step has the one command to run.",
+     "You see whether zoyyad runs, the mode, and the rules in force. A new install runs the mode silent-allow: it records every connection and blocks only what a rule denies.",
+     "4. Block one program",
+     "How a Zoyya rule allows or denies a program, what the three modes do, and how block-all rolls back after 60 seconds unless you confirm it.",
+     "deny blocks it.",
+     "silent-deny: it is blocked and logged. A rule that allows still lets it pass.",
+     "block-all: everything is blocked, also what a rule allows. Only DNS and localhost pass.",
+     "silent-deny and block-all are the strict modes. Change the mode:",
+     "The 60 second rollback of block-all",
+     "block-all can cut you off from the network. So it does not stay by itself. Turn it on:",
+     "To leave block-all at once, set another mode. This works with the network cut:",
+     "What to do when a Zoyya command fails: the check to run first, the common error codes, and the way out when a strict mode blocks the network.",
+     "If a strict mode blocks what you need, set the default mode:",
+     "The rule or profile is protected.",
+     "The value is below a safe minimum.",
+     "block-all was not confirmed in 60 seconds, so the mode before came back.",
+     "Run the same command again within 60 seconds to keep block-all.",
+  ]
+  it("says them only in sentences read for it", () => {
+    const texts: string[] = []
+    for (const g of GUIDES) {
+      texts.push(g.title.en, g.description.en)
+      for (const b of g.blocks) texts.push(...(b.kind === "h" || b.kind === "p" ? [b.text.en] : b.kind === "list" ? b.items.map((i) => i.en) : []))
+    }
+    for (const help of Object.values(ERROR_HELP)) texts.push(help.en.means, help.en.fix)
+    expect([...new Set(texts.filter((t) => CLAIM.test(t)))].filter((t) => !READ.includes(t))).toEqual([])
+  })
+})

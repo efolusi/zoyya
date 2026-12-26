@@ -1,0 +1,310 @@
+/* The pages below /docs: a side list beside one article, the search, the reference tables and the code
+   blocks. Values come from Meridian's tokens and the site's own (site.css), in both themes. */
+
+.docs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 48px;
+  padding-block: 48px 96px;
+}
+.docs-side {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-md);
+}
+.docs-side b {
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.docs-side b:first-child {
+  margin-top: 0;
+}
+.docs-side ul {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.docs-side a {
+  display: block;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+}
+.docs-side a:hover {
+  background: var(--surface-sunken);
+}
+.docs-side a[aria-current="page"] {
+  background: var(--accent-subtle);
+  color: var(--accent-subtle-fg);
+  font-weight: 600;
+}
+.docs-article {
+  min-width: 0;
+  max-width: 820px;
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.docs-article section {
+  display: grid;
+  gap: 12px;
+  scroll-margin-top: 24px;
+}
+.docs-article h2 {
+  margin-top: 16px;
+  scroll-margin-top: 24px;
+}
+.docs-article p,
+.docs-article li,
+.docs-article dd {
+  max-width: 72ch;
+}
+.docs-article :where(p, li, dd, td) a,
+.docs-crumbs a,
+.docs-next a {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docs-article a:focus-visible,
+.docs-side a:focus-visible,
+.docs-crumbs a:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+.docs-crumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--text-md);
+  color: var(--text-secondary);
+}
+.docs-crumbs li + li::before {
+  content: "/";
+  margin-inline-end: 8px;
+  color: var(--text-muted);
+}
+.docs-head {
+  display: grid;
+  gap: 12px;
+}
+.docs-title {
+  font: 700 var(--text-4xl) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.docs-title code {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+.docs-article code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.docs-cmd pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.docs-cmd code {
+  font-size: inherit;
+}
+.docs-facts,
+.docs-codes,
+.docs-links,
+.docs-list {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 0;
+  list-style: none;
+}
+.docs-list {
+  list-style: disc;
+  padding-inline-start: 24px;
+}
+.docs-facts li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.docs-facts svg {
+  flex-shrink: 0;
+  color: var(--accent-subtle-fg);
+  transform: translateY(2px);
+}
+.docs-links li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.docs-index {
+  list-style: none;
+  display: grid;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+.docs-index li {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 16px;
+}
+.docs-index li + li {
+  border-top: 1px solid var(--border-default);
+}
+.docs-index span {
+  color: var(--text-secondary);
+}
+.docs-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+}
+.docs-table th,
+.docs-table td {
+  text-align: start;
+  vertical-align: top;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-default);
+}
+.docs-table thead th {
+  border-top: 0;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.docs-table th[scope="row"] {
+  white-space: nowrap;
+}
+.docs-errors {
+  display: grid;
+  gap: 12px;
+}
+.docs-errors div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  scroll-margin-top: 24px;
+}
+.docs-errors div:target {
+  border-color: var(--text-link);
+  box-shadow: var(--shadow-sm);
+}
+.docs-errors dd {
+  margin: 0;
+}
+.docs-next {
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+/* the search */
+.docs-search {
+  display: grid;
+  gap: 8px;
+}
+.docs-search-label {
+  font-weight: 600;
+}
+.docs-search-input {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong, var(--border-default));
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+.docs-search-input:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+.docs-search-status {
+  min-height: 1.5em;
+  font-size: var(--text-md);
+  color: var(--text-secondary);
+}
+.docs-search-results {
+  list-style: none;
+  display: grid;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+.docs-search-results li + li {
+  border-top: 1px solid var(--border-default);
+}
+.docs-search-results a {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 12px 16px;
+}
+.docs-search-results a:hover {
+  background: var(--surface-sunken);
+}
+.docs-search-results a:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+
+@media (max-width: 899px) {
+  .docs-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 24px 64px;
+  }
+  .docs-side {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .docs-index li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .docs-title {
+    font-size: var(--text-3xl);
+  }
+}
+
+/* the docs home: the search and a card per guide and reference page */
+.docs-find {
+  display: grid;
+  gap: 24px;
+}
+.docs-find-links {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.docs-find-links a {
+  display: grid;
+  gap: 8px;
+  height: 100%;
+  align-content: start;
+}
+.docs-find-links a svg {
+  color: var(--accent-subtle-fg);
+}
+.docs-find-links a:hover {
+  border-color: var(--text-link);
+}
+.docs-find-links a:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
