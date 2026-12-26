@@ -112,13 +112,25 @@ export const GUIDES: Guide[] = [
       cmd("zoyya connection list --follow"),
       h("block", "4. Block one program", "4. Blokir satu program"),
       p("A rule says what to do with a program or a host. This one stops curl from reaching one host:", "Aturan menyebut apa yang dilakukan pada program atau host. Aturan ini mencegah curl menjangkau satu host:"),
-      cmd("sudo zoyya rule create --program curl --host tracker.example --action deny"),
-      p("Zoyya prints the rule and the command that removes it again, like this:", "Zoyya mencetak aturannya dan perintah yang menghapusnya lagi, seperti ini:"),
-      out("internal/cli/rules_test.go", "rule 3 created: --program curl --host tracker.example --action deny", "to undo it: sudo zoyya rule remove 3"),
+      cmd("sudo zoyya rule create --program /usr/bin/curl --host tracker.example --action deny"),
+      p(
+        "Give the program by its full path. Find it with command -v:",
+        "Sebut program dengan path lengkapnya. Temukan path itu dengan command -v:",
+      ),
+      cmd("command -v curl"),
+      p("Zoyya prints the rule and the command that removes it again. The last line looks like this:", "Zoyya mencetak aturannya dan perintah yang menghapusnya lagi. Baris terakhirnya seperti ini:"),
+      out("internal/cli/transfer_test.go", "to undo it: sudo zoyya rule remove r-00000003"),
       h("undo", "5. Undo it", "5. Batalkan"),
-      p("Run the command after to undo it. Its number is the number of your rule:", "Jalankan perintah setelah to undo it. Nomornya adalah nomor aturan Anda:"),
-      cmd("sudo zoyya rule remove 3"),
+      p(
+        "Run the command after to undo it. r-00000003 is the ID of the rule; use the ID of yours. The number of the rule works too:",
+        "Jalankan perintah setelah to undo it. r-00000003 adalah ID aturan itu; pakai ID aturan Anda. Nomor aturannya juga bisa dipakai:",
+      ),
+      cmd("sudo zoyya rule remove r-00000003"),
       p("zoyya rule list shows every rule with its number.", "zoyya rule list menampilkan setiap aturan beserta nomornya."),
+      p(
+        "A rule made earlier with a bare name in --program or --via (one with no /, other than kernel or *), such as --program curl, does nothing. Find such rules with zoyya rule list, and make them again with the full path.",
+        "Aturan yang dibuat sebelumnya dengan nama saja di --program atau --via (tanpa /, selain kernel atau *), misalnya --program curl, tidak berpengaruh apa pun. Temukan aturan seperti itu dengan zoyya rule list, lalu buat lagi dengan path lengkap.",
+      ),
       p(
         "Removing a deny rule loosens the firewall, so Zoyya asks for your password or a code first.",
         "Menghapus aturan deny melonggarkan firewall, jadi Zoyya meminta kata sandi atau kode Anda dulu.",
@@ -139,8 +151,8 @@ export const GUIDES: Guide[] = [
     blocks: [
       h("rules", "Rules", "Aturan"),
       p(
-        "A rule names a program, a host, a port or a protocol, and one action. The rules live in /etc/zoyya/rules.toml.",
-        "Aturan menyebut program, host, port, atau protokol, dan satu tindakan. Aturan disimpan di /etc/zoyya/rules.toml.",
+        "A rule names a program, a host, a port or a protocol, and one action. A program, and --via, is given by its full path, such as /usr/bin/curl; command -v curl prints it. The rules live in /etc/zoyya/rules.toml.",
+        "Aturan menyebut program, host, port, atau protokol, dan satu tindakan. Program, juga --via, disebut dengan path lengkapnya, misalnya /usr/bin/curl; command -v curl mencetaknya. Aturan disimpan di /etc/zoyya/rules.toml.",
       ),
       list(
         ["allow lets the connection pass.", "allow meloloskan sambungan."],
@@ -149,7 +161,7 @@ export const GUIDES: Guide[] = [
         ["hide and notify are the two other actions. The rule create page lists every field.", "hide dan notify adalah dua tindakan lainnya. Halaman rule create mendaftar setiap kolom."],
       ),
       p("Make a temporary rule with --expires. This one ends after 5 minutes:", "Buat aturan sementara dengan --expires. Aturan ini berakhir setelah 5 menit:"),
-      cmd("sudo zoyya rule create --program curl --host tracker.example --action deny --expires 5m"),
+      cmd("sudo zoyya rule create --program /usr/bin/curl --host tracker.example --action deny --expires 5m"),
       p("Check the rules for what can be tidied:", "Periksa aturan untuk melihat yang bisa dirapikan:"),
       cmd("zoyya rule check"),
       h("modes", "Modes", "Mode"),

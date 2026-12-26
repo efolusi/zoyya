@@ -50,7 +50,7 @@ export const TODAY = [
     "Setiap pengaturan dan nilainya. Pengaturan yang belum diterapkan Zoyya ditandai tidak berlaku, dan config set menolaknya, sehingga tidak ada yang disimpan tanpa fungsi.",
   ],
   [
-    "sudo zoyya rule create --program curl --host tracker.example --action deny",
+    "sudo zoyya rule create --program /usr/bin/curl --host tracker.example --action deny",
     "Adds a rule and prints the command that removes it again. rule edit and rule remove print their undo the same way.",
     "Menambahkan aturan dan mencetak perintah yang menghapusnya lagi. rule edit dan rule remove mencetak pembatalannya dengan cara yang sama.",
   ],
