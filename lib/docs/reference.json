@@ -1,0 +1,3458 @@
+{
+  "name": "zoyya",
+  "release": "v0.4.1",
+  "contract": 1,
+  "globalFlags": [
+    {
+      "name": "output",
+      "shorthand": "o",
+      "type": "word",
+      "usage": {
+        "en": "text or json; JSON by default when piped",
+        "id": "text atau json; JSON secara bawaan saat disalurkan"
+      }
+    },
+    {
+      "name": "help",
+      "shorthand": "h",
+      "type": "bool",
+      "usage": {
+        "en": "show the next words, or the help of the command",
+        "id": "tampilkan kata berikutnya, atau bantuan perintah itu"
+      }
+    },
+    {
+      "name": "yes",
+      "shorthand": "y",
+      "type": "bool",
+      "usage": {
+        "en": "a person said yes",
+        "id": "manusia sudah setuju"
+      }
+    },
+    {
+      "name": "allow-dangerous",
+      "shorthand": "",
+      "type": "bool",
+      "usage": {
+        "en": "a person said yes to a change that cannot be undone",
+        "id": "manusia sudah setuju pada perubahan yang tidak bisa dibatalkan"
+      }
+    },
+    {
+      "name": "reveal",
+      "shorthand": "",
+      "type": "bool",
+      "usage": {
+        "en": "a person said yes to show a secret value",
+        "id": "manusia sudah setuju untuk menampilkan nilai rahasia"
+      }
+    }
+  ],
+  "envelope": [
+    {
+      "key": "command",
+      "meaning": {
+        "en": "the command that ran",
+        "id": "perintah yang dijalankan"
+      }
+    },
+    {
+      "key": "data",
+      "meaning": {
+        "en": "the result of the command",
+        "id": "hasil perintah"
+      }
+    },
+    {
+      "key": "error",
+      "meaning": {
+        "en": "{code, message, hint} when ok is false",
+        "id": "{code, message, hint} saat ok bernilai false"
+      }
+    },
+    {
+      "key": "meta",
+      "meaning": {
+        "en": "information about the run, not about its result",
+        "id": "informasi tentang jalannya perintah, bukan tentang hasilnya"
+      }
+    },
+    {
+      "key": "meta.contract",
+      "meaning": {
+        "en": "the version of the output contract",
+        "id": "versi kontrak keluaran"
+      }
+    },
+    {
+      "key": "meta.duration_ms",
+      "meaning": {
+        "en": "how long the command took, in milliseconds",
+        "id": "lama perintah berjalan, dalam milidetik"
+      }
+    },
+    {
+      "key": "meta.truncated",
+      "meaning": {
+        "en": "a list stopped at --limit and more rows exist",
+        "id": "daftar berhenti di --limit dan masih ada baris lain"
+      }
+    },
+    {
+      "key": "meta.version",
+      "meaning": {
+        "en": "the zoyya version that ran",
+        "id": "versi zoyya yang dijalankan"
+      }
+    },
+    {
+      "key": "meta.warnings",
+      "meaning": {
+        "en": "what went wrong beside the result",
+        "id": "yang salah di samping hasilnya"
+      }
+    },
+    {
+      "key": "meta.would_need",
+      "meaning": {
+        "en": "on a dry run, every approval the real run needs",
+        "id": "pada dry run, setiap persetujuan yang dibutuhkan saat dijalankan sungguhan"
+      }
+    },
+    {
+      "key": "ok",
+      "meaning": {
+        "en": "true on success",
+        "id": "true jika berhasil"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "code": 0,
+      "meaning": {
+        "en": "success",
+        "id": "berhasil"
+      }
+    },
+    {
+      "code": 1,
+      "meaning": {
+        "en": "a local failure, or a part that is not built yet",
+        "id": "kegagalan lokal, atau bagian yang belum dibangun"
+      }
+    },
+    {
+      "code": 2,
+      "meaning": {
+        "en": "usage error, something invalid or unsupported",
+        "id": "cara pakai salah, sesuatu tidak valid atau tidak didukung"
+      }
+    },
+    {
+      "code": 3,
+      "meaning": {
+        "en": "not found or missing",
+        "id": "tidak ditemukan atau tidak ada"
+      }
+    },
+    {
+      "code": 4,
+      "meaning": {
+        "en": "zoyyad does not answer, or a host list cannot be downloaded",
+        "id": "zoyyad tidak menjawab, atau daftar host tidak bisa diunduh"
+      }
+    },
+    {
+      "code": 5,
+      "meaning": {
+        "en": "denied or failed",
+        "id": "ditolak atau gagal"
+      }
+    },
+    {
+      "code": 6,
+      "meaning": {
+        "en": "needs a person's yes, a flag or admin rights",
+        "id": "butuh persetujuan manusia, sebuah flag, atau hak admin"
+      }
+    },
+    {
+      "code": 7,
+      "meaning": {
+        "en": "timeout",
+        "id": "waktu habis"
+      }
+    },
+    {
+      "code": 8,
+      "meaning": {
+        "en": "conflict with what is there",
+        "id": "bentrok dengan yang sudah ada"
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": "CANCELLED",
+      "exit": 1
+    },
+    {
+      "code": "NOT_BUILT",
+      "exit": 1
+    },
+    {
+      "code": "TIER_MISSING",
+      "exit": 1
+    },
+    {
+      "code": "USAGE",
+      "exit": 2
+    },
+    {
+      "code": "RULE_INVALID",
+      "exit": 2
+    },
+    {
+      "code": "LIST_INVALID",
+      "exit": 2
+    },
+    {
+      "code": "PROGRAM_INVALID",
+      "exit": 2
+    },
+    {
+      "code": "PLATFORM_UNSUPPORTED",
+      "exit": 2
+    },
+    {
+      "code": "NOTIFICATION_UNSUPPORTED",
+      "exit": 2
+    },
+    {
+      "code": "CONFIG_INVALID",
+      "exit": 2
+    },
+    {
+      "code": "AUDIT_INVALID",
+      "exit": 2
+    },
+    {
+      "code": "RULE_NOT_FOUND",
+      "exit": 3
+    },
+    {
+      "code": "PROFILE_NOT_FOUND",
+      "exit": 3
+    },
+    {
+      "code": "REQUEST_NOT_FOUND",
+      "exit": 3
+    },
+    {
+      "code": "CONNECTION_NOT_FOUND",
+      "exit": 3
+    },
+    {
+      "code": "HOSTLIST_NOT_FOUND",
+      "exit": 3
+    },
+    {
+      "code": "GROUP_NOT_FOUND",
+      "exit": 3
+    },
+    {
+      "code": "SENSOR_MISSING",
+      "exit": 3
+    },
+    {
+      "code": "SERVICE_MISSING",
+      "exit": 3
+    },
+    {
+      "code": "SERVICE_UNREACHABLE",
+      "exit": 4
+    },
+    {
+      "code": "LIST_UNREACHABLE",
+      "exit": 4
+    },
+    {
+      "code": "SERVICE_DENIED",
+      "exit": 5
+    },
+    {
+      "code": "LIST_FAILED",
+      "exit": 5
+    },
+    {
+      "code": "LOG_FAILED",
+      "exit": 5
+    },
+    {
+      "code": "ADMIN_REQUIRED",
+      "exit": 6
+    },
+    {
+      "code": "NEEDS_PERSON",
+      "exit": 6
+    },
+    {
+      "code": "PROTECTED_TARGET",
+      "exit": 6
+    },
+    {
+      "code": "POLICY_BLOCKED",
+      "exit": 6
+    },
+    {
+      "code": "SAFETY_SETTING",
+      "exit": 6
+    },
+    {
+      "code": "CONFIRM_REQUIRED",
+      "exit": 6
+    },
+    {
+      "code": "SERVICE_TIMEOUT",
+      "exit": 7
+    },
+    {
+      "code": "ROLLBACK_TIMEOUT",
+      "exit": 7
+    },
+    {
+      "code": "RULE_EXISTS",
+      "exit": 8
+    },
+    {
+      "code": "PROFILE_EXISTS",
+      "exit": 8
+    },
+    {
+      "code": "RULE_IN_USE",
+      "exit": 8
+    },
+    {
+      "code": "RULE_CHANGED",
+      "exit": 8
+    }
+  ],
+  "commands": [
+    {
+      "path": "zoyya status",
+      "slug": "status",
+      "group": "status",
+      "usage": "zoyya status [flags]",
+      "short": {
+        "en": "Show the state of Zoyya now",
+        "id": "Menampilkan keadaan Zoyya saat ini"
+      },
+      "examples": [
+        "zoyya status",
+        "zoyya status -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya config show",
+      "slug": "config-show",
+      "group": "config",
+      "usage": "zoyya config show [flags]",
+      "short": {
+        "en": "Show every setting and its value",
+        "id": "Menampilkan setiap pengaturan dan nilainya"
+      },
+      "examples": [
+        "zoyya config show",
+        "zoyya config show -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya config get",
+      "slug": "config-get",
+      "group": "config",
+      "usage": "zoyya config get KEY [flags]",
+      "short": {
+        "en": "Show the value of one setting",
+        "id": "Menampilkan nilai satu pengaturan"
+      },
+      "examples": [
+        "zoyya config get mode",
+        "zoyya config get retention"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya config set",
+      "slug": "config-set",
+      "group": "config",
+      "usage": "zoyya config set KEY [VALUE] [flags]",
+      "short": {
+        "en": "Change one setting",
+        "id": "Mengubah satu pengaturan"
+      },
+      "examples": [
+        "zoyya config set agent-read off",
+        "zoyya config set retention 30d --dry-run",
+        "zoyya config set mode  # print the choices"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [
+        {
+          "tier": "safety",
+          "flag": "--yes",
+          "when": {
+            "en": "retention is set below the shown minimum",
+            "id": "retention diatur di bawah batas minimum yang ditampilkan"
+          }
+        },
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "the change is not one known to tighten (only these are: an agent-read or show-other-users switch turned off, a longer retention); so every mode change, mode block-all's confirmation, profile, agent-read on, show-other-users on, allow-dns or allow-localhost turned on or off and a shorter retention need the person, and so will make-rules on or off, the other allow-* switches turned on, ask-scope, unknown-network and dns.* once they are built. Until then mode ask, and those keys, answer NOT_BUILT: Coming soon",
+            "id": "perubahan itu tidak termasuk yang diketahui memperketat (hanya ini yang termasuk: sakelar agent-read atau show-other-users dimatikan, retention yang lebih lama); jadi setiap perubahan mode, konfirmasi mode block-all, profile, agent-read dinyalakan, show-other-users dinyalakan, allow-dns atau allow-localhost dinyalakan atau dimatikan, dan retention yang lebih pendek butuh manusia, begitu pula make-rules dinyalakan atau dimatikan, sakelar allow-* lainnya dinyalakan, ask-scope, unknown-network, dan dns.* setelah semuanya dibangun. Sampai saat itu mode ask dan kunci-kunci itu menjawab NOT_BUILT: Segera hadir"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "SAFETY_SETTING",
+        "NEEDS_PERSON"
+      ]
+    },
+    {
+      "path": "zoyya run",
+      "slug": "run",
+      "group": "run",
+      "usage": "zoyya run [flags] -- COMMAND...",
+      "short": {
+        "en": "Run a command that may reach only the hosts you name",
+        "id": "Menjalankan perintah yang hanya boleh menjangkau host yang Anda sebut"
+      },
+      "examples": [
+        "zoyya run --allow github.com -- npm install",
+        "zoyya run --allow example.com,*.github.com --dry-run -- curl example.com"
+      ],
+      "flags": [
+        {
+          "name": "allow",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "the hosts the command may reach",
+            "id": "host yang boleh dijangkau perintah itu"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "hosts are named with --allow, which the command may reach where a rule denies or asks",
+            "id": "host disebut dengan --allow, yang boleh dijangkau perintah itu walau ada aturan yang menolak atau bertanya"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya export",
+      "slug": "export",
+      "group": "export",
+      "usage": "zoyya export FILE [flags]",
+      "short": {
+        "en": "Write your rules to a new file",
+        "id": "Menulis aturan Anda ke file baru"
+      },
+      "examples": [
+        "zoyya export rules-backup.toml",
+        "zoyya export rules-backup.toml --only rules --kind user"
+      ],
+      "flags": [
+        {
+          "name": "only",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "only these parts",
+            "id": "hanya bagian ini"
+          }
+        },
+        {
+          "name": "kind",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "which kind of rule or list",
+            "id": "jenis aturan atau daftar"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya import",
+      "slug": "import",
+      "group": "import",
+      "usage": "zoyya import FILE [flags]",
+      "short": {
+        "en": "Add the rules of a file (person only)",
+        "id": "Menambahkan aturan dari sebuah file (hanya manusia)"
+      },
+      "examples": [
+        "zoyya import rules-backup.toml",
+        "zoyya import list.lsrules --format lsrules --dry-run",
+        "zoyya import lulu-rules.json --format lulu"
+      ],
+      "flags": [
+        {
+          "name": "format",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "zoyya, lsrules or lulu",
+            "id": "zoyya, lsrules, atau lulu"
+          }
+        },
+        {
+          "name": "only",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "only these parts",
+            "id": "hanya bagian ini"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON"
+      ]
+    },
+    {
+      "path": "zoyya update",
+      "slug": "update",
+      "group": "update",
+      "usage": "zoyya update [flags]",
+      "short": {
+        "en": "Update Zoyya to the newest version",
+        "id": "Memperbarui Zoyya ke versi terbaru"
+      },
+      "examples": [
+        "zoyya update",
+        "zoyya update --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "safety",
+          "flag": "--yes",
+          "when": {
+            "en": "the version is older than the one installed",
+            "id": "versinya lebih lama dari yang terpasang"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "SAFETY_SETTING",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya version",
+      "slug": "version",
+      "group": "version",
+      "usage": "zoyya version [flags]",
+      "short": {
+        "en": "Show the zoyya version",
+        "id": "Menampilkan versi zoyya"
+      },
+      "examples": [
+        "zoyya version",
+        "zoyya version -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya schema",
+      "slug": "schema",
+      "group": "schema",
+      "usage": "zoyya schema [flags]",
+      "short": {
+        "en": "Print every command, flag and error code",
+        "id": "Mencetak setiap perintah, flag, dan kode error"
+      },
+      "examples": [
+        "zoyya schema",
+        "zoyya schema -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya doctor",
+      "slug": "doctor",
+      "group": "doctor",
+      "usage": "zoyya doctor [flags]",
+      "short": {
+        "en": "Check the installation and say how to fix it",
+        "id": "Memeriksa instalasi dan memberi tahu cara memperbaikinya"
+      },
+      "examples": [
+        "zoyya doctor",
+        "zoyya doctor -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya service install",
+      "slug": "service-install",
+      "group": "service",
+      "usage": "zoyya service install [flags]",
+      "short": {
+        "en": "Install the service and its sensor",
+        "id": "Memasang layanan dan sensornya"
+      },
+      "examples": [
+        "zoyya service install",
+        "zoyya service install --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED"
+      ]
+    },
+    {
+      "path": "zoyya service uninstall",
+      "slug": "service-uninstall",
+      "group": "service",
+      "usage": "zoyya service uninstall [flags]",
+      "short": {
+        "en": "Remove the service and its data (person only)",
+        "id": "Menghapus layanan dan datanya (hanya manusia)"
+      },
+      "examples": [
+        "zoyya service uninstall --keep-data",
+        "zoyya service uninstall --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "keep-data",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "keep the rules, history and settings",
+            "id": "simpan aturan, riwayat, dan pengaturan"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON"
+      ]
+    },
+    {
+      "path": "zoyya service start",
+      "slug": "service-start",
+      "group": "service",
+      "usage": "zoyya service start [flags]",
+      "short": {
+        "en": "Start the service",
+        "id": "Menjalankan layanan"
+      },
+      "examples": [
+        "zoyya service start",
+        "zoyya service start --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED"
+      ]
+    },
+    {
+      "path": "zoyya service stop",
+      "slug": "service-stop",
+      "group": "service",
+      "usage": "zoyya service stop [flags]",
+      "short": {
+        "en": "Stop the service (person only)",
+        "id": "Menghentikan layanan (hanya manusia)"
+      },
+      "examples": [
+        "zoyya service stop",
+        "zoyya service stop --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON"
+      ]
+    },
+    {
+      "path": "zoyya service read",
+      "slug": "service-read",
+      "group": "service",
+      "usage": "zoyya service read [flags]",
+      "short": {
+        "en": "Show the log of Zoyya itself",
+        "id": "Menampilkan log Zoyya sendiri"
+      },
+      "examples": [
+        "zoyya service read",
+        "zoyya service read --debug dns --since 1h"
+      ],
+      "flags": [
+        {
+          "name": "debug",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "a category of detailed log lines",
+            "id": "satu kategori baris log yang rinci"
+          }
+        },
+        {
+          "name": "follow",
+          "shorthand": "f",
+          "type": "bool",
+          "usage": {
+            "en": "stream new lines until Ctrl-C",
+            "id": "tampilkan baris baru terus sampai Ctrl-C"
+          }
+        },
+        {
+          "name": "since",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "from this point in time (30m, 7d, today, a date)",
+            "id": "sejak waktu ini (30m, 7d, today, tanggal)"
+          }
+        },
+        {
+          "name": "until",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "up to this point in time",
+            "id": "sampai waktu ini"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya connection list",
+      "slug": "connection-list",
+      "group": "connection",
+      "usage": "zoyya connection list [flags]",
+      "short": {
+        "en": "List the connections Zoyya has seen",
+        "id": "Mendaftar sambungan yang dilihat Zoyya"
+      },
+      "examples": [
+        "zoyya connection list",
+        "zoyya connection list --follow",
+        "zoyya connection list --group program --since 1h --limit 20",
+        "zoyya connection list --group server --since 5m  # counts the repeats --follow does not print again"
+      ],
+      "flags": [
+        {
+          "name": "follow",
+          "shorthand": "f",
+          "type": "bool",
+          "usage": {
+            "en": "stream new lines until Ctrl-C",
+            "id": "tampilkan baris baru terus sampai Ctrl-C"
+          }
+        },
+        {
+          "name": "group",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "the grouping of a read, or the rule group of a rule",
+            "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
+          }
+        },
+        {
+          "name": "find",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "search text",
+            "id": "teks yang dicari"
+          }
+        },
+        {
+          "name": "direction",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "outgoing, incoming or any",
+            "id": "outgoing, incoming, atau any"
+          }
+        },
+        {
+          "name": "denied",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "only the connections a rule denied",
+            "id": "hanya sambungan yang ditolak aturan"
+          }
+        },
+        {
+          "name": "since",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "from this point in time (30m, 7d, today, a date)",
+            "id": "sejak waktu ini (30m, 7d, today, tanggal)"
+          }
+        },
+        {
+          "name": "until",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "up to this point in time",
+            "id": "sampai waktu ini"
+          }
+        },
+        {
+          "name": "focus",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "only this program or host",
+            "id": "hanya program atau host ini"
+          }
+        },
+        {
+          "name": "hide-self",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "leave out Zoyya's own connections",
+            "id": "lewati sambungan milik Zoyya sendiri"
+          }
+        },
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya connection show",
+      "slug": "connection-show",
+      "group": "connection",
+      "usage": "zoyya connection show NAME [flags]",
+      "short": {
+        "en": "Show everything about one connection or program",
+        "id": "Menampilkan semua hal tentang satu sambungan atau program"
+      },
+      "examples": [
+        "zoyya connection show 12",
+        "zoyya connection show Spotify"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya connection traffic list",
+      "slug": "connection-traffic-list",
+      "group": "connection",
+      "usage": "zoyya connection traffic list [flags]",
+      "short": {
+        "en": "List the bytes sent and received per time unit",
+        "id": "Mendaftar byte yang dikirim dan diterima per satuan waktu"
+      },
+      "examples": [
+        "zoyya connection traffic list --group program",
+        "zoyya connection traffic list --since 7d --limit 10"
+      ],
+      "flags": [
+        {
+          "name": "group",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "the grouping of a read, or the rule group of a rule",
+            "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
+          }
+        },
+        {
+          "name": "since",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "from this point in time (30m, 7d, today, a date)",
+            "id": "sejak waktu ini (30m, 7d, today, tanggal)"
+          }
+        },
+        {
+          "name": "until",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "up to this point in time",
+            "id": "sampai waktu ini"
+          }
+        },
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya connection capture start",
+      "slug": "connection-capture-start",
+      "group": "connection",
+      "usage": "zoyya connection capture start PROGRAM [flags]",
+      "short": {
+        "en": "Record the traffic of one program to a file",
+        "id": "Merekam lalu lintas satu program ke file"
+      },
+      "examples": [
+        "zoyya connection capture start Spotify",
+        "zoyya connection capture start curl --via Chrome --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "via",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the program that acts through another program",
+            "id": "program yang bertindak lewat program lain"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya connection capture stop",
+      "slug": "connection-capture-stop",
+      "group": "connection",
+      "usage": "zoyya connection capture stop NAME [flags]",
+      "short": {
+        "en": "Stop a recording",
+        "id": "Menghentikan rekaman"
+      },
+      "examples": [
+        "zoyya connection capture stop Spotify",
+        "zoyya connection capture stop Spotify --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya connection capture list",
+      "slug": "connection-capture-list",
+      "group": "connection",
+      "usage": "zoyya connection capture list [flags]",
+      "short": {
+        "en": "List the recordings",
+        "id": "Mendaftar rekaman"
+      },
+      "examples": [
+        "zoyya connection capture list",
+        "zoyya connection capture list --limit 5"
+      ],
+      "flags": [
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya connection capture remove",
+      "slug": "connection-capture-remove",
+      "group": "connection",
+      "usage": "zoyya connection capture remove NAME [flags]",
+      "short": {
+        "en": "Remove a recording file",
+        "id": "Menghapus file rekaman"
+      },
+      "examples": [
+        "zoyya connection capture remove Spotify",
+        "zoyya connection capture remove Spotify --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya request list",
+      "slug": "request-list",
+      "group": "request",
+      "usage": "zoyya request list [flags]",
+      "short": {
+        "en": "List the questions that wait for an answer",
+        "id": "Mendaftar pertanyaan yang menunggu jawaban"
+      },
+      "examples": [
+        "zoyya request list",
+        "zoyya request list --limit 5"
+      ],
+      "flags": [
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya request allow",
+      "slug": "request-allow",
+      "group": "request",
+      "usage": "zoyya request allow REQUEST [flags]",
+      "short": {
+        "en": "Allow a waiting question (person only)",
+        "id": "Mengizinkan pertanyaan yang menunggu (hanya manusia)"
+      },
+      "examples": [
+        "zoyya request allow 1 --scope domain",
+        "zoyya request allow 2 --expires 5m --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "scope",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "program, domain, host or port",
+            "id": "program, domain, host, atau port"
+          }
+        },
+        {
+          "name": "expires",
+          "shorthand": "",
+          "type": "span",
+          "usage": {
+            "en": "how long it lasts: a span such as 5m, or quit, logout, restart, never",
+            "id": "berapa lama berlaku: rentang seperti 5m, atau quit, logout, restart, never"
+          }
+        },
+        {
+          "name": "children",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "include the programs the program starts",
+            "id": "sertakan program yang dijalankan program itu"
+          }
+        },
+        {
+          "name": "profile",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the profile the rule or answer belongs to",
+            "id": "profil pemilik aturan atau jawaban itu"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya request deny",
+      "slug": "request-deny",
+      "group": "request",
+      "usage": "zoyya request deny REQUEST [flags]",
+      "short": {
+        "en": "Deny a waiting question (person only)",
+        "id": "Menolak pertanyaan yang menunggu (hanya manusia)"
+      },
+      "examples": [
+        "zoyya request deny 1 --scope host",
+        "zoyya request deny 2 --expires 1h --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "scope",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "program, domain, host or port",
+            "id": "program, domain, host, atau port"
+          }
+        },
+        {
+          "name": "expires",
+          "shorthand": "",
+          "type": "span",
+          "usage": {
+            "en": "how long it lasts: a span such as 5m, or quit, logout, restart, never",
+            "id": "berapa lama berlaku: rentang seperti 5m, atau quit, logout, restart, never"
+          }
+        },
+        {
+          "name": "children",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "include the programs the program starts",
+            "id": "sertakan program yang dijalankan program itu"
+          }
+        },
+        {
+          "name": "profile",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the profile the rule or answer belongs to",
+            "id": "profil pemilik aturan atau jawaban itu"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya request shell",
+      "slug": "request-shell",
+      "group": "request",
+      "usage": "zoyya request shell [flags]",
+      "short": {
+        "en": "Answer waiting questions on an interactive screen (person only)",
+        "id": "Menjawab pertanyaan yang menunggu di layar interaktif (hanya manusia)"
+      },
+      "examples": [
+        "zoyya request shell",
+        "zoyya request shell -o text"
+      ],
+      "flags": [],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule create",
+      "slug": "rule-create",
+      "group": "rule",
+      "usage": "zoyya rule create [flags]",
+      "short": {
+        "en": "Create a rule for a program, a host or a port",
+        "id": "Membuat aturan untuk program, host, atau port"
+      },
+      "examples": [
+        "zoyya rule create --program Spotify --action deny",
+        "zoyya rule create --program curl --host example.com --action deny --dry-run",
+        "zoyya rule create --connection 12 --action deny"
+      ],
+      "flags": [
+        {
+          "name": "connection",
+          "shorthand": "",
+          "type": "int",
+          "usage": {
+            "en": "fill the fields from this connection of connection list",
+            "id": "isi kolomnya dari sambungan ini di connection list"
+          }
+        },
+        {
+          "name": "program",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the program, by the name a person knows",
+            "id": "programnya, dengan nama yang dikenal orang"
+          }
+        },
+        {
+          "name": "via",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the program that acts through another program",
+            "id": "program yang bertindak lewat program lain"
+          }
+        },
+        {
+          "name": "children",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "include the programs the program starts",
+            "id": "sertakan program yang dijalankan program itu"
+          }
+        },
+        {
+          "name": "identity",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the code signature the program must have",
+            "id": "tanda tangan kode yang wajib dimiliki program"
+          }
+        },
+        {
+          "name": "signed",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "only programs with a valid signature",
+            "id": "hanya program dengan tanda tangan yang sah"
+          }
+        },
+        {
+          "name": "owner",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "me, system or anyone",
+            "id": "me, system, atau anyone"
+          }
+        },
+        {
+          "name": "direction",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "outgoing, incoming or any",
+            "id": "outgoing, incoming, atau any"
+          }
+        },
+        {
+          "name": "host",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "a host name, a domain or a pattern",
+            "id": "nama host, domain, atau pola"
+          }
+        },
+        {
+          "name": "ip",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "an address or a range",
+            "id": "alamat atau rentang"
+          }
+        },
+        {
+          "name": "net",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "local network, broadcast, multicast or Bonjour",
+            "id": "jaringan lokal, broadcast, multicast, atau Bonjour"
+          }
+        },
+        {
+          "name": "match",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "how the host is matched: exact, glob or regex",
+            "id": "cara host dicocokkan: exact, glob, atau regex"
+          }
+        },
+        {
+          "name": "port",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "a port or a range of ports",
+            "id": "port atau rentang port"
+          }
+        },
+        {
+          "name": "protocol",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "tcp, udp, icmp, a number or any",
+            "id": "tcp, udp, icmp, angka, atau any"
+          }
+        },
+        {
+          "name": "action",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "allow, deny, ask, hide or notify",
+            "id": "allow, deny, ask, hide, atau notify"
+          }
+        },
+        {
+          "name": "expires",
+          "shorthand": "",
+          "type": "span",
+          "usage": {
+            "en": "how long it lasts: a span such as 5m, or quit, logout, restart, never",
+            "id": "berapa lama berlaku: rentang seperti 5m, atau quit, logout, restart, never"
+          }
+        },
+        {
+          "name": "priority",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "the rule wins over every rule that is not a priority",
+            "id": "aturan ini menang atas setiap aturan yang bukan prioritas"
+          }
+        },
+        {
+          "name": "protected",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "a change to it needs a person",
+            "id": "perubahan padanya butuh manusia"
+          }
+        },
+        {
+          "name": "profile",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the profile the rule or answer belongs to",
+            "id": "profil pemilik aturan atau jawaban itu"
+          }
+        },
+        {
+          "name": "group",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "the grouping of a read, or the rule group of a rule",
+            "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
+          }
+        },
+        {
+          "name": "note",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "a note for the person who reads it later",
+            "id": "catatan untuk orang yang membacanya nanti"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "the action is allow (--action allow), or a deny or ask rule covers any program and any host",
+            "id": "tindakannya allow (--action allow), atau aturan deny atau ask mencakup program apa pun dan host apa pun"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON"
+      ]
+    },
+    {
+      "path": "zoyya rule edit",
+      "slug": "rule-edit",
+      "group": "rule",
+      "usage": "zoyya rule edit NAME [flags]",
+      "short": {
+        "en": "Change a rule, or switch it off or on",
+        "id": "Mengubah aturan, atau mematikan dan menyalakannya"
+      },
+      "examples": [
+        "zoyya rule edit 12 --port 443",
+        "zoyya rule edit 12 --off --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "off",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "switch it off; --off=false switches it on",
+            "id": "matikan; --off=false menyalakannya"
+          }
+        },
+        {
+          "name": "program",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the program, by the name a person knows",
+            "id": "programnya, dengan nama yang dikenal orang"
+          }
+        },
+        {
+          "name": "via",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the program that acts through another program",
+            "id": "program yang bertindak lewat program lain"
+          }
+        },
+        {
+          "name": "children",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "include the programs the program starts",
+            "id": "sertakan program yang dijalankan program itu"
+          }
+        },
+        {
+          "name": "identity",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the code signature the program must have",
+            "id": "tanda tangan kode yang wajib dimiliki program"
+          }
+        },
+        {
+          "name": "signed",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "only programs with a valid signature",
+            "id": "hanya program dengan tanda tangan yang sah"
+          }
+        },
+        {
+          "name": "owner",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "me, system or anyone",
+            "id": "me, system, atau anyone"
+          }
+        },
+        {
+          "name": "direction",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "outgoing, incoming or any",
+            "id": "outgoing, incoming, atau any"
+          }
+        },
+        {
+          "name": "host",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "a host name, a domain or a pattern",
+            "id": "nama host, domain, atau pola"
+          }
+        },
+        {
+          "name": "ip",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "an address or a range",
+            "id": "alamat atau rentang"
+          }
+        },
+        {
+          "name": "net",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "local network, broadcast, multicast or Bonjour",
+            "id": "jaringan lokal, broadcast, multicast, atau Bonjour"
+          }
+        },
+        {
+          "name": "match",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "how the host is matched: exact, glob or regex",
+            "id": "cara host dicocokkan: exact, glob, atau regex"
+          }
+        },
+        {
+          "name": "port",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "a port or a range of ports",
+            "id": "port atau rentang port"
+          }
+        },
+        {
+          "name": "protocol",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "tcp, udp, icmp, a number or any",
+            "id": "tcp, udp, icmp, angka, atau any"
+          }
+        },
+        {
+          "name": "action",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "allow, deny, ask, hide or notify",
+            "id": "allow, deny, ask, hide, atau notify"
+          }
+        },
+        {
+          "name": "expires",
+          "shorthand": "",
+          "type": "span",
+          "usage": {
+            "en": "how long it lasts: a span such as 5m, or quit, logout, restart, never",
+            "id": "berapa lama berlaku: rentang seperti 5m, atau quit, logout, restart, never"
+          }
+        },
+        {
+          "name": "priority",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "the rule wins over every rule that is not a priority",
+            "id": "aturan ini menang atas setiap aturan yang bukan prioritas"
+          }
+        },
+        {
+          "name": "protected",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "a change to it needs a person",
+            "id": "perubahan padanya butuh manusia"
+          }
+        },
+        {
+          "name": "profile",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the profile the rule or answer belongs to",
+            "id": "profil pemilik aturan atau jawaban itu"
+          }
+        },
+        {
+          "name": "group",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "the grouping of a read, or the rule group of a rule",
+            "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
+          }
+        },
+        {
+          "name": "note",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "a note for the person who reads it later",
+            "id": "catatan untuk orang yang membacanya nanti"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [
+        {
+          "tier": "protected",
+          "flag": "--yes",
+          "when": {
+            "en": "the rule is protected",
+            "id": "aturannya dilindungi"
+          }
+        },
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "the edit changes what the rule matches or does, moves it to another group or profile, or switches it off or on, so it can narrow a deny rule or widen an allow rule (--off, --program, --via, --children, --identity, --signed, --owner, --direction, --host, --ip, --net, --match, --port, --protocol, --action, --expires, --priority, --profile, --group)",
+            "id": "perubahan itu mengubah apa yang dicocokkan atau dilakukan aturan, memindahkannya ke grup atau profil lain, atau mematikan dan menyalakannya, sehingga bisa mempersempit aturan deny atau memperluas aturan allow (--off, --program, --via, --children, --identity, --signed, --owner, --direction, --host, --ip, --net, --match, --port, --protocol, --action, --expires, --priority, --profile, --group)"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "PROTECTED_TARGET",
+        "NEEDS_PERSON"
+      ]
+    },
+    {
+      "path": "zoyya rule list",
+      "slug": "rule-list",
+      "group": "rule",
+      "usage": "zoyya rule list [flags]",
+      "short": {
+        "en": "List the rules in the order in which they win",
+        "id": "Mendaftar aturan dari yang menang lebih dulu"
+      },
+      "examples": [
+        "zoyya rule list",
+        "zoyya rule list --kind user --find Spotify"
+      ],
+      "flags": [
+        {
+          "name": "kind",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "which kind of rule or list",
+            "id": "jenis aturan atau daftar"
+          }
+        },
+        {
+          "name": "find",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "search text",
+            "id": "teks yang dicari"
+          }
+        },
+        {
+          "name": "usage",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "show how often each rule matched",
+            "id": "tampilkan seberapa sering setiap aturan cocok"
+          }
+        },
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya rule show",
+      "slug": "rule-show",
+      "group": "rule",
+      "usage": "zoyya rule show NAME [flags]",
+      "short": {
+        "en": "Show one rule and why it is on or off",
+        "id": "Menampilkan satu aturan dan alasan aturan itu menyala atau mati"
+      },
+      "examples": [
+        "zoyya rule show 12",
+        "zoyya rule show 12 -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya rule remove",
+      "slug": "rule-remove",
+      "group": "rule",
+      "usage": "zoyya rule remove NAME... [flags]",
+      "short": {
+        "en": "Remove one rule or more",
+        "id": "Menghapus satu aturan atau lebih"
+      },
+      "examples": [
+        "zoyya rule remove 12",
+        "zoyya rule remove 12 --dry-run",
+        "zoyya rule remove 3 4 5 6 --yes  # after a person's yes"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [
+        {
+          "tier": "protected",
+          "flag": "--yes",
+          "when": {
+            "en": "the rule is protected",
+            "id": "aturannya dilindungi"
+          }
+        },
+        {
+          "tier": "dangerous",
+          "flag": "--yes",
+          "when": {
+            "en": "more than 3 rules are removed in one command",
+            "id": "lebih dari 3 aturan dihapus dalam satu perintah"
+          }
+        },
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "the rule is a deny rule or an ask rule",
+            "id": "aturannya adalah aturan deny atau aturan ask"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "PROTECTED_TARGET",
+        "CONFIRM_REQUIRED",
+        "NEEDS_PERSON"
+      ]
+    },
+    {
+      "path": "zoyya rule check",
+      "slug": "rule-check",
+      "group": "rule",
+      "usage": "zoyya rule check [FILE] [flags]",
+      "short": {
+        "en": "Check the rules and list what can be tidied",
+        "id": "Memeriksa aturan dan mendaftar yang bisa dirapikan"
+      },
+      "examples": [
+        "zoyya rule check",
+        "zoyya rule check rules.toml"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.3.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya rule group create",
+      "slug": "rule-group-create",
+      "group": "rule",
+      "usage": "zoyya rule group create NAME [flags]",
+      "short": {
+        "en": "Create a group of rules",
+        "id": "Membuat grup aturan"
+      },
+      "examples": [
+        "zoyya rule group create streaming",
+        "zoyya rule group create streaming --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule group add",
+      "slug": "rule-group-add",
+      "group": "rule",
+      "usage": "zoyya rule group add URL [flags]",
+      "short": {
+        "en": "Subscribe to a group of rules at a URL (person only)",
+        "id": "Berlangganan grup aturan di sebuah URL (hanya manusia)"
+      },
+      "examples": [
+        "zoyya rule group add https://example.com/streaming.toml",
+        "zoyya rule group add https://example.com/streaming.toml --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule group edit",
+      "slug": "rule-group-edit",
+      "group": "rule",
+      "usage": "zoyya rule group edit NAME [flags]",
+      "short": {
+        "en": "Change a group, or switch it off or on",
+        "id": "Mengubah grup, atau mematikan dan menyalakannya"
+      },
+      "examples": [
+        "zoyya rule group edit streaming --off",
+        "zoyya rule group edit streaming --add-profile office --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "off",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "switch it off; --off=false switches it on",
+            "id": "matikan; --off=false menyalakannya"
+          }
+        },
+        {
+          "name": "add-profile",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "put these profiles in",
+            "id": "masukkan profil ini"
+          }
+        },
+        {
+          "name": "rm-profile",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "take these profiles out",
+            "id": "keluarkan profil ini"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "a group that holds deny rules is switched off (--off)",
+            "id": "grup yang memuat aturan deny dimatikan (--off)"
+          }
+        },
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "a group is switched on (--off=false), so the allow rules in it apply again",
+            "id": "grup dinyalakan (--off=false), sehingga aturan allow di dalamnya berlaku lagi"
+          }
+        },
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "a profile is taken off the group (--rm-profile)",
+            "id": "profil dikeluarkan dari grup (--rm-profile)"
+          }
+        },
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "the group is put in a profile (--add-profile), so the allow rules in it apply there",
+            "id": "grup dimasukkan ke profil (--add-profile), sehingga aturan allow di dalamnya berlaku di sana"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule group list",
+      "slug": "rule-group-list",
+      "group": "rule",
+      "usage": "zoyya rule group list [flags]",
+      "short": {
+        "en": "List the groups of rules",
+        "id": "Mendaftar grup aturan"
+      },
+      "examples": [
+        "zoyya rule group list",
+        "zoyya rule group list --limit 5"
+      ],
+      "flags": [
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule group show",
+      "slug": "rule-group-show",
+      "group": "rule",
+      "usage": "zoyya rule group show NAME [flags]",
+      "short": {
+        "en": "Show the rules of one group",
+        "id": "Menampilkan aturan dalam satu grup"
+      },
+      "examples": [
+        "zoyya rule group show streaming",
+        "zoyya rule group show streaming -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule group rename",
+      "slug": "rule-group-rename",
+      "group": "rule",
+      "usage": "zoyya rule group rename NAME NEW_NAME [flags]",
+      "short": {
+        "en": "Rename a group of rules",
+        "id": "Mengganti nama grup aturan"
+      },
+      "examples": [
+        "zoyya rule group rename streaming video",
+        "zoyya rule group rename streaming video --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule group remove",
+      "slug": "rule-group-remove",
+      "group": "rule",
+      "usage": "zoyya rule group remove NAME [flags]",
+      "short": {
+        "en": "Remove a group of rules (person only)",
+        "id": "Menghapus grup aturan (hanya manusia)"
+      },
+      "examples": [
+        "zoyya rule group remove streaming",
+        "zoyya rule group remove streaming --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya rule group update",
+      "slug": "rule-group-update",
+      "group": "rule",
+      "usage": "zoyya rule group update [NAME] [flags]",
+      "short": {
+        "en": "Fetch the newest version of a subscribed group",
+        "id": "Mengambil versi terbaru grup yang dilanggan"
+      },
+      "examples": [
+        "zoyya rule group update streaming",
+        "zoyya rule group update --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile create",
+      "slug": "profile-create",
+      "group": "profile",
+      "usage": "zoyya profile create NAME [flags]",
+      "short": {
+        "en": "Create a profile",
+        "id": "Membuat profil"
+      },
+      "examples": [
+        "zoyya profile create office",
+        "zoyya profile create public-wifi --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile edit",
+      "slug": "profile-edit",
+      "group": "profile",
+      "usage": "zoyya profile edit NAME [flags]",
+      "short": {
+        "en": "Change a profile",
+        "id": "Mengubah profil"
+      },
+      "examples": [
+        "zoyya profile edit office --add-group streaming",
+        "zoyya profile edit public-wifi --protected --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "add-group",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "put these groups in",
+            "id": "masukkan grup ini"
+          }
+        },
+        {
+          "name": "rm-group",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "take these groups out",
+            "id": "keluarkan grup ini"
+          }
+        },
+        {
+          "name": "protected",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "a change to it needs a person",
+            "id": "perubahan padanya butuh manusia"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "protected",
+          "flag": "--yes",
+          "when": {
+            "en": "the profile is protected",
+            "id": "profilnya dilindungi"
+          }
+        },
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "groups are put in or taken out of the profile (--add-group, --rm-group)",
+            "id": "grup dimasukkan ke atau dikeluarkan dari profil (--add-group, --rm-group)"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "PROTECTED_TARGET",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile list",
+      "slug": "profile-list",
+      "group": "profile",
+      "usage": "zoyya profile list [flags]",
+      "short": {
+        "en": "List the profiles and mark the active one",
+        "id": "Mendaftar profil dan menandai yang aktif"
+      },
+      "examples": [
+        "zoyya profile list",
+        "zoyya profile list --limit 5"
+      ],
+      "flags": [
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile show",
+      "slug": "profile-show",
+      "group": "profile",
+      "usage": "zoyya profile show NAME [flags]",
+      "short": {
+        "en": "Show the settings and rules of one profile",
+        "id": "Menampilkan pengaturan dan aturan satu profil"
+      },
+      "examples": [
+        "zoyya profile show office",
+        "zoyya profile show office -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile rename",
+      "slug": "profile-rename",
+      "group": "profile",
+      "usage": "zoyya profile rename NAME NEW_NAME [flags]",
+      "short": {
+        "en": "Rename a profile",
+        "id": "Mengganti nama profil"
+      },
+      "examples": [
+        "zoyya profile rename office work",
+        "zoyya profile rename office work --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "protected",
+          "flag": "--yes",
+          "when": {
+            "en": "the profile is protected",
+            "id": "profilnya dilindungi"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "PROTECTED_TARGET",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile remove",
+      "slug": "profile-remove",
+      "group": "profile",
+      "usage": "zoyya profile remove NAME [flags]",
+      "short": {
+        "en": "Remove a profile (person only)",
+        "id": "Menghapus profil (hanya manusia)"
+      },
+      "examples": [
+        "zoyya profile remove office",
+        "zoyya profile remove office --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile network list",
+      "slug": "profile-network-list",
+      "group": "profile",
+      "usage": "zoyya profile network list [flags]",
+      "short": {
+        "en": "List the networks the computer joined and their profiles",
+        "id": "Mendaftar jaringan yang pernah diikuti komputer dan profilnya"
+      },
+      "examples": [
+        "zoyya profile network list",
+        "zoyya profile network list --limit 5"
+      ],
+      "flags": [
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile network show",
+      "slug": "profile-network-show",
+      "group": "profile",
+      "usage": "zoyya profile network show NAME [flags]",
+      "short": {
+        "en": "Show one network",
+        "id": "Menampilkan satu jaringan"
+      },
+      "examples": [
+        "zoyya profile network show cafe-wifi",
+        "zoyya profile network show cafe-wifi -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile network edit",
+      "slug": "profile-network-edit",
+      "group": "profile",
+      "usage": "zoyya profile network edit NAME [flags]",
+      "short": {
+        "en": "Choose the profile that a network uses",
+        "id": "Memilih profil yang dipakai sebuah jaringan"
+      },
+      "examples": [
+        "zoyya profile network edit cafe-wifi --profile public-wifi",
+        "zoyya profile network edit cafe-wifi --profile public-wifi --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "profile",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "the profile the rule or answer belongs to",
+            "id": "profil pemilik aturan atau jawaban itu"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "a profile is chosen for the network (--profile)",
+            "id": "profil dipilih untuk jaringan itu (--profile)"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya profile network remove",
+      "slug": "profile-network-remove",
+      "group": "profile",
+      "usage": "zoyya profile network remove NAME [flags]",
+      "short": {
+        "en": "Forget a network (person only)",
+        "id": "Melupakan jaringan (hanya manusia)"
+      },
+      "examples": [
+        "zoyya profile network remove cafe-wifi",
+        "zoyya profile network remove cafe-wifi --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "person",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya hostlist add",
+      "slug": "hostlist-add",
+      "group": "hostlist",
+      "usage": "zoyya hostlist add FILE|URL [flags]",
+      "short": {
+        "en": "Add a list of hosts to block or to allow",
+        "id": "Menambahkan daftar host untuk diblokir atau diizinkan"
+      },
+      "examples": [
+        "zoyya hostlist add ads",
+        "zoyya hostlist add trackers --kind block --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "kind",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "which kind of rule or list",
+            "id": "jenis aturan atau daftar"
+          }
+        },
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "the kind is allow (--kind allow)",
+            "id": "jenisnya allow (--kind allow)"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya hostlist list",
+      "slug": "hostlist-list",
+      "group": "hostlist",
+      "usage": "zoyya hostlist list [flags]",
+      "short": {
+        "en": "List the host lists and how many hosts each holds",
+        "id": "Mendaftar daftar host dan jumlah host di masing-masing"
+      },
+      "examples": [
+        "zoyya hostlist list",
+        "zoyya hostlist list --available"
+      ],
+      "flags": [
+        {
+          "name": "kind",
+          "shorthand": "",
+          "type": "list",
+          "usage": {
+            "en": "which kind of rule or list",
+            "id": "jenis aturan atau daftar"
+          }
+        },
+        {
+          "name": "available",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "show the lists that ship with Zoyya",
+            "id": "tampilkan daftar yang ikut dengan Zoyya"
+          }
+        },
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya hostlist show",
+      "slug": "hostlist-show",
+      "group": "hostlist",
+      "usage": "zoyya hostlist show NAME [flags]",
+      "short": {
+        "en": "Show the hosts of one list and how often each matched",
+        "id": "Menampilkan host dalam satu daftar dan seberapa sering masing-masing cocok"
+      },
+      "examples": [
+        "zoyya hostlist show ads",
+        "zoyya hostlist show ads -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya hostlist remove",
+      "slug": "hostlist-remove",
+      "group": "hostlist",
+      "usage": "zoyya hostlist remove NAME [flags]",
+      "short": {
+        "en": "Remove a host list",
+        "id": "Menghapus daftar host"
+      },
+      "examples": [
+        "zoyya hostlist remove ads",
+        "zoyya hostlist remove ads --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [
+        {
+          "tier": "person",
+          "flag": "",
+          "when": {
+            "en": "the list is a block list",
+            "id": "daftarnya adalah daftar blokir"
+          }
+        }
+      ],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NEEDS_PERSON",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya hostlist update",
+      "slug": "hostlist-update",
+      "group": "hostlist",
+      "usage": "zoyya hostlist update [NAME] [flags]",
+      "short": {
+        "en": "Fetch the newest version of a host list",
+        "id": "Mengambil versi terbaru daftar host"
+      },
+      "examples": [
+        "zoyya hostlist update ads",
+        "zoyya hostlist update --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": true,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "ADMIN_REQUIRED",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya dns status",
+      "slug": "dns-status",
+      "group": "dns",
+      "usage": "zoyya dns status [flags]",
+      "short": {
+        "en": "Show the resolvers and how often each answered",
+        "id": "Menampilkan resolver dan seberapa sering masing-masing menjawab"
+      },
+      "examples": [
+        "zoyya dns status",
+        "zoyya dns status -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya dns list",
+      "slug": "dns-list",
+      "group": "dns",
+      "usage": "zoyya dns list [flags]",
+      "short": {
+        "en": "List the name lookups",
+        "id": "Mendaftar pencarian nama"
+      },
+      "examples": [
+        "zoyya dns list",
+        "zoyya dns list --since 1h --find example.com"
+      ],
+      "flags": [
+        {
+          "name": "since",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "from this point in time (30m, 7d, today, a date)",
+            "id": "sejak waktu ini (30m, 7d, today, tanggal)"
+          }
+        },
+        {
+          "name": "until",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "up to this point in time",
+            "id": "sampai waktu ini"
+          }
+        },
+        {
+          "name": "find",
+          "shorthand": "",
+          "type": "string",
+          "usage": {
+            "en": "search text",
+            "id": "teks yang dicari"
+          }
+        },
+        {
+          "name": "follow",
+          "shorthand": "f",
+          "type": "bool",
+          "usage": {
+            "en": "stream new lines until Ctrl-C",
+            "id": "tampilkan baris baru terus sampai Ctrl-C"
+          }
+        },
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya agent skill install",
+      "slug": "agent-skill-install",
+      "group": "agent",
+      "usage": "zoyya agent skill install [AGENT] [flags]",
+      "short": {
+        "en": "Write the Zoyya skill for an AI agent",
+        "id": "Menulis skill Zoyya untuk agen AI"
+      },
+      "examples": [
+        "zoyya agent skill install",
+        "zoyya agent skill install --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya agent skill uninstall",
+      "slug": "agent-skill-uninstall",
+      "group": "agent",
+      "usage": "zoyya agent skill uninstall [AGENT] [flags]",
+      "short": {
+        "en": "Remove the Zoyya skill of an AI agent",
+        "id": "Menghapus skill Zoyya dari agen AI"
+      },
+      "examples": [
+        "zoyya agent skill uninstall",
+        "zoyya agent skill uninstall --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya agent mcp start",
+      "slug": "agent-mcp-start",
+      "group": "agent",
+      "usage": "zoyya agent mcp start [flags]",
+      "short": {
+        "en": "Start the local MCP server",
+        "id": "Menjalankan server MCP lokal"
+      },
+      "examples": [
+        "zoyya agent mcp start",
+        "zoyya agent mcp start --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": false,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya agent mcp stop",
+      "slug": "agent-mcp-stop",
+      "group": "agent",
+      "usage": "zoyya agent mcp stop [flags]",
+      "short": {
+        "en": "Stop the local MCP server",
+        "id": "Menghentikan server MCP lokal"
+      },
+      "examples": [
+        "zoyya agent mcp stop",
+        "zoyya agent mcp stop --dry-run"
+      ],
+      "flags": [
+        {
+          "name": "dry-run",
+          "shorthand": "",
+          "type": "bool",
+          "usage": {
+            "en": "print the change and the approvals it needs, change nothing",
+            "id": "cetak perubahannya dan persetujuan yang dibutuhkan, tanpa mengubah apa pun"
+          }
+        }
+      ],
+      "tier": "change",
+      "admin": false,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya audit list",
+      "slug": "audit-list",
+      "group": "audit",
+      "usage": "zoyya audit list [flags]",
+      "short": {
+        "en": "List the changes to rules, lists and settings",
+        "id": "Mendaftar perubahan pada aturan, daftar, dan pengaturan"
+      },
+      "examples": [
+        "zoyya audit list",
+        "zoyya audit list --who agent --since 7d"
+      ],
+      "flags": [
+        {
+          "name": "since",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "from this point in time (30m, 7d, today, a date)",
+            "id": "sejak waktu ini (30m, 7d, today, tanggal)"
+          }
+        },
+        {
+          "name": "until",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "up to this point in time",
+            "id": "sampai waktu ini"
+          }
+        },
+        {
+          "name": "who",
+          "shorthand": "",
+          "type": "word",
+          "usage": {
+            "en": "who made it: person, agent, management, break-glass, daemon or file",
+            "id": "siapa yang membuatnya: person, agent, management, break-glass, daemon, atau file"
+          }
+        },
+        {
+          "name": "limit",
+          "shorthand": "n",
+          "type": "int",
+          "usage": {
+            "en": "the most rows to show; 0 means no limit",
+            "id": "jumlah baris paling banyak; 0 berarti tanpa batas"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    },
+    {
+      "path": "zoyya audit show",
+      "slug": "audit-show",
+      "group": "audit",
+      "usage": "zoyya audit show NAME [flags]",
+      "short": {
+        "en": "Show one change in full",
+        "id": "Menampilkan satu perubahan secara lengkap"
+      },
+      "examples": [
+        "zoyya audit show 40",
+        "zoyya audit show 40 -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.5.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya audit export",
+      "slug": "audit-export",
+      "group": "audit",
+      "usage": "zoyya audit export FILE [flags]",
+      "short": {
+        "en": "Write the record of changes to a file",
+        "id": "Menulis catatan perubahan ke file"
+      },
+      "examples": [
+        "zoyya audit export audit.json",
+        "zoyya audit export audit.json --since 7d"
+      ],
+      "flags": [
+        {
+          "name": "since",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "from this point in time (30m, 7d, today, a date)",
+            "id": "sejak waktu ini (30m, 7d, today, tanggal)"
+          }
+        },
+        {
+          "name": "until",
+          "shorthand": "",
+          "type": "when",
+          "usage": {
+            "en": "up to this point in time",
+            "id": "sampai waktu ini"
+          }
+        }
+      ],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.6.0",
+      "soon": true,
+      "confirm": [],
+      "errors": [
+        "USAGE",
+        "NOT_BUILT"
+      ]
+    },
+    {
+      "path": "zoyya audit check",
+      "slug": "audit-check",
+      "group": "audit",
+      "usage": "zoyya audit check [flags]",
+      "short": {
+        "en": "Check that the record of changes was not altered",
+        "id": "Memeriksa bahwa catatan perubahan tidak diubah"
+      },
+      "examples": [
+        "zoyya audit check",
+        "zoyya audit check -o json"
+      ],
+      "flags": [],
+      "tier": "read",
+      "admin": false,
+      "release": "v0.1.0",
+      "soon": false,
+      "confirm": [],
+      "errors": [
+        "USAGE"
+      ]
+    }
+  ]
+}

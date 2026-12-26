@@ -40,19 +40,20 @@ function NavLinks({ lang, page }: { lang: Lang; page: Page }) {
  * The same page in the other language, as efolusi.com's header does it: a plain link (Enter follows it), named
  * for the language it leads to. With `header` it is the globe button beside the theme; without, the menu row.
  */
-function LangLink({ lang, page, header = false }: { lang: Lang; page: Page; header?: boolean }) {
+function LangLink({ lang, page, alt, header = false }: { lang: Lang; page: Page; alt?: Alt; header?: boolean }) {
   const other = otherLang(lang)
+  const href = alt ? alt[other] : pathOf(other, page)
   const name = other === "id" ? "Bahasa Indonesia" : "English"
   if (!header)
     return (
-      <a href={pathOf(other, page)} hrefLang={other} lang={other}>
+      <a href={href} hrefLang={other} lang={other}>
         {name}
       </a>
     )
   return (
     <a
       className="tool tool-lang hide-s"
-      href={pathOf(other, page)}
+      href={href}
       hrefLang={other}
       lang={other}
       aria-label={`${name} (${other.toUpperCase()})`}
@@ -64,7 +65,7 @@ function LangLink({ lang, page, header = false }: { lang: Lang; page: Page; head
   )
 }
 
-function Header({ lang, page }: { lang: Lang; page: Page }) {
+function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
   const t = tr(lang)
   return (
     <header className="site-header nav">
@@ -80,7 +81,7 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
           {/* the header tools in the order and form of Meridian's SiteHeaderTools (2.21.0): language, theme, GitHub, then
               the primary action; each boxed and 44 px, with its name as the tooltip */}
           <div className="head-tools">
-            <LangLink lang={lang} page={page} header />
+            <LangLink lang={lang} page={page} alt={alt} header />
             <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
             <a className="tool tool-icon hide-s" href={REPO_URL} aria-label="GitHub" title="GitHub">
               <I name="github" size={20} />
@@ -93,7 +94,7 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
           <MobileMenu label={t("Menu", "Menu")}>
             <nav aria-label={t("Main", "Utama")}>
               <NavLinks lang={lang} page={page} />
-              <LangLink lang={lang} page={page} />
+              <LangLink lang={lang} page={page} alt={alt} />
             </nav>
             <div className="mnav-actions">
               <Button href={pathOf(lang, "download")} variant="primary" className="btn btn-primary">
@@ -112,7 +113,7 @@ function Header({ lang, page }: { lang: Lang; page: Page }) {
   )
 }
 
-function Footer({ lang, page }: { lang: Lang; page: Page }) {
+function Footer({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
   const t = tr(lang)
   const other = otherLang(lang)
   return (
@@ -167,7 +168,7 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
           <nav className="foot-links" aria-label={t("Language and legal", "Bahasa dan hukum")}>
             <a href={PLATFORM_TERMS_URL[lang]}>{t("Terms", "Ketentuan")}</a>
             <a href={PLATFORM_PRIVACY_URL[lang]}>{t("Privacy", "Privasi")}</a>
-            <a href={pathOf(other, page)} hrefLang={other} lang={other}>
+            <a href={alt ? alt[other] : pathOf(other, page)} hrefLang={other} lang={other}>
               {other === "id" ? "Bahasa Indonesia" : "English"}
             </a>
           </nav>
@@ -177,15 +178,35 @@ function Footer({ lang, page }: { lang: Lang; page: Page }) {
   )
 }
 
-/** Every page: the header, its main content, the footer. The home page also loads its two moments. */
-export function SitePage({ lang, page, children, moments = false }: { lang: Lang; page: Page; children: ReactNode; moments?: boolean }) {
+/** The paths of one page in both languages, for a page that is not one of the six (a page below /docs). */
+type Alt = Record<Lang, string>
+
+/**
+ * Every page: the header, its main content, the footer. The home page also loads its two moments. A page
+ * below /docs passes `page="docs"` (the menu marks Docs), its own paths in `alt` and its own `jsonLd`.
+ */
+export function SitePage({
+  lang,
+  page,
+  children,
+  moments = false,
+  alt,
+  jsonLd,
+}: {
+  lang: Lang
+  page: Page
+  children: ReactNode
+  moments?: boolean
+  alt?: Alt
+  jsonLd?: unknown
+}) {
   return (
     <>
       {/* The page's structured data (lib/seo/json-ld.ts), in the served HTML. A data block: no script runs. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialiseJsonLd(pageJsonLd(lang, page)) }} />
-      <Header lang={lang} page={page} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialiseJsonLd(jsonLd ?? pageJsonLd(lang, page)) }} />
+      <Header lang={lang} page={page} alt={alt} />
       <main id="main">{children}</main>
-      <Footer lang={lang} page={page} />
+      <Footer lang={lang} page={page} alt={alt} />
       {moments ? <Moments /> : null}
       {moments ? <FlowReplay /> : null}
     </>

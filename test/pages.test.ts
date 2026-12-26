@@ -4,6 +4,7 @@ import { ART } from "../components/site/art-data"
 import { SOON } from "../components/site/parts"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
 import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
+import { DOC_PATHS } from "../lib/docs/site"
 import { LANGS, otherLang, PAGES, pathOf } from "../lib/site/i18n"
 import { CLAIMS, NOT_CLAIMS } from "./claims"
 import { attrs, elementsWith, SITE, sentencesOf, textOf, withoutSoonBlocks } from "./site"
@@ -38,6 +39,8 @@ describe("every page", () => {
       // A file of public/ (the logo files React preloads, the icons): it is served as it is.
       if (existsSync(`public${href.split("?")[0]}`) && href !== "/") continue
       const [path, hash] = href.split("#")
+      // A page below /docs: test/docs.test.ts renders those and checks their links and anchors.
+      if (DOC_PATHS.includes(path)) continue
       const target = path === "" ? p : SITE.find((q) => q.path === path)
       expect(target, `${p.path}: ${href}`).toBeDefined()
       if (hash && hash !== "main") expect(attrs(target!.html, "id"), `${p.path}: ${href}`).toContain(hash)
@@ -144,7 +147,8 @@ describe("the copy", () => {
 
   it.each(LANGS)("has no waitlist, no sign-up and no form (%s)", (lang) => {
     expect(text(lang)).not.toMatch(/wait ?list|daftar tunggu|sign[ -]?up|subscribe|newsletter|early access|akses awal|notify me|beritahu saya/i)
-    for (const p of SITE.filter((q) => q.lang === lang)) expect(p.html).not.toMatch(/<form\b|<input\b/)
+    // The one input is the search of the docs (components/site/docs/search.tsx): it filters links on the page and sends nothing.
+    for (const p of SITE.filter((q) => q.lang === lang)) expect(p.html.replace(/<input\b[^>]*class="docs-search-input"[^>]*type="search"[^>]*\/>/g, "")).not.toMatch(/<form\b|<input\b/)
   })
 
   it("says protect, secure, safe or block only in sentences read for it", () => {
@@ -181,6 +185,10 @@ describe("the copy", () => {
       "hostlist     Lists of blocked or allowed hosts: add, list, update, remove",
       "silent-deny   block it and log it; while zoyyad is gone only DNS and localhost pass (allow-dns, allow-localhost)",
       "block-all     block everything but DNS and localhost (allow-dns, allow-localhost); goes back to the mode before after 60 seconds unless you set block-all again to confirm",
+      // the descriptions of the guides on the docs home (lib/docs/guides.ts), each read against the README of the pinned release
+      "Start Zoyya, see which program talks to which host, block one program with a rule, and undo it.", // rule create --action deny, then rule remove
+      "How a Zoyya rule allows or denies a program, what the three modes do, and how block-all rolls back after 60 seconds unless you confirm it.", // README, Modes
+      "What to do when a Zoyya command fails: the check to run first, the common error codes, and the way out when a strict mode blocks the network.", // README, the way out at the console
     ]
     const hits = SITE.filter((p) => p.lang === "en").flatMap((p) => sentencesOf(textOf(p.html)).filter((s) => CLAIM.test(s)).map((s) => `${p.path}: ${s}`))
     const unread = [...new Set(hits.map((h) => h.replace(/^[^:]+: /, "")))].filter((s) => !READ.includes(s))

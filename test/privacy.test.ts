@@ -71,7 +71,9 @@ describe("what the site stores on a device", () => {
 
   it("has no form and no sign-in in the source", () => {
     for (const [path, code] of files) {
-      expect(code, path).not.toMatch(/<form\b|<input\b|<textarea\b|type="password"|\bsignIn\b|["'`]\/(login|signin|signup)\b/i)
+      // The search of the docs is the one input: a search field that filters the links of the page and sends nothing.
+      const own = path === "components/site/docs/search.tsx" ? code.replace(/<input\b(?=[\s\S]*?type="search")/, "") : code
+      expect(own, path).not.toMatch(/<form\b|<input\b|<textarea\b|type="password"|\bsignIn\b|["'`]\/(login|signin|signup)\b/i)
     }
   })
 

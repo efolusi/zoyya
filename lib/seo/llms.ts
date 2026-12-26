@@ -2,6 +2,7 @@ import { EFOLUSI_URL, ISSUES_URL, LICENSE_URL, RELEASE_URL, REPO_URL, SECURITY_U
 import { CLI_HOLDER, LEGAL_ENTITY } from "../legal"
 import { PAGE_META } from "../site/meta"
 import { PAGES, pathOf, type Lang } from "../site/i18n"
+import { DOC_PAGES, docPath, restOf } from "../docs/site"
 import { PRODUCTION_HOST } from "./hosts"
 import { OPERATING_SYSTEMS, SOFTWARE_VERSION } from "./json-ld"
 
@@ -14,6 +15,9 @@ export function llmsTxt(): string {
   const origin = `https://${PRODUCTION_HOST}`
   const pages = (lang: Lang) =>
     PAGES.map((page) => `- [${PAGE_META[page][lang].title}](${origin}${pathOf(lang, page)}): ${PAGE_META[page][lang].description}`)
+  // A command is written in backticks, as code: its name is the lower-case command, not the product name.
+  const code = (text: string) => text.replace(/\bzoyya(?: [a-z][a-z-]*)+/g, (command) => `\`${command}\``)
+  const docs = (lang: Lang) => DOC_PAGES.map((page) => `- [${code(page.title[lang])}](${origin}${docPath(lang, restOf(page))}): ${code(page.description[lang])}`)
   return [
     "# Zoyya",
     "",
@@ -36,6 +40,16 @@ export function llmsTxt(): string {
     "## Halaman (Bahasa Indonesia)",
     "",
     ...pages("id"),
+    "",
+    "## Docs",
+    "",
+    "Guides, a page per command of the command line, with its flags, output and error codes, and the error index. Made from the catalogue that `zoyya schema -o json` prints.",
+    "",
+    ...docs("en"),
+    "",
+    "## Dokumentasi (Bahasa Indonesia)",
+    "",
+    ...docs("id"),
     "",
   ].join("\n")
 }

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { LANGS, PAGES, pathOf } from "../lib/site/i18n"
 import { PAGE_META, pageMetadata, siteMetadata } from "../lib/site/meta"
+import { DOC_PAGES, docPath, restOf } from "../lib/docs/site"
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -59,7 +60,16 @@ describe("robots.txt and the sitemap", () => {
     expect(robots.sitemap).toBe("https://zoyya.efolusi.com/sitemap.xml")
     const sitemap = (await import("../app/sitemap")).default()
     const at = (path: string) => `https://zoyya.efolusi.com${path}`
-    expect(sitemap.map((entry) => entry.url)).toEqual(LANGS.flatMap((lang) => PAGES.map((page) => at(pathOf(lang, page)))))
+    expect(sitemap.map((entry) => entry.url)).toEqual([
+      ...LANGS.flatMap((lang) => PAGES.map((page) => at(pathOf(lang, page)))),
+      ...LANGS.flatMap((lang) => DOC_PAGES.map((page) => at(docPath(lang, restOf(page))))),
+    ])
+    for (const page of DOC_PAGES) {
+      const rest = restOf(page)
+      for (const entry of sitemap.filter((e) => e.url === at(docPath("en", rest)) || e.url === at(docPath("id", rest)))) {
+        expect(entry.alternates?.languages).toEqual({ en: at(docPath("en", rest)), id: at(docPath("id", rest)) })
+      }
+    }
     for (const page of PAGES) {
       for (const entry of sitemap.filter((e) => e.url === at(pathOf("en", page)) || e.url === at(pathOf("id", page)))) {
         expect(entry.alternates?.languages).toEqual({ en: at(pathOf("en", page)), id: at(pathOf("id", page)) })

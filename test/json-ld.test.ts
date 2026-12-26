@@ -77,7 +77,9 @@ describe("the structured data", () => {
       dateModified: "2026-12-23",
       about: { "@id": "https://zoyya.efolusi.com/#software" },
       isPartOf: { "@id": "https://zoyya.efolusi.com/#website" },
-      publisher: ORG,
+      author: { "@id": "https://efolusi.com/#holder" },
+      copyrightHolder: { "@id": "https://efolusi.com/#holder" },
+      publisher: { "@id": "https://efolusi.com/#holder" },
     })
     expect(ofType(graph("en", "docs", undefined), "TechArticle")).not.toHaveProperty("dateModified")
   })
