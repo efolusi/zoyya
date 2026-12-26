@@ -16,7 +16,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
       <section className="page-hero" data-enter="">
         <div className="wrap ph-grid">
           <div className="ph-copy hero-text">
-            <h1 className="t-display">{t("Get the Zoyya command line", "Dapatkan baris perintah Zoyya")}</h1>
+            <h1 className="t-display">{t("Get the Zoyya command line", "Dapatkan command line Zoyya")}</h1>
             <p className="t-lead enter">
               {t(
                 "Install Zoyya on Linux from a deb or rpm package, for amd64 or arm64. macOS, Windows and the apps: Coming soon.",
@@ -37,7 +37,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               name="download"
               label={t(
                 "A laptop and the Zoyya package beside it, with the path from the package into the laptop: the command line, installed from its package.",
-                "Laptop dan paket Zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dipasang dari paketnya.",
+                "Laptop dan paket Zoyya di sampingnya, dengan jalur dari paket ke laptop: command line, dipasang dari paketnya.",
               )}
             />
           </div>
@@ -77,7 +77,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               <p className="t-small">
                 {t(
                   "With Go, the release go.mod names. make gate builds the command line; go build builds the service.",
-                  "Dengan Go, versi yang disebut go.mod. make gate membangun baris perintah; go build membangun layanannya.",
+                  "Dengan Go, versi yang disebut go.mod. make gate membangun command line; go build membangun layanannya.",
                 )}
               </p>
               <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="src-cmd">
@@ -99,7 +99,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               <p className="t-small">
                 {t(
                   "The command line by Homebrew, with a small signed host app that turns on the network filter. One installer and one Windows service.",
-                  "Baris perintah lewat Homebrew, dengan aplikasi induk kecil bertanda tangan yang menyalakan filter jaringan. Satu pemasang dan satu layanan Windows.",
+                  "Command line lewat Homebrew, dengan aplikasi induk kecil bertanda tangan yang menyalakan filter jaringan. Satu pemasang dan satu layanan Windows.",
                 )}
               </p>
               <ul className="soon-rows">
@@ -166,7 +166,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                   [
                     "key",
                     ["Root for zoyyad", "Root untuk zoyyad"],
-                    ["The service runs as root; the command line talks to it over a local socket.", "Layanan berjalan sebagai root; baris perintah berbicara dengannya lewat soket lokal."],
+                    ["The service runs as root; the command line talks to it over a local socket.", "Layanan berjalan sebagai root; command line berbicara dengannya lewat soket lokal."],
                   ],
                 ] as const
               ).map(([icon, title, body]) => (

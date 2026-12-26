@@ -13,7 +13,7 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
     id: {
       title: "Zoyya: firewall per program untuk Anda dan agen AI Anda",
       description:
-        "Lihat program mana yang berbicara dengan host mana, lalu izinkan atau tolak lewat aturan Anda. Sumber terbuka, dari baris perintah, untuk komputer Anda sendiri.",
+        "Lihat program mana yang berbicara dengan host mana, lalu izinkan atau tolak lewat aturan Anda. Sumber terbuka, dari command line, untuk komputer Anda sendiri.",
     },
   },
   pricing: {
@@ -23,7 +23,7 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
     },
     id: {
       title: "Harga Zoyya: gratis di komputer Anda sendiri",
-      description: "Baris perintah Zoyya gratis dan bersumber terbuka. Aplikasi dan Zoyya Cloud adalah paket berbayar: Segera hadir.",
+      description: "Command line Zoyya gratis dan bersumber terbuka. Aplikasi dan Zoyya Cloud adalah paket berbayar: Segera hadir.",
     },
   },
   compare: {
@@ -33,7 +33,7 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
     },
     id: {
       title: "Zoyya di samping Little Snitch dan LuLu",
-      description: "Perbandingan baris perintah Zoyya dengan Little Snitch dan LuLu, fakta demi fakta, dari halaman masing-masing produk.",
+      description: "Perbandingan command line Zoyya dengan Little Snitch dan LuLu, fakta demi fakta, dari halaman masing-masing produk.",
     },
   },
   security: {
@@ -64,8 +64,8 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
       description: "Install the Zoyya command line on Linux from a deb or rpm package, for amd64 or arm64, or build it from source. macOS, Windows and the apps: Coming soon.",
     },
     id: {
-      title: "Dapatkan Zoyya: firewall per program dari baris perintah",
-      description: "Pasang baris perintah Zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64, atau bangun dari kode sumber. macOS, Windows, dan aplikasinya: Segera hadir.",
+      title: "Dapatkan Zoyya: firewall per program dari command line",
+      description: "Pasang command line Zoyya di Linux dari paket deb atau rpm, untuk amd64 atau arm64, atau bangun dari kode sumber. macOS, Windows, dan aplikasinya: Segera hadir.",
     },
   },
 }

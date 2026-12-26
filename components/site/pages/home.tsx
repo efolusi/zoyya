@@ -53,7 +53,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             <p className="t-lead enter">
               {t(
                 "Zoyya sees which program talks to which host and writes each connection down. From the command line, on your own Linux computer. Rules in one file you can read decide each connection. Asking you: Coming soon.",
-                "Zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari baris perintah, di komputer Linux Anda sendiri. Aturan dalam satu file yang bisa Anda baca memutuskan setiap sambungan. Bertanya kepada Anda: Segera hadir.",
+                "Zoyya melihat program mana yang berbicara dengan host mana dan mencatat setiap sambungannya. Dari command line, di komputer Linux Anda sendiri. Aturan dalam satu file yang bisa Anda baca memutuskan setiap sambungan. Bertanya kepada Anda: Segera hadir.",
               )}
             </p>
             <div className="actions enter">
@@ -497,7 +497,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec" id="commands">
         <div className="wrap grid split">
           <div className="copy-col">
-            <h2 className="t-h2">{t("The Zoyya command line speaks to people and to agents", "Baris perintah Zoyya berbicara kepada manusia dan agen")}</h2>
+            <h2 className="t-h2">{t("The Zoyya command line speaks to people and to agents", "Command line Zoyya berbicara kepada manusia dan agen")}</h2>
             <p className="t-lead">
               {t(
                 "One grammar, zoyya NOUN VERB. Plain text at a terminal, one JSON envelope when piped, so an agent reads the same facts you do.",
@@ -539,7 +539,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             <p className="t-lead">
               {t(
                 "The command line and its service are free and open source. The apps and the cloud are the paid plan, on the same engine: Coming soon.",
-                "Baris perintah dan layanannya gratis dan bersumber terbuka. Aplikasi dan cloud adalah paket berbayar, di atas mesin yang sama: Segera hadir.",
+                "Command line dan layanannya gratis dan bersumber terbuka. Aplikasi dan cloud adalah paket berbayar, di atas mesin yang sama: Segera hadir.",
               )}
             </p>
           </div>
@@ -549,7 +549,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 [
                   [
                     "terminal",
-                    ["Command line and zoyyad", "Baris perintah dan zoyyad"],
+                    ["Command line and zoyyad", "Command line dan zoyyad"],
                     [
                       "The service that sees and records, and the commands that talk to it. Free under AGPL-3.0.",
                       "Layanan yang melihat dan mencatat, dan perintah yang berbicara dengannya. Gratis di bawah AGPL-3.0.",
@@ -601,7 +601,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 name="suite"
                 label={t(
                   "zoyyad at the centre, linked to a laptop with the command line, a Mac, an iPhone, an iPad and the cloud. The command line and zoyyad are available; the apps and Zoyya Cloud: Coming soon.",
-                  "zoyyad di tengah, terhubung ke laptop dengan baris perintah, Mac, iPhone, iPad, dan cloud. Baris perintah dan zoyyad tersedia; aplikasi dan Zoyya Cloud: Segera hadir.",
+                  "zoyyad di tengah, terhubung ke laptop dengan command line, Mac, iPhone, iPad, dan cloud. Command line dan zoyyad tersedia; aplikasi dan Zoyya Cloud: Segera hadir.",
                 )}
               />
             </div>
@@ -624,7 +624,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <p>
                 {t(
                   "The command line and zoyyad are free and open source under AGPL-3.0, for any purpose, at home or at work. The apps and Zoyya Cloud are the paid plan: Coming soon.",
-                  "Baris perintah dan zoyyad gratis dan bersumber terbuka di bawah AGPL-3.0, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan Zoyya Cloud adalah paket berbayar: Segera hadir.",
+                  "Command line dan zoyyad gratis dan bersumber terbuka di bawah AGPL-3.0, untuk tujuan apa pun, di rumah atau di kantor. Aplikasi dan Zoyya Cloud adalah paket berbayar: Segera hadir.",
                 )}
               </p>
             </details>
@@ -691,7 +691,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec sunken" id="start">
         <div className="wrap grid close-grid">
           <div className="close-copy">
-            <h2 className="t-h2">{t("Get the Zoyya command line", "Dapatkan baris perintah Zoyya")}</h2>
+            <h2 className="t-h2">{t("Get the Zoyya command line", "Dapatkan command line Zoyya")}</h2>
             <p className="t-lead">
               {t(
                 "Install it on Linux today from a deb or rpm package. Homebrew and Windows: Coming soon.",
@@ -723,7 +723,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 name="download"
                 label={t(
                   "A laptop and the Zoyya package beside it, with the path from the package into the laptop: the command line, installed from its package.",
-                  "Laptop dan paket Zoyya di sampingnya, dengan jalur dari paket ke laptop: baris perintah, dipasang dari paketnya.",
+                  "Laptop dan paket Zoyya di sampingnya, dengan jalur dari paket ke laptop: command line, dipasang dari paketnya.",
                 )}
               />
             </div>
