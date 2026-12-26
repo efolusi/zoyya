@@ -46,6 +46,24 @@ const menuState = (tab: Tab) =>
     return { expanded: b.getAttribute("aria-expanded"), hidden: document.getElementById("mnav").hidden, onButton: document.activeElement === b }
   })()`)
 
+// The head script sets data-theme before the first paint, but the theme button's name and icon come from React
+// state that starts light and takes the real theme in an effect after hydration. Waits until every theme button
+// names the switch away from the tab's theme, or fails with what it saw.
+async function hydratedTheme(tab: Tab, lang: "en" | "id", theme: "light" | "dark") {
+  const want = theme === "dark" ? (lang === "en" ? "Switch to light theme" : "Ganti ke tema terang") : lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap"
+  const seen = await tab.ev<string>(`new Promise((done) => {
+    const t = Date.now()
+    const names = () => [...document.querySelectorAll(".theme-btn")].map((b) => b.getAttribute("aria-label"))
+    ;(function wait() {
+      const n = names()
+      if (n.length && n.every((x) => x === ${JSON.stringify(want)})) done("")
+      else if (Date.now() - t > 5000) done(n.join(" | ") || "no theme button")
+      else setTimeout(wait, 20)
+    })()
+  })`)
+  if (seen) throw new Error(`${theme} ${lang}: after 5 s the theme button is still named ${seen}, not ${want}`)
+}
+
 const settle = (tab: Tab) => tab.ev("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))")
 
 // The theme button that is on screen: its icon and its name.
@@ -64,6 +82,7 @@ describe("header: current page in the nav", () => {
           const path = pathOf(lang, page)
           const tab = await chrome.open(SITE + path, { width: 1440, theme })
           try {
+            await hydratedTheme(tab, lang, theme)
             const r = await tab.ev<{ n: number; bg: string; bar: string; shadow: string; deco: string; border: string; radius: string; color: string; primary: string } | null>(`(() => {
               const cur = document.querySelectorAll(".nav-links a[aria-current=page]")
               const a = cur[0]
@@ -102,6 +121,7 @@ describe("header: theme control", () => {
         const path = pathOf(lang, "home")
         const tab = await chrome.open(SITE + path, { width: 1440, theme })
         try {
+          await hydratedTheme(tab, lang, theme)
           type T = { name: string; tip: string; icon: string } | null
           const before = await tab.ev<T>(THEME)
           if (!before) {
@@ -161,6 +181,7 @@ describe("header: phone menu", () => {
           const path = pathOf(lang, "home")
           const tab = await chrome.open(SITE + path, { width: 390, theme })
           try {
+            await hydratedTheme(tab, lang, theme)
             const at = `${path} ${theme} ${by}`
             if (by === "keyboard") {
               // Tab from the top of the page to the menu button; the menu stays closed on the way
@@ -210,6 +231,7 @@ describe("header: phone menu", () => {
         const path = pathOf(lang, "home")
         const tab = await chrome.open(SITE + path, { width: 390, theme })
         try {
+          await hydratedTheme(tab, lang, theme)
           const at = `${path} ${theme}`
           await tab.ev(`document.getElementById("menu").focus({ focusVisible: true })`)
           await press(tab, "Enter")
@@ -247,6 +269,7 @@ describe("header: phone menu", () => {
         const path = pathOf(lang, "home")
         const tab = await chrome.open(SITE + path, { width: 390, theme })
         try {
+          await hydratedTheme(tab, lang, theme)
           type B = { name: string; expanded: string; icon: string }
           const want = (open: boolean) => ({ name: NAMES[lang][open ? 1 : 0], expanded: String(open), icon: open ? "x" : "menu" })
           const steps: [string, boolean][] = [["closed", false], ["open", true], ["closed again", false]]
@@ -272,6 +295,7 @@ describe("header: phone menu", () => {
         const path = pathOf(lang, "home")
         const tab = await chrome.open(SITE + path, { width: 1440, theme })
         try {
+          await hydratedTheme(tab, lang, theme)
           const shown = await tab.ev<boolean>(`!!document.getElementById("menu").getClientRects().length`)
           if (shown) bad.push(`${path} ${theme}: the menu button shows at 1440`)
         } finally {
@@ -315,6 +339,7 @@ describe("header standard: nav", () => {
           const path = pathOf(lang, "pricing")
           const tab = await chrome.open(SITE + path, { width, theme })
           try {
+            await hydratedTheme(tab, lang, theme)
             await openMenu(tab, width)
             const links = await tab.ev<{ text: string; path: string; ok: boolean }[] | null>(NAV)
             const at = `${path} ${theme} ${width}`
@@ -370,6 +395,7 @@ describe("header standard: tools and boxes", () => {
           const path = pathOf(lang, "home")
           const tab = await chrome.open(SITE + path, { width, theme })
           try {
+            await hydratedTheme(tab, lang, theme)
             await openMenu(tab, width)
             const tools = await tab.ev<Tool[] | null>(TOOLS)
             const at = `${path} ${theme} ${width}`
@@ -417,6 +443,7 @@ describe("header standard: phone menu rows", () => {
         const path = pathOf(lang, "compare")
         const tab = await chrome.open(SITE + path, { width: 390, theme })
         try {
+          await hydratedTheme(tab, lang, theme)
           await openMenu(tab, 390)
           type Row = { text: string; h: number; icon: boolean; bg: string; divider: string; current: boolean; weight: number }
           const r = await tab.ev<{ order: string[]; small: string[]; rows: Row[] }>(`(() => {
@@ -454,6 +481,7 @@ describe("header standard: opaque ground", () => {
           const path = pathOf(lang, "home")
           const tab = await chrome.open(SITE + path, { width, theme })
           try {
+            await hydratedTheme(tab, lang, theme)
             const r = await tab.ev<{ grounds: string[]; page: string; inside: boolean[] }>(`(() => {
               // a dark block placed under the header's box, as a dark section scrolled under it would be
               const header = document.querySelector(".site-header")
@@ -490,6 +518,7 @@ describe("header standard: the fold at 860 px", () => {
         for (const width of [860, 859]) {
           const tab = await chrome.open(SITE + pathOf(lang, "home"), { width, theme })
           try {
+            await hydratedTheme(tab, lang, theme)
             const r = await tab.ev<{ menu: boolean; links: boolean; tools: boolean; sideways: boolean; problems: string[] }>(`(() => {
               const vis = (e) => !!e && e.getClientRects().length > 0
               const out = { menu: vis(document.getElementById("menu")), links: vis(document.querySelector(".nav-links")), tools: vis(document.querySelector(".head-actions > .head-tools")), sideways: document.documentElement.scrollWidth > innerWidth, problems: [] }

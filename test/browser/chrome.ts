@@ -117,9 +117,10 @@ export class Chrome {
     await tab.send("Page.navigate", { url })
     await loaded
     await tab.ev("document.fonts.ready.then(() => 1)")
-    // the theme comes from an effect after hydration (ThemeProvider starts light): wait for it, or a dark tab reads
-    // the first, light render
-    await tab.ev(`new Promise((r) => { const t = Date.now(); (function wait() { if (document.documentElement.dataset.theme || Date.now() - t > 5000) r(1); else setTimeout(wait, 20) })() })`)
+    // the head script (lib/theme.ts) sets data-theme from the emulated scheme before the page paints: check the
+    // tab got the theme it asked for. React's own theme state comes later, after hydration (see header.e2e.ts).
+    const got = await tab.ev<string | null>("document.documentElement.dataset.theme ?? null")
+    if (got !== view.theme) throw new Error(`${url}: asked for the ${view.theme} theme, the page has data-theme=${got}`)
     return tab
   }
 
