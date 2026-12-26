@@ -24,6 +24,8 @@
   --accent-contrast: var(--brand-100);
   --accent-edge: var(--olive-800);
   --accent-subtle: var(--olive-100);
+  /* a row line on the accent tint, as plain to the eye as --border-default on a card (contrast about 1.2) */
+  --rule-on-tint: var(--olive-200);
   --accent-subtle-fg: var(--olive-800);
   --text-link: var(--olive-700);
   --stage: var(--olive-50);
@@ -44,6 +46,9 @@
   --code-dim: #8f8778;
   --sec: 128px;
   --head-gap: 48px;
+  /* the space from the last line of a text to a chip under it: Meridian's chip row after its content
+     (.ef-paycard__chip-row) */
+  --text-chip-gap: var(--space-4);
   --card-pad: 32px;
   /* the names the moments read (public/assets/moments) */
   --p-bg: var(--surface-page);
@@ -62,6 +67,7 @@
   --accent-contrast: #1e1a14;
   --accent-edge: var(--olive-300);
   --accent-subtle: #2b2e17;
+  --rule-on-tint: var(--olive-800);
   --accent-subtle-fg: var(--olive-200);
   --text-link: var(--olive-300);
   --stage: #22231a;
@@ -88,6 +94,7 @@
     --accent-contrast: #1e1a14;
     --accent-edge: var(--olive-300);
     --accent-subtle: #2b2e17;
+    --rule-on-tint: var(--olive-800);
     --accent-subtle-fg: var(--olive-200);
     --text-link: var(--olive-300);
     --stage: #22231a;
@@ -561,6 +568,39 @@ h2 + .t-lead,
   width: var(--tap-min);
   padding: 0;
 }
+/* a tool's name as its tooltip, under it, on hover and on keyboard focus (a native title shows on neither touch
+   nor focus) */
+.head-tools .tool[data-tip] {
+  position: relative;
+}
+.head-tools .tool[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 30;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--text-primary);
+  color: var(--surface-page);
+  font: var(--weight-medium) var(--text-xs) / 1.4 var(--font-sans);
+  letter-spacing: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-enter), visibility var(--dur-fast);
+}
+.head-tools .tool[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  .head-tools .tool[data-tip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
 @media (hover: hover) {
   .head-tools .tool:hover {
     background: var(--surface-sunken);
@@ -572,7 +612,8 @@ h2 + .t-lead,
   color: var(--text-primary);
 }
 @media (prefers-reduced-motion: reduce) {
-  .head-tools .tool {
+  .head-tools .tool,
+  .head-tools .tool[data-tip]::after {
     transition: none;
   }
 }
@@ -798,8 +839,14 @@ h2 + .t-lead,
 }
 
 /* inner pages: shared parts */
-.ph-copy .badges {
-  margin-top: 24px;
+/* A chip under a text stands --text-chip-gap below the letters of its last line: the text's last line drops
+   its half-leading (text-box), so the margin is the whole gap (owner, 2026-12-26: a chip almost touched its
+   text). */
+:is(.t-lead, .cell-text):has(+ .badges) {
+  text-box: trim-end text;
+}
+:is(.t-lead, .cell-text) + .badges {
+  margin-top: var(--text-chip-gap);
 }
 .badges {
   display: flex;
@@ -1455,41 +1502,42 @@ h2 + .t-lead,
   color: var(--text-muted);
   font-size: var(--text-md);
 }
+/* the heading and its lead stand above their list, at its left edge, as above the questions (owner,
+   2026-12-26) */
 .when,
-.need {
+.need,
+.limits {
   align-items: start;
 }
 .lic,
-.limits,
 .docs-split {
   align-items: center;
 }
-/* the heading stands above the three cards */
-.when-copy {
+.when-copy,
+.limits-copy,
+.need-copy {
   grid-column: 1 / -1;
   max-width: 792px;
 }
-.when-list {
+.when-list,
+.limits-list,
+.need-list {
   grid-column: 1 / -1;
   margin-top: var(--head-gap);
 }
 .lic-copy,
-.limits-copy,
-.need-copy,
 .docs-copy {
   grid-column: 1 / span 5;
+}
+.lic-vis,
+.docs-vis {
+  grid-column: 7 / span 6;
 }
 .ask-note {
   margin-top: 20px;
 }
 .lic-copy .actions {
   margin-top: 32px;
-}
-.lic-vis,
-.limits-list,
-.need-list,
-.docs-vis {
-  grid-column: 7 / span 6;
 }
 .lic-card {
   display: grid;
@@ -1504,19 +1552,25 @@ h2 + .t-lead,
 .cmp th {
   width: 26%;
 }
+/* the row lines run through the Zoyya column at the same width and height, in a colour that reads on its tint */
 .cmp .z {
   background: var(--accent-subtle);
+  border-bottom-color: var(--rule-on-tint);
 }
 .cmp thead .z {
   background: var(--olive-200);
   color: var(--olive-800);
+  border-bottom-color: var(--olive-300);
+}
+.cmp .cell-text code {
+  font: 500 var(--text-sm) / 1.5 var(--font-mono);
+  color: var(--text-primary);
+  background: none;
+  padding: 0;
 }
 .cmp .yes {
   color: var(--accent-subtle-fg);
   font-weight: 600;
-}
-.cmp td .badge {
-  margin-top: 8px;
 }
 .src {
   margin-top: 24px;

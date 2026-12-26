@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Art } from "../art"
 import { tr } from "../chrome"
 import { I } from "../icon"
@@ -6,10 +7,13 @@ import type { Lang } from "@/lib/site/i18n"
 
 export function ComparePage({ lang }: { lang: Lang }) {
   const t = tr(lang)
-  const soon = (text?: string) => (
+  // a cell's text, and under it the chip that names what is Coming soon
+  const soon = (text: ReactNode, chip: string) => (
     <>
-      <br />
-      <Soon lang={lang} text={text} />
+      <p className="cell-text">{text}</p>
+      <div className="badges">
+        <Soon lang={lang} text={chip} />
+      </div>
     </>
   )
   return (
@@ -48,7 +52,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="col">{t("Fact", "Fakta")}</th>
                   <th scope="col" className="z">
-                    zoyya
+                    Zoyya
                   </th>
                   <th scope="col">Little Snitch</th>
                   <th scope="col">LuLu</th>
@@ -69,8 +73,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("Systems", "Sistem")}</th>
                   <td className="z">
-                    Linux
-                    {soon(t(`macOS, Windows: ${SOON.en}`, `macOS, Windows: ${SOON.id}`))}
+                    {soon("Linux", t(`macOS, Windows: ${SOON.en}`, `macOS, Windows: ${SOON.id}`))}
                   </td>
                   <td>macOS; Linux</td>
                   <td>{t("macOS 10.15 and later", "macOS 10.15 dan yang lebih baru")}</td>
@@ -78,8 +81,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("Traffic", "Lalu lintas")}</th>
                   <td className="z">
-                    {t("Outgoing", "Keluar")}
-                    {soon(t(`Rules by direction: ${SOON.en}`, `Aturan per arah: ${SOON.id}`))}
+                    {soon(t("Outgoing", "Keluar"), t(`Rules by direction: ${SOON.en}`, `Aturan per arah: ${SOON.id}`))}
                   </td>
                   <td>{t("Outgoing and incoming", "Keluar dan masuk")}</td>
                   <td>{t("Outgoing", "Keluar")}</td>
@@ -87,8 +89,10 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("Blocking", "Pemblokiran")}</th>
                   <td className="z">
-                    {t("Allows or denies each connection by your rules", "Mengizinkan atau menolak setiap sambungan lewat aturan Anda")}
-                    {soon(t(`Asking you: ${SOON.en}`, `Bertanya kepada Anda: ${SOON.id}`))}
+                    {soon(
+                      t("Allows or denies each connection by your rules", "Mengizinkan atau menolak setiap sambungan lewat aturan Anda"),
+                      t(`Asking you: ${SOON.en}`, `Bertanya kepada Anda: ${SOON.id}`),
+                    )}
                   </td>
                   <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
                   <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
@@ -96,7 +100,7 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("Way to use it", "Cara memakainya")}</th>
                   <td className="z">
-                    {t("A command line and a service; apps", "Baris perintah dan layanan; aplikasi")} <Soon lang={lang} />
+                    {soon(t("A command line and a service", "Baris perintah dan layanan"), t(`Apps: ${SOON.en}`, `Aplikasi: ${SOON.id}`))}
                   </td>
                   <td>{t("An app with windows; a command line tool", "Aplikasi berjendela; alat baris perintah")}</td>
                   <td>{t("An app with windows", "Aplikasi berjendela")}</td>
@@ -120,10 +124,12 @@ export function ComparePage({ lang }: { lang: Lang }) {
                 <tr>
                   <th scope="row">{t("A command with named hosts only", "Perintah yang hanya ke host tertentu")}</th>
                   <td className="z" data-soon-block="">
-                    <span data-cmd="run" data-state="soon">
-                      zoyya run --allow
-                    </span>
-                    {soon()}
+                    {soon(
+                      <code data-cmd="run" data-state="soon">
+                        zoyya run --allow
+                      </code>,
+                      t(`zoyya run: ${SOON.en}`, `zoyya run: ${SOON.id}`),
+                    )}
                   </td>
                   <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
                   <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>

@@ -96,13 +96,13 @@ describe("the site's stylesheets", () => {
   })
 
   it("place the section headings by the design-system audit of 2026-12-26", () => {
-    // A: the heading stands above its list on the FAQ and on compare #when, as above every other list
+    // A: the heading stands above its list on the FAQ, compare #when, download #needs and security #limits (owner,
+    // 2026-12-26), as above every other list
     expect(rule(".faq-intro")).toContain("grid-column: 1 / -1")
     expect(rule(".faq-list")).toContain("grid-column: 1 / span 7")
-    expect(rule(".when-copy")).toContain("grid-column: 1 / -1")
-    expect(rule(".when-list")).toContain("grid-column: 1 / -1")
+    for (const sel of [".when-copy", ".when-list", ".need-copy", ".need-list", ".limits-copy", ".limits-list"]) expect(rulesFor(sel), sel).toContain("grid-column: 1 / -1")
     // B: text shorter than its picture stands at the picture's middle
-    for (const sel of [".split", ".agents .grid", ".lic", ".limits", ".docs-split"]) expect(rulesFor(sel), sel).toContain("align-items: center")
+    for (const sel of [".split", ".agents .grid", ".lic", ".docs-split"]) expect(rulesFor(sel), sel).toContain("align-items: center")
     // F: the closing call is one head row, the actions at the right, on the row's middle
     expect(rule(".close-grid")).toContain("align-items: center")
     expect(rule(".close-actions")).toContain("justify-content: flex-end")
@@ -120,7 +120,7 @@ describe("the site's stylesheets", () => {
 
   it("draw the header tools as Meridian's SiteHeaderTools: language, theme, GitHub, primary; each boxed, 44 px", () => {
     const chrome = readFileSync("components/site/chrome.tsx", "utf8")
-    expect(chrome).toMatch(/<div className="head-tools">\s*<LangLink[^>]*\/>\s*<ThemeButton[^>]*\/>\s*<a className="tool tool-icon hide-s" href=\{REPO_URL\} aria-label="GitHub" title="GitHub">[\s\S]*?<\/a>\s*<Button[^>]*variant="primary"/)
+    expect(chrome).toMatch(/<div className="head-tools">\s*<LangLink[^>]*\/>\s*<ThemeButton[^>]*\/>\s*<a className="tool tool-icon hide-s" href=\{REPO_URL\} aria-label=\{t\("GitHub", "GitHub"\)\} data-tip=\{t\("GitHub", "GitHub"\)\}>[\s\S]*?<\/a>\s*<Button[^>]*variant="primary"/)
     const tool = rulesFor(".head-tools .tool")
     for (const v of ["height: var(--tap-min)", "border: 1px solid var(--border-strong)", "border-radius: var(--radius-md)"]) expect(tool, v).toContain(v)
     expect(rulesFor(".head-tools .tool-icon")).toContain("width: var(--tap-min)")

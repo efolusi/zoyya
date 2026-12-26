@@ -57,7 +57,7 @@ function LangLink({ lang, page, alt, header = false }: { lang: Lang; page: Page;
       hrefLang={other}
       lang={other}
       aria-label={`${name} (${other.toUpperCase()})`}
-      title={name}
+      data-tip={name}
     >
       <I name="globe" size={20} />
       <span aria-hidden="true">{other.toUpperCase()}</span>
@@ -79,11 +79,11 @@ function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
         </nav>
         <div className="head-actions">
           {/* the header tools in the order and form of Meridian's SiteHeaderTools (2.21.0): language, theme, GitHub, then
-              the primary action; each boxed and 44 px, with its name as the tooltip */}
+              the primary action; each boxed and 44 px, with its name as the tooltip on hover and on keyboard focus */}
           <div className="head-tools">
             <LangLink lang={lang} page={page} alt={alt} header />
             <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
-            <a className="tool tool-icon hide-s" href={REPO_URL} aria-label="GitHub" title="GitHub">
+            <a className="tool tool-icon hide-s" href={REPO_URL} aria-label={t("GitHub", "GitHub")} data-tip={t("GitHub", "GitHub")}>
               <I name="github" size={20} />
             </a>
             <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary tool-primary hide-s">

@@ -94,6 +94,10 @@
   display: grid;
   gap: 12px;
 }
+/* the grid's gap is part of the space between the lead and its chip */
+.docs-head .t-lead + .badges {
+  margin-top: calc(var(--text-chip-gap) - 12px);
+}
 .docs-title {
   font: 700 var(--text-4xl) / 1.15 var(--font-display);
   letter-spacing: -0.02em;
