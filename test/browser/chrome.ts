@@ -110,6 +110,8 @@ export class Chrome {
       }
       this.listeners.add(f)
     })
+    // every tab starts clean: no theme or other choice stored by an earlier tab in this profile
+    if (/^https?:/.test(url)) await this.send("Storage.clearDataForOrigin", { origin: new URL(url).origin, storageTypes: "local_storage,session_storage" })
     await tab.send("Page.navigate", { url })
     await loaded
     await tab.ev("document.fonts.ready.then(() => 1)")

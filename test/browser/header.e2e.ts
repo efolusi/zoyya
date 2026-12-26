@@ -118,8 +118,6 @@ describe("header: theme control", () => {
           if (!after || after.name === before.name || after.icon === before.icon) bad.push(`${path} ${theme}: icon or name did not swap after a click`)
           else if (after.name !== (theme === "dark" ? toDark : toLight)) bad.push(`${path} ${theme}: after a click the name is "${after.name}"`)
         } finally {
-          // the click stores the choice for the whole origin in this Chrome profile; later tabs must follow the OS again
-          await tab.ev("localStorage.clear()")
           await tab.close()
         }
       }
@@ -127,9 +125,10 @@ describe("header: theme control", () => {
   })
 })
 
-type Menu = { focused: string; ring: boolean; first: string; barTop: number; buttonOnTop: boolean; panel: number; content: number; expanded: string | null }
+type Menu = { focused: string; ring: boolean; first: string; barTop: number; buttonOnTop: boolean; below: number; overflows: boolean; expanded: string | null }
 
-// The state of the open phone menu: focus and ring, the bar, the panel height against its content.
+// The state of the open phone menu: focus and ring, the bar, and the room under the panel's last row (the
+// stated 16 px padding: the panel ends there, with no empty space and no scrolling).
 const MENU = `(() => {
   const panel = document.getElementById("mnav")
   const button = document.getElementById("menu")
@@ -138,23 +137,23 @@ const MENU = `(() => {
   const a = document.activeElement
   const b = button.getBoundingClientRect()
   const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)
-  const cs = getComputedStyle(panel)
-  const wrap = panel.firstElementChild.getBoundingClientRect().height
-  const content = wrap + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)
+  const rows = panel.firstElementChild.children
+  const last = rows[rows.length - 1].getBoundingClientRect()
+  const below = panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).borderBottomWidth) - last.bottom
   return {
     focused: a === first ? "first link" : a ? a.tagName + "." + a.className : "none",
     ring: a ? a.matches(":focus-visible") : false,
     first: first?.textContent ?? "",
     barTop: bar.getBoundingClientRect().top,
     buttonOnTop: !!hit && button.contains(hit),
-    panel: panel.getBoundingClientRect().height,
-    content,
+    below,
+    overflows: panel.scrollHeight > panel.clientHeight + 1,
     expanded: button.getAttribute("aria-expanded"),
   }
 })()`
 
 describe("header: phone menu", () => {
-  it("on open focuses the first link (ring only by keyboard), keeps the bar on top, and is as tall as its content", async () => {
+  it("on open focuses the first link (ring only by keyboard), is as tall as its content, keeps the bar on top when the page scrolls", async () => {
     const bad: string[] = []
     for (const lang of LANGS)
       for (const theme of THEMES)
@@ -182,9 +181,14 @@ describe("header: phone menu", () => {
             if (m.focused !== "first link") bad.push(`${at}: focus is on ${m.focused}, not the first link`)
             if (by === "keyboard" && !m.ring) bad.push(`${at}: no ring on the first link`)
             if (by === "pointer" && m.ring) bad.push(`${at}: a ring after a pointer open`)
-            if (Math.abs(m.barTop) > 1) bad.push(`${at}: the bar is at ${m.barTop}px, not at the top`)
-            if (!m.buttonOnTop) bad.push(`${at}: the close button is covered`)
-            if (Math.abs(m.panel - m.content) > 1) bad.push(`${at}: panel ${m.panel}px, content ${m.content}px`)
+            if (Math.abs(m.below - 16) > 1) bad.push(`${at}: ${m.below.toFixed(1)}px under the last row, not 16`)
+            if (m.overflows) bad.push(`${at}: the panel scrolls at 390 x 844`)
+            // the page scrolls while the menu is open: the bar with the close button stays at the top
+            await tab.ev("window.scrollTo(0, 1200)")
+            await settle(tab)
+            const s = await tab.ev<Menu>(MENU)
+            if (Math.abs(s.barTop) > 1) bad.push(`${at}: after a scroll the bar is at ${s.barTop}px, not at the top`)
+            if (!s.buttonOnTop) bad.push(`${at}: after a scroll the close button is covered or gone`)
             if (by === "keyboard") {
               await press(tab, "Escape")
               await settle(tab)
@@ -196,6 +200,68 @@ describe("header: phone menu", () => {
             await tab.close()
           }
         }
+    expect(bad).toEqual([])
+  })
+
+  it("closes when the focus leaves it: Tab past the last control", async () => {
+    const bad: string[] = []
+    for (const lang of LANGS)
+      for (const theme of THEMES) {
+        const path = pathOf(lang, "home")
+        const tab = await chrome.open(SITE + path, { width: 390, theme })
+        try {
+          const at = `${path} ${theme}`
+          await tab.ev(`document.getElementById("menu").focus({ focusVisible: true })`)
+          await press(tab, "Enter")
+          await settle(tab)
+          // the first link has the focus; Tab through the rest of the panel, the menu stays open
+          const count = await tab.ev<number>(`document.getElementById("mnav").querySelectorAll("a[href], button").length`)
+          for (let i = 1; i < count; i++) {
+            await press(tab, "Tab")
+            const st = await menuState(tab)
+            if (st.expanded !== "true" || st.hidden) bad.push(`${at}: the menu closed after Tab ${i}, inside the panel`)
+          }
+          await press(tab, "Tab")
+          await settle(tab)
+          const st = await menuState(tab)
+          const inside = await tab.ev<boolean>(`document.getElementById("mnav").contains(document.activeElement)`)
+          if (inside) bad.push(`${at}: the last Tab stayed in the panel`)
+          if (st.expanded !== "false" || !st.hidden) bad.push(`${at}: the menu stayed open when the focus left it`)
+        } finally {
+          await tab.close()
+        }
+      }
+    expect(bad).toEqual([])
+  })
+
+  it("the button shows the menu icon when closed and an X when open, with its name and aria-expanded", async () => {
+    const bad: string[] = []
+    const NAMES = { en: ["Open menu", "Close menu"], id: ["Buka menu", "Tutup menu"] }
+    const READ = `(() => {
+      const b = document.getElementById("menu")
+      const d = [...b.querySelectorAll("path")].map((p) => p.getAttribute("d")).join(" ")
+      return { name: b.getAttribute("aria-label"), expanded: b.getAttribute("aria-expanded"), icon: d.includes("M18 6 6 18") ? "x" : d.includes("M4 12h16") ? "menu" : d }
+    })()`
+    for (const lang of LANGS)
+      for (const theme of THEMES) {
+        const path = pathOf(lang, "home")
+        const tab = await chrome.open(SITE + path, { width: 390, theme })
+        try {
+          type B = { name: string; expanded: string; icon: string }
+          const want = (open: boolean) => ({ name: NAMES[lang][open ? 1 : 0], expanded: String(open), icon: open ? "x" : "menu" })
+          const steps: [string, boolean][] = [["closed", false], ["open", true], ["closed again", false]]
+          for (const [step, open] of steps) {
+            if (step !== "closed") {
+              await click(tab, "#menu")
+              await settle(tab)
+            }
+            const b = await tab.ev<B>(READ)
+            if (JSON.stringify(b) !== JSON.stringify(want(open))) bad.push(`${path} ${theme} ${step}: ${JSON.stringify(b)}`)
+          }
+        } finally {
+          await tab.close()
+        }
+      }
     expect(bad).toEqual([])
   })
 
