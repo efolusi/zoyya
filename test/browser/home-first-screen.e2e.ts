@@ -101,3 +101,26 @@ describe("the header", () => {
           }
   })
 })
+
+// Seen 2026-12-26 at 390: the closing call kept its two columns, the terminal was about 145 px wide and its Copy
+// button covered its title. On a phone the terminal and the picture each take the whole width, one above the other.
+describe("the closing call on a phone", () => {
+  it("stacks the terminal above the picture, each as wide as the section", async () => {
+    for (const lang of LANGS) {
+      const tab = await chrome.open(SITE + pathOf(lang, "home"), { width: 390, theme: "light" })
+      try {
+        const r = await tab.ev<{ vis: number; win: number; pic: number; below: boolean }>(`(() => {
+          const v = document.querySelector('#start .close-vis').getBoundingClientRect();
+          const w = document.querySelector('#start .close-vis .win').getBoundingClientRect();
+          const p = document.querySelector('#start .close-vis .pic').getBoundingClientRect();
+          return { vis: Math.round(v.width), win: Math.round(w.width), pic: Math.round(p.width), below: p.top >= w.bottom };
+        })()`)
+        expect(r.win, `${lang}: terminal width`).toBe(r.vis)
+        expect(r.pic, `${lang}: picture width`).toBe(r.vis)
+        expect(r.below, `${lang}: picture below the terminal`).toBe(true)
+      } finally {
+        await tab.close()
+      }
+    }
+  })
+})

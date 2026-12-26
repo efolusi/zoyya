@@ -76,8 +76,9 @@ try {
   const table = {
     repository: pin.repository,
     commit: pin.commit,
-    globalFlags: schema.global_flags,
-    commands: schema.commands.map((c) => ({ command: c.command, flags: c.flags, tier: c.tier, release: c.release })),
+    // since v0.4.0 the schema is the full catalogue: a command has a `path` that starts with `zoyya`, a flag is an object
+    globalFlags: schema.global_flags.map((f) => f.name),
+    commands: schema.commands.map((c) => ({ command: c.path.replace(/^zoyya /, ""), flags: c.flags.map((f) => f.name), tier: c.tier, release: c.release })),
     built,
     exits,
     ruleKeys: ["mode", ...ruleKeys],

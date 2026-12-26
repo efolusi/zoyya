@@ -34,15 +34,19 @@ export type HelpLine = { kind: "head" | "text"; text: string }
 /**
  * The help of `zoyya --help`, as the home page shows it: the real lines, regrouped so that "Start here"
  * holds only the commands that are built and the others of that list come under the Coming soon heading,
- * and the group "zoyya's own" is split the same way: a line whose noun has a built command stays under its
- * heading, the rest come under "zoyya's own, Coming soon". A heading with no line under it is left out. The
+ * and the group "Zoyya's own" is split the same way: a line whose noun has a built command stays under its
+ * heading, the rest come under "Zoyya's own, Coming soon". A heading with no line under it is left out. The
  * headings are the site's words (`soon` is the label in the language of the page); every other line is a
  * line of the real help.
  */
 export function homeHelp(soon: string): HelpLine[] {
   const lines = CLI.help.split("\n")
   const out: HelpLine[] = []
-  const at = (title: string) => lines.indexOf(title)
+  const at = (title: string) => {
+    const n = lines.indexOf(title)
+    if (n === -1) throw new Error(`the help of the pinned command line has no line "${title}"`)
+    return n
+  }
   const group = (title: string) => {
     const start = at(title) + 1
     const end = lines.findIndex((line, i) => i >= start && line.trim() === "")
@@ -54,8 +58,8 @@ export function homeHelp(soon: string): HelpLine[] {
   const start = group("Start here:")
   const ready = start.filter((line) => isBuilt(commandOf(line.trim()) ?? ""))
   out.push(...block("Start here:", ready), ...block(`${soon}:`, start.filter((line) => !ready.includes(line))))
-  const own = group("zoyya's own:")
+  const own = group("Zoyya's own:")
   const nounBuilt = (line: string) => CLI.built.some((b) => b.split(" ")[0] === line.trim().split(/\s+/)[0])
-  out.push(text(""), ...block("zoyya's own:", own.filter(nounBuilt)), ...block(`zoyya's own, ${soon}:`, own.filter((l) => !nounBuilt(l))))
+  out.push(text(""), ...block("Zoyya's own:", own.filter(nounBuilt)), ...block(`Zoyya's own, ${soon}:`, own.filter((l) => !nounBuilt(l))))
   return out
 }
