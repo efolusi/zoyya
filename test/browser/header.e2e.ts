@@ -32,10 +32,19 @@ async function click(tab: Tab, selector: string) {
   for (const type of ["mousePressed", "mouseReleased"]) await tab.send("Input.dispatchMouseEvent", { type, x: at.x, y: at.y, button: "left", clickCount: 1 })
 }
 
-async function pressEnter(tab: Tab) {
-  await tab.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" })
-  await tab.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 })
+// A key as a person presses it: keyDown with its text, then keyUp.
+const KEYS = { Enter: { code: "Enter", vk: 13, text: "\r" }, Tab: { code: "Tab", vk: 9, text: "" }, Escape: { code: "Escape", vk: 27, text: "" } }
+async function press(tab: Tab, key: keyof typeof KEYS) {
+  const k = KEYS[key]
+  await tab.send("Input.dispatchKeyEvent", { type: "keyDown", key, code: k.code, windowsVirtualKeyCode: k.vk, ...(k.text ? { text: k.text } : {}) })
+  await tab.send("Input.dispatchKeyEvent", { type: "keyUp", key, code: k.code, windowsVirtualKeyCode: k.vk })
 }
+
+const menuState = (tab: Tab) =>
+  tab.ev<{ expanded: string | null; hidden: boolean; onButton: boolean }>(`(() => {
+    const b = document.getElementById("menu")
+    return { expanded: b.getAttribute("aria-expanded"), hidden: document.getElementById("mnav").hidden, onButton: document.activeElement === b }
+  })()`)
 
 const settle = (tab: Tab) => tab.ev("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))")
 
@@ -112,17 +121,22 @@ describe("header: phone menu", () => {
           const path = pathOf(lang, "home")
           const tab = await chrome.open(SITE + path, { width: 390, theme })
           try {
-            await tab.ev("window.scrollTo(0, 600)")
+            const at = `${path} ${theme} ${by}`
             if (by === "keyboard") {
-              await tab.ev(`document.getElementById("menu").focus({ focusVisible: true })`)
-              await pressEnter(tab)
+              // Tab from the top of the page to the menu button; the menu stays closed on the way
+              let st = await menuState(tab)
+              for (let i = 0; i < 12 && !st.onButton; i++) {
+                await press(tab, "Tab")
+                st = await menuState(tab)
+                if (st.expanded !== "false" || !st.hidden) bad.push(`${at}: the menu is open after Tab ${i + 1}`)
+              }
+              if (!st.onButton) bad.push(`${at}: Tab never reached the menu button`)
+              await press(tab, "Enter")
             } else {
-              await tab.ev("window.scrollTo(0, 0)")
               await click(tab, "#menu")
             }
             await settle(tab)
             const m = await tab.ev<Menu>(MENU)
-            const at = `${path} ${theme} ${by}`
             if (m.expanded !== "true") bad.push(`${at}: the menu did not open`)
             if (m.focused !== "first link") bad.push(`${at}: focus is on ${m.focused}, not the first link`)
             if (by === "keyboard" && !m.ring) bad.push(`${at}: no ring on the first link`)
@@ -130,6 +144,13 @@ describe("header: phone menu", () => {
             if (Math.abs(m.barTop) > 1) bad.push(`${at}: the bar is at ${m.barTop}px, not at the top`)
             if (!m.buttonOnTop) bad.push(`${at}: the close button is covered`)
             if (Math.abs(m.panel - m.content) > 1) bad.push(`${at}: panel ${m.panel}px, content ${m.content}px`)
+            if (by === "keyboard") {
+              await press(tab, "Escape")
+              await settle(tab)
+              const st = await menuState(tab)
+              if (st.expanded !== "false" || !st.hidden) bad.push(`${at}: Escape did not close the menu`)
+              if (!st.onButton) bad.push(`${at}: after Escape the focus is not on the menu button`)
+            }
           } finally {
             await tab.close()
           }
@@ -346,6 +367,44 @@ describe("header standard: opaque ground", () => {
             if (r.inside.includes(false)) bad.push(`${at}: the dark block shows through at ${r.inside.map((v, i) => (v ? "" : i)).join(" ")}`)
             if (new Set(r.grounds).size !== 1) bad.push(`${at}: grounds differ ${r.grounds.join(" | ")}`)
             if (r.grounds[0] !== r.page) bad.push(`${at}: ground ${r.grounds[0]}, not --surface-page ${r.page}`)
+          } finally {
+            await tab.close()
+          }
+        }
+    expect(bad).toEqual([])
+  })
+})
+
+describe("header standard: the fold at 860 px", () => {
+  it("at 860 the open bar fits one row with the standard's gaps, nothing overflows or wraps; at 859 it has folded", async () => {
+    const bad: string[] = []
+    for (const lang of LANGS)
+      for (const theme of THEMES)
+        for (const width of [860, 859]) {
+          const tab = await chrome.open(SITE + pathOf(lang, "home"), { width, theme })
+          try {
+            const r = await tab.ev<{ menu: boolean; links: boolean; tools: boolean; sideways: boolean; problems: string[] }>(`(() => {
+              const vis = (e) => !!e && e.getClientRects().length > 0
+              const out = { menu: vis(document.getElementById("menu")), links: vis(document.querySelector(".nav-links")), tools: vis(document.querySelector(".head-actions > .head-tools")), sideways: document.documentElement.scrollWidth > innerWidth, problems: [] }
+              if (!out.links) return out
+              const bar = document.querySelector(".site-header .bar").getBoundingClientRect()
+              const links = [...document.querySelectorAll(".nav-links a")], tools = [...document.querySelectorAll(".head-actions > .head-tools > *")]
+              const parts = [document.querySelector(".site-header .logo"), ...links, ...tools]
+              const r = parts.map((e) => e.getBoundingClientRect())
+              for (let i = 1; i < r.length; i++) if (r[i].left < r[i - 1].right - 0.5) out.problems.push(parts[i].textContent.trim() + " overlaps the part before it")
+              parts.forEach((e, i) => { if (r[i].top < bar.top - 0.5 || r[i].bottom > bar.bottom + 0.5 || r[i].right > bar.right + 0.5) out.problems.push(e.textContent.trim() + " leaves the bar") })
+              links.forEach((a) => { if (a.scrollWidth > a.clientWidth + 0.5 || a.getBoundingClientRect().height > 46) out.problems.push(a.textContent.trim() + " overflows or wraps") })
+              const gap = (els) => els.slice(1).map((e, i) => e.getBoundingClientRect().left - els[i].getBoundingClientRect().right)
+              gap(links).forEach((g) => { if (Math.abs(g - 4) > 1) out.problems.push("nav gap " + g.toFixed(1)) })
+              gap(tools).forEach((g) => { if (Math.abs(g - 8) > 1) out.problems.push("tool gap " + g.toFixed(1)) })
+              return out
+            })()`)
+            const at = `${lang} ${theme} ${width}`
+            const full = width >= 860
+            if (r.menu === full) bad.push(`${at}: the menu button ${r.menu ? "shows" : "is hidden"}`)
+            if (r.links !== full || r.tools !== full) bad.push(`${at}: links ${r.links}, tools ${r.tools}`)
+            if (r.sideways) bad.push(`${at}: the page scrolls sideways`)
+            for (const p of r.problems) bad.push(`${at}: ${p}`)
           } finally {
             await tab.close()
           }
