@@ -369,6 +369,19 @@ describe("a header tool's name (WCAG 1.4.13)", () => {
     for (const theme of THEMES)
       it(`${lang} ${theme}: shows on hover, stays while the pointer moves onto it, closes on Escape without moving the focus`, async () => {
         const tab = await chrome.open(SITE + pathOf(lang, "home"), { width: 1440, theme })
+        // CI's headless Chrome on Linux reports no hover-capable pointer, so (hover: hover) never matches there:
+        // emulate a mouse, as on the desktop the rule is for
+        await tab.send("Emulation.setEmulatedMedia", {
+          features: [
+            { name: "prefers-color-scheme", value: theme },
+            { name: "prefers-reduced-motion", value: "reduce" },
+            { name: "hover", value: "hover" },
+            { name: "any-hover", value: "hover" },
+            { name: "pointer", value: "fine" },
+            { name: "any-pointer", value: "fine" },
+          ],
+        })
+        expect(await tab.ev("matchMedia('(hover: hover)').matches"), "the page should see a hover-capable pointer").toBe(true)
         const wait = () => new Promise((r) => setTimeout(r, 250))
         const move = (x: number, y: number) => tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y })
         const key = (type: string) => tab.send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
@@ -377,28 +390,28 @@ describe("a header tool's name (WCAG 1.4.13)", () => {
             const p = await tab.ev<{ x: number; y: number; tipX: number; tipY: number }>(centre(sel))
             await move(5, 400)
             await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: shown before hover`).toBe(false)
+            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should be hidden before hover`).toBe(false)
             await move(p.x, p.y)
             await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: not shown on hover`).toBe(true)
+            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should show on hover`).toBe(true)
             await move(p.x, p.y + 20)
             await move(p.tipX, p.tipY)
             await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: closes when the pointer moves onto it`).toBe(true)
+            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should stay while the pointer moves onto it`).toBe(true)
             await key("keyDown")
             await key("keyUp")
             await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: Escape does not close it on hover`).toBe(false)
+            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: Escape should close the name on hover`).toBe(false)
             await move(5, 400)
             await wait()
             // keyboard: focus shows it, Escape closes it and the focus stays
             await tab.ev(`document.querySelector('${sel}').focus({ focusVisible: true })`)
             await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: not shown on focus`).toBe(true)
+            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should show on keyboard focus`).toBe(true)
             await key("keyDown")
             await key("keyUp")
             await wait()
-            expect(await tab.ev(tip(sel)), `${sel}: Escape on focus`).toEqual({ shown: false, focus: true })
+            expect(await tab.ev(tip(sel)), `${sel}: Escape on focus should close the name and keep the focus`).toEqual({ shown: false, focus: true })
             await tab.ev(`document.activeElement.blur()`)
           }
         } finally {
@@ -537,4 +550,71 @@ describe("the header standard (2026-12-26)", () => {
             await tab.close()
           }
         })
+})
+
+describe("the Zoyya column's row line in pixels", () => {
+  // The line inside the column is olive: its hue within 20 degrees of --accent's (olive, about 67, so 47 to 87; the
+  // Meridian default was copper peach, hue about 31), and it reads at least as well on the tint as the plain line
+  // on a plain cell. Sampled from a screenshot, light and dark.
+  for (const theme of THEMES)
+    it(`${theme}: olive, at least the plain line's contrast`, async () => {
+      const tab = await chrome.open(SITE + pathOf("en", "compare"), { width: 1440, theme })
+      try {
+        const at = await tab.ev<{ zx: number; px: number; y: number; zg: number[]; pg: number[]; accent: number[] }>(`(() => {
+          const row = document.querySelectorAll('.cmp tbody tr')[1]; row.scrollIntoView({ block: 'center' });
+          const z = row.querySelector('.z'), p = row.children[2];
+          const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+          const rgb = (css) => { c.clearRect(0, 0, 1, 1); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3) };
+          const zr = z.getBoundingClientRect(), pr = p.getBoundingClientRect();
+          return { zx: zr.left + zr.width / 2, px: pr.left + pr.width / 2, y: zr.bottom - 0.5, zg: rgb(getComputedStyle(z).backgroundColor), pg: rgb(getComputedStyle(document.querySelector('.table-scroll')).backgroundColor), accent: rgb(getComputedStyle(document.documentElement).getPropertyValue('--accent')) };
+        })()`)
+        const { data } = await tab.send<{ data: string }>("Page.captureScreenshot", { format: "png" })
+        const [zl, pl] = await tab.ev<number[][]>(`(async () => {
+          const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+          const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
+          return [${at.zx}, ${at.px}].map((x) => [...c.getImageData(Math.round(x), Math.floor(${at.y}), 1, 1).data].slice(0, 3));
+        })()`)
+        const hue = ([r, g, b]: number[]) => {
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn
+          if (!d) return NaN
+          const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+          return (h * 60 + 360) % 360
+        }
+        const lum = (v: number[]) => { const l = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] }
+        const ratio = (a: number[], b: number[]) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+        const a = hue(at.accent), h = hue(zl)
+        expect(Math.abs(h - a), `line ${zl} hue ${h.toFixed(0)}, accent hue ${a.toFixed(0)}`).toBeLessThanOrEqual(20)
+        expect(ratio(zl, at.zg), `inside ${zl} on ${at.zg}, outside ${pl} on ${at.pg}`).toBeGreaterThanOrEqual(ratio(pl, at.pg) - 0.02)
+      } finally {
+        await tab.close()
+      }
+    })
+})
+
+describe("the Indonesian header from 860 to 1000 px", () => {
+  // the longest words (Perbandingan, Dokumentasi, Unduh) where the full header first shows
+  for (const width of [860, 900, 940, 1000])
+    for (const theme of THEMES)
+      it(`${width} ${theme}: one row, nothing overlaps or wraps, every tool 44 px`, async () => {
+        const tab = await chrome.open(SITE + pathOf("id", "home"), { width, theme })
+        try {
+          const bad = await tab.ev<string[]>(`(() => {
+            const bad = [];
+            const bar = document.querySelector('.site-header .bar').getBoundingClientRect();
+            if (Math.abs(bar.height - 76) > 1) bad.push('bar ' + bar.height);
+            const parts = [document.querySelector('.site-header .logo'), ...document.querySelectorAll('.nav-links a'), ...document.querySelectorAll('.head-actions > .head-tools > *')];
+            if (parts.length !== 9 || parts.some((e) => !e.getClientRects().length)) bad.push(parts.filter((e) => e.getClientRects().length).length + ' of 9 parts shown');
+            const r = parts.map((e) => e.getBoundingClientRect());
+            for (let i = 1; i < r.length; i++) if (r[i].left < r[i - 1].right - 0.5) bad.push(parts[i].textContent.trim() + ' overlaps ' + parts[i - 1].textContent.trim());
+            for (const [i, e] of parts.entries()) { if (e.matches('.nav-links a') && r[i].height > 46) bad.push(e.textContent.trim() + ' wraps'); if (r[i].top < bar.top - 0.5 || r[i].bottom > bar.bottom + 0.5) bad.push(e.textContent.trim() + ' leaves the bar'); }
+            for (const e of document.querySelectorAll('.head-actions > .head-tools > *')) if (Math.abs(e.getBoundingClientRect().height - 44) > 1) bad.push('a tool is ' + e.getBoundingClientRect().height + ' px high');
+            if (r[r.length - 1].right > bar.right + 0.5) bad.push('Unduh ends ' + (r[r.length - 1].right - bar.right).toFixed(1) + ' px past the bar');
+            if (document.documentElement.scrollWidth > innerWidth) bad.push('the page scrolls sideways');
+            return bad;
+          })()`)
+          expect(bad).toEqual([])
+        } finally {
+          await tab.close()
+        }
+      })
 })

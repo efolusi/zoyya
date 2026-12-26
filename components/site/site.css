@@ -24,6 +24,9 @@
   --accent-contrast: var(--brand-100);
   --accent-edge: var(--olive-800);
   --accent-subtle: var(--olive-100);
+  /* Meridian's --accent-subtle-border is the Efolusi copper (brand-200 #EFCFAC, dark #5A3622): peach on olive.
+     Zoyya's own olive until Meridian gives each product its hue (1.46:1 on the tint, plain line 1.21) */
+  --accent-subtle-border: var(--olive-300);
   --accent-subtle-fg: var(--olive-800);
   --text-link: var(--olive-700);
   --stage: var(--olive-50);
@@ -65,6 +68,7 @@
   --accent-contrast: #1e1a14;
   --accent-edge: var(--olive-300);
   --accent-subtle: #2b2e17;
+  --accent-subtle-border: #4a4f26;
   --accent-subtle-fg: var(--olive-200);
   --text-link: var(--olive-300);
   --stage: #22231a;
@@ -91,7 +95,8 @@
     --accent-contrast: #1e1a14;
     --accent-edge: var(--olive-300);
     --accent-subtle: #2b2e17;
-      --accent-subtle-fg: var(--olive-200);
+    --accent-subtle-border: #4a4f26;
+    --accent-subtle-fg: var(--olive-200);
     --text-link: var(--olive-300);
     --stage: #22231a;
     --illo-ink: #f3efe7;
