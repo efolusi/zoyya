@@ -24,7 +24,7 @@ export const SECURITY_URL = `${REPO_URL}/blob/main/SECURITY.md`
 export const COMMERCIAL_LICENSE_URL = `${REPO_URL}/blob/main/COMMERCIAL_LICENSE.md`
 export const README_URL = `${REPO_URL}#readme`
 /** The release the site describes: the tag of the commit cli-version.json pins. */
-export const RELEASE_TAG = "v0.4.0"
+export const RELEASE_TAG = "v0.4.1"
 export const RELEASE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`
 /** Where the files of that release download from. */
 export const RELEASE_DOWNLOAD = `${REPO_URL}/releases/download/${RELEASE_TAG}`
