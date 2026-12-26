@@ -79,6 +79,8 @@ describe("header: theme control", () => {
           if (!after || after.name === before.name || after.icon === before.icon) bad.push(`${path} ${theme}: icon or name did not swap after a click`)
           else if (after.name !== (theme === "dark" ? toDark : toLight)) bad.push(`${path} ${theme}: after a click the name is "${after.name}"`)
         } finally {
+          // the click stores the choice for the whole origin in this Chrome profile; later tabs must follow the OS again
+          await tab.ev("localStorage.clear()")
           await tab.close()
         }
       }
