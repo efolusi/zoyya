@@ -114,10 +114,10 @@ export const GUIDES: Guide[] = [
       p("A rule says what to do with a program or a host. This one stops curl from reaching one host:", "Aturan menyebut apa yang dilakukan pada program atau host. Aturan ini mencegah curl menjangkau satu host:"),
       cmd("sudo zoyya rule create --program /usr/bin/curl --host tracker.example --action deny"),
       p(
-        "Give the program by its full path. Find it with command -v:",
-        "Sebut program dengan path lengkapnya. Temukan path itu dengan command -v:",
+        "Give the program by its real path, with links followed. Find it with readlink:",
+        "Sebut program dengan path aslinya, dengan tautan diikuti. Temukan path itu dengan readlink:",
       ),
-      cmd("command -v curl"),
+      cmd('readlink -f "$(command -v curl)"'),
       p("Zoyya prints the rule and the command that removes it again. The last line looks like this:", "Zoyya mencetak aturannya dan perintah yang menghapusnya lagi. Baris terakhirnya seperti ini:"),
       out("internal/cli/transfer_test.go", "to undo it: sudo zoyya rule remove r-00000003"),
       h("undo", "5. Undo it", "5. Batalkan"),
@@ -128,8 +128,8 @@ export const GUIDES: Guide[] = [
       cmd("sudo zoyya rule remove r-00000003"),
       p("zoyya rule list shows every rule with its number.", "zoyya rule list menampilkan setiap aturan beserta nomornya."),
       p(
-        "A rule made earlier with a bare name in --program or --via (one with no /, other than kernel or *), such as --program curl, does nothing. Find such rules with zoyya rule list, and make them again with the full path.",
-        "Aturan yang dibuat sebelumnya dengan nama saja di --program atau --via (tanpa /, selain kernel atau *), misalnya --program curl, tidak berpengaruh apa pun. Temukan aturan seperti itu dengan zoyya rule list, lalu buat lagi dengan path lengkap.",
+        "A rule with a bare name in --program or --via (one with no /, other than kernel or *), such as --program curl, does nothing. Find such rules with zoyya rule list, and make them again with the real path.",
+        "Aturan dengan nama saja di --program atau --via (tanpa /, selain kernel atau *), misalnya --program curl, tidak berpengaruh apa pun. Temukan aturan seperti itu dengan zoyya rule list, lalu buat lagi dengan path aslinya.",
       ),
       p(
         "Removing a deny rule loosens the firewall, so Zoyya asks for your password or a code first.",
@@ -151,8 +151,8 @@ export const GUIDES: Guide[] = [
     blocks: [
       h("rules", "Rules", "Aturan"),
       p(
-        "A rule names a program, a host, a port or a protocol, and one action. A program, and --via, is given by its full path, such as /usr/bin/curl; command -v curl prints it. The rules live in /etc/zoyya/rules.toml.",
-        "Aturan menyebut program, host, port, atau protokol, dan satu tindakan. Program, juga --via, disebut dengan path lengkapnya, misalnya /usr/bin/curl; command -v curl mencetaknya. Aturan disimpan di /etc/zoyya/rules.toml.",
+        "A rule names a program, a host, a port or a protocol, and one action. A program, and --via, is given by its real path, with links followed, such as /usr/bin/curl; readlink -f \"$(command -v curl)\" prints it. The rules live in /etc/zoyya/rules.toml.",
+        "Aturan menyebut program, host, port, atau protokol, dan satu tindakan. Program, juga --via, disebut dengan path aslinya, dengan tautan diikuti, misalnya /usr/bin/curl; readlink -f \"$(command -v curl)\" mencetaknya. Aturan disimpan di /etc/zoyya/rules.toml.",
       ),
       list(
         ["allow lets the connection pass.", "allow meloloskan sambungan."],
