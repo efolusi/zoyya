@@ -195,6 +195,12 @@ export function DocsPage({ lang }: { lang: Lang }) {
                 {t("expires and note when you want them; profiles: Coming soon", "expires dan note bila Anda membutuhkannya; profil: Segera hadir")}
               </li>
             </ul>
+            <p className="t-small ask-note">
+              {t(
+                "An ask rule holds its connections back like a deny. The ask mode, which asks you, is Coming soon; until then silent-allow stays in force.",
+                "Aturan ask menahan sambungannya seperti deny. Mode ask, yang bertanya kepada Anda, segera hadir; sampai saat itu silent-allow tetap berlaku.",
+              )}
+            </p>
           </div>
           <div className="docs-vis">
             <Win lang={lang} icon="terminal" name="zoyya config set mode" copy="mode-cmd">

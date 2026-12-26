@@ -237,8 +237,8 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <b>{t("Five actions", "Lima tindakan")}</b>
                   <span>
                     {t(
-                      "allow, deny, ask, hide or notify, with an end time when you want one: 5m, 2h or 1d12h. An ask rule holds a connection back as a deny; asking you: Coming soon.",
-                      "allow, deny, ask, hide, atau notify, dengan waktu berakhir bila Anda mau: 5m, 2h, atau 1d12h. Aturan ask menahan sambungan seperti deny; bertanya kepada Anda: Segera hadir.",
+                      "allow, deny, ask, hide or notify, with an end time when you want one: 5m, 2h or 1d12h. An ask rule holds its connections back like a deny. The ask mode, which asks you, is Coming soon; until then silent-allow stays in force.",
+                      "allow, deny, ask, hide, atau notify, dengan waktu berakhir bila Anda mau: 5m, 2h, atau 1d12h. Aturan ask menahan sambungannya seperti deny. Mode ask, yang bertanya kepada Anda, segera hadir; sampai saat itu silent-allow tetap berlaku.",
                     )}
                   </span>
                 </div>
@@ -614,15 +614,6 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="faq-intro">
             <h2 className="t-h2">{t("Zoyya questions, answered", "Pertanyaan tentang Zoyya, terjawab")}</h2>
             <p className="t-lead">{t("The short answers. The docs and the security page hold the long ones.", "Jawaban singkatnya. Dokumentasi dan halaman keamanan memuat jawaban panjangnya.")}</p>
-            <div className="pic">
-              <Art
-                name="security"
-                label={t(
-                  "The Zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
-                  "Gerbang Zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
-                )}
-              />
-            </div>
           </div>
           <div className="faq-list">
             <details open>
@@ -685,6 +676,15 @@ export function HomePage({ lang }: { lang: Lang }) {
               </p>
             </details>
           </div>
+          <div className="pic faq-pic">
+            <Art
+              name="security"
+              label={t(
+                "The Zoyya gate with its curtain closed: a terminal's connection stops at the bar across the path. Behind the terminal, the stack of audit rows that records each change.",
+                "Gerbang Zoyya dengan tirai tertutup: sambungan dari terminal berhenti di palang yang melintang di jalurnya. Di belakang terminal, tumpukan baris audit yang mencatat setiap perubahan.",
+              )}
+            />
+          </div>
         </div>
       </section>
 
@@ -698,18 +698,18 @@ export function HomePage({ lang }: { lang: Lang }) {
                 "Pasang di Linux hari ini dari paket deb atau rpm. Homebrew dan Windows: Segera hadir.",
               )}
             </p>
-            <div className="actions">
-              <Btn href={pathOf(lang, "download")} icon="download" kind="primary">
-                {t("Get Zoyya", "Dapatkan Zoyya")}
-              </Btn>
-              <Btn href={REPO_URL} icon="github" kind="secondary">
-                {t("View the source", "Lihat kode sumber")}
-              </Btn>
-            </div>
+          </div>
+          <div className="actions close-actions">
+            <Btn href={pathOf(lang, "download")} icon="download" kind="primary">
+              {t("Get Zoyya", "Dapatkan Zoyya")}
+            </Btn>
+            <Btn href={REPO_URL} icon="github" kind="secondary">
+              {t("View the source", "Lihat kode sumber")}
+            </Btn>
           </div>
           <div className="close-vis">
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
-              <pre id="build-cmd">
+              <pre id="build-cmd" className="nowrap" tabIndex={0}>
                 {linesOf("deb", "amd64").map((line, n, all) => (
                   <span key={n}>
                     <span className="p">$</span> {line}

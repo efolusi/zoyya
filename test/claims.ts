@@ -91,7 +91,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "Zoyya security: an agent can help, never loosen": [CHANGE_TIER, PERSON_TIER],
   "zoyyad checks it for each call, against a caller it reads from the kernel.": [README("It checks the tier of each request itself, from the caller it reads and the tier table.")],
   "It can be undone, or it only tightens.": [CHANGE_TIER],
-  "It turns off a check of zoyya.": [HELP("It turns off a check of zoyya. It needs a person's yes.")],
+  "It turns off a check of Zoyya.": [HELP("It turns off a check of Zoyya. It needs a person's yes.")],
   "zoyyad reads the caller's account and process from the kernel, never from the request.": [
     README("It reads the caller's account and process from the kernel, never from the request."),
   ],
@@ -146,6 +146,7 @@ export const CLAIMS: Record<string, readonly Source[]> = {
     README("`--expires 5m` (or `2h`, `1d12h`"),
   ],
   "A denied connection names the rule that denied it.": [NAMES_RULE],
+  "An ask rule holds its connections back like a deny.": [DROPPED, README("it holds a flow back as a deny")],
   "zoyya export writes your rules to a new file.": [EXPORT_NEW, CHANGELOG("export writes your rules to a new file")],
   "block it and log it": [{ file: "internal/config/help.go", text: "block it and log it" }],
   "block everything but DNS and localhost; goes back to the mode before after 60 seconds unless you confirm": [BLOCK_ALL, ROLLBACK],

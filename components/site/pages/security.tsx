@@ -11,7 +11,7 @@ export const TIERS = [
   ["shield-check", "change", "It can be undone, or it only tightens. An agent may run it.", "Bisa dibatalkan, atau hanya mengetatkan. Agen boleh menjalankannya."],
   ["lock", "protected", "It changes a protected target. It needs a person's yes.", "Mengubah target yang dilindungi. Perlu persetujuan manusia."],
   ["triangle-alert", "dangerous", "It cannot be undone. It needs a person's yes.", "Tidak bisa dibatalkan. Perlu persetujuan manusia."],
-  ["sliders-horizontal", "safety", "It turns off a check of zoyya. It needs a person's yes.", "Mematikan salah satu pemeriksaan Zoyya. Perlu persetujuan manusia."],
+  ["sliders-horizontal", "safety", "It turns off a check of Zoyya. It needs a person's yes.", "Mematikan salah satu pemeriksaan Zoyya. Perlu persetujuan manusia."],
   [
     "user",
     "person",

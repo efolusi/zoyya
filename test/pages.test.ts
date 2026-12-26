@@ -74,7 +74,7 @@ describe("every page", () => {
   })
 
   it("names every control and landmark in the language of the page", () => {
-    const SAME = new Set(["Menu", "zoyya --help", "Terminal"])
+    const SAME = new Set(["Menu", "zoyya --help", "Terminal", "GitHub"])
     for (const p of SITE.filter((q) => q.lang === "id")) {
       const en = new Set(attrs(page("en", p.page).html, "aria-label"))
       for (const label of attrs(p.html, "aria-label")) if (!SAME.has(label)) expect(en.has(label), `${p.path}: ${label}`).toBe(false)
@@ -100,7 +100,7 @@ describe("every page", () => {
 
   it("has the theme switch and the phone menu as buttons with a name, the menu tied to its panel", () => {
     for (const p of SITE) {
-      expect(p.html).toMatch(/<button class="icon-btn theme-btn" type="button" aria-label="[^"]+"/)
+      expect(p.html).toMatch(/<button class="tool tool-icon theme-btn" type="button" aria-label="[^"]+" title="[^"]+"/)
       expect(p.html).toMatch(/<button class="menu-btn" id="menu" type="button" aria-label="[^"]+" aria-expanded="false" aria-controls="mnav"/)
       expect(p.html).toMatch(/<div class="mnav" id="mnav" hidden="">/)
     }
@@ -162,7 +162,7 @@ describe("the copy", () => {
       "Blocking", // the row of the comparison; zoyya's cell names the CLI's silent-deny and rule decisions
       "protected", // the name of a tier, printed by the CLI
       "It changes a protected target.", // the CLI's tier sentence
-      "It turns off a check of zoyya. It needs a person's yes.", // ditto
+      "It turns off a check of Zoyya. It needs a person's yes.", // ditto
       "safety", // the name of a tier
       "block-all", // the name of a mode, printed by the CLI
       "block it and log it", // the silent-deny mode, the CLI's own words

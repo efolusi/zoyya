@@ -6,6 +6,15 @@ const css = readFileSync("components/site/site.css", "utf8")
 // Comments may name what a sheet leaves out; only the rules are read.
 const globals = readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
 
+/** The bodies of every rule outside a media query whose selector list holds `selector`, joined. */
+function rulesFor(selector: string): string {
+  const flat = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")
+  return [...flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, sel]) => sel.split(",").map((s) => s.trim()).includes(selector))
+    .map(([, , body]) => body)
+    .join("\n")
+}
+
 /** The body of the first rule whose selector is exactly `selector`, inside an optional media query. */
 function rule(selector: string, media?: string): string {
   const source = media ? (css.split(`@media ${media} {`)[1] ?? "") : css
@@ -84,6 +93,39 @@ describe("the site's stylesheets", () => {
   it("keep the numbered first steps flat, so they do not look like something to press", () => {
     expect(rule(".step")).toContain("box-shadow: none")
     expect(readFileSync("components/site/pages/docs.tsx", "utf8")).not.toMatch(/<a[^>]*className="[^"]*step/)
+  })
+
+  it("place the section headings by the design-system audit of 2026-12-26", () => {
+    // A: the heading stands above its list on the FAQ and on compare #when, as above every other list
+    expect(rule(".faq-intro")).toContain("grid-column: 1 / -1")
+    expect(rule(".faq-list")).toContain("grid-column: 1 / span 7")
+    expect(rule(".when-copy")).toContain("grid-column: 1 / -1")
+    expect(rule(".when-list")).toContain("grid-column: 1 / -1")
+    // B: text shorter than its picture stands at the picture's middle
+    for (const sel of [".split", ".agents .grid", ".lic", ".limits", ".docs-split"]) expect(rulesFor(sel), sel).toContain("align-items: center")
+    // F: the closing call is one head row, the actions at the right, on the row's middle
+    expect(rule(".close-grid")).toContain("align-items: center")
+    expect(rule(".close-actions")).toContain("justify-content: flex-end")
+    expect(rule(".close-vis")).toContain("grid-column: 1 / -1")
+  })
+
+  it("give the two install cards of the second row the same height (chief, 2026-12-26)", () => {
+    expect(rule(".ways")).toContain("align-items: stretch")
+  })
+
+  it("keep each home install line on one row on a phone: it scrolls in its terminal, never breaks inside a word", () => {
+    expect(readFileSync("components/site/pages/home.tsx", "utf8")).toContain('<pre id="build-cmd" className="nowrap" tabIndex={0}>')
+    expect(rule(".win pre.nowrap")).toContain("white-space: pre")
+  })
+
+  it("draw the header tools as Meridian's SiteHeaderTools: language, theme, GitHub, primary; each boxed, 44 px", () => {
+    const chrome = readFileSync("components/site/chrome.tsx", "utf8")
+    expect(chrome).toMatch(/<div className="head-tools">\s*<LangLink[^>]*\/>\s*<ThemeButton[^>]*\/>\s*<a className="tool tool-icon hide-s" href=\{REPO_URL\} aria-label="GitHub" title="GitHub">[\s\S]*?<\/a>\s*<Button[^>]*variant="primary"/)
+    const tool = rulesFor(".head-tools .tool")
+    for (const v of ["height: var(--tap-min)", "border: 1px solid var(--border-strong)", "border-radius: var(--radius-md)"]) expect(tool, v).toContain(v)
+    expect(rulesFor(".head-tools .tool-icon")).toContain("width: var(--tap-min)")
+    expect(rulesFor(".head-tools .btn.tool-primary")).toContain("height: var(--tap-min)")
+    expect(rulesFor(".head-tools")).toContain("gap: var(--space-2)")
   })
 
   it("animate no h1: the heading is the LCP text and stands from the first frame", () => {

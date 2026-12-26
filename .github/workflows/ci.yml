@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: sgnd/zoyya
-          ref: fa3f2bf3cafb1522d5b2ed24962cb9bbaf39279e
+          ref: a1ab8ca7af2c519edd399a29c921a095bdbc07e6
           path: zoyya-cli
           persist-credentials: false
       # The site offers the newest release of the command line, and the pin is the commit of that tag.
