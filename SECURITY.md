@@ -4,7 +4,7 @@
 
 Do not open a public issue for a vulnerability.
 
-Report it privately in the repository of the command line, which covers this site too: the **Security** tab of [sgnd/zoyya](https://github.com/sgnd/zoyya/security/advisories/new), then **Report a vulnerability**.
+Report it privately in this repository: open its **Security** tab, then **Report a vulnerability** ([direct link](https://github.com/efolusi/zoyya/security/advisories/new)). A report about the command line itself goes to the same place in [sgnd/zoyya](https://github.com/sgnd/zoyya/security/advisories/new).
 
 Include the address of the page, what you did, what you expected and what happened.
 
