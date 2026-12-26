@@ -503,6 +503,7 @@ h2 + .t-lead,
   padding: 8px 0 16px;
   max-height: calc(100dvh - 100% - 1px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: 0 16px 32px rgba(30, 26, 20, 0.1);
 }
 .mnav nav {
@@ -531,6 +532,16 @@ h2 + .t-lead,
 }
 .mnav .mnav-tools {
   margin-top: 16px;
+}
+/* in the menu a tool's name opens above it, inside the panel: under the last row it made the panel overflow and
+   drew a scroll bar at its right edge */
+.mnav .head-tools .tool[data-tip]::after {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
+.mnav .head-tools .tool[data-tip]::before {
+  top: auto;
+  bottom: 100%;
 }
 /* The header holds the four links and the four tools from 860 px on. Below that the bar is the logo with its
    word and the menu button; every link and tool is in the menu (header standard, 2026-12-26). */
