@@ -371,6 +371,7 @@ describe("a header tool's name (WCAG 1.4.13)", () => {
         const tab = await chrome.open(SITE + pathOf(lang, "home"), { width: 1440, theme })
         // CI's headless Chrome on Linux reports no hover-capable pointer, so (hover: hover) never matches there:
         // emulate a mouse, as on the desktop the rule is for
+        // (chrome.ts also starts Chrome with --blink-settings for a hover pointer; media emulation alone does not set it)
         await tab.send("Emulation.setEmulatedMedia", {
           features: [
             { name: "prefers-color-scheme", value: theme },
