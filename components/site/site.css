@@ -2113,7 +2113,8 @@ h2 + .t-lead,
     grid-template-columns: minmax(0, 1fr);
     row-gap: 16px;
   }
-  .close-vis > * {
+  .close-vis .win,
+  .close-vis .pic {
     grid-column: 1 / -1;
   }
   .close-actions {
