@@ -2,9 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { LANGS, PAGES, pathOf } from "../../lib/site/i18n"
 import { Chrome } from "./chrome"
 
-// The focus ring is Zoyya's olive, not the Efolusi copper Meridian falls back to: the ring colour a focused
-// control resolves (--focus-ring-color, which Meridian's --focus-ring box-shadow draws) has a hue within 20
-// degrees of --accent, and 3:1 or more against the page, in both themes.
+// Two things, in both themes. (1) The ring colour token a focused control resolves (--focus-ring-color, which
+// Meridian's --focus-ring box-shadow draws) is Zoyya's olive, within 20 degrees of --accent, not the Efolusi
+// copper Meridian falls back to; the site's own outline covers that box-shadow today, so this guards the token.
+// (2) The ring people see is the site's outline (the approved look): its drawn colour has 3:1 or more on the page.
 
 const SITE = process.env.SITE_URL
 if (!SITE) throw new Error("SITE_URL is not set: start the built site (next start) and point SITE_URL at it")
@@ -17,7 +18,7 @@ afterAll(async () => {
   await chrome?.stop()
 })
 
-type Ring = { ring: string; accent: string; page: string } | null
+type Ring = { ring: string; outline: string; width: string; accent: string; page: string } | null
 
 // Focuses a link and reads the ring colour it resolves (--focus-ring-color), the accent and the page as rgb().
 const READ = `(() => {
@@ -26,7 +27,8 @@ const READ = `(() => {
   const el = document.querySelector("a[href]")
   if (!el) return null
   el.focus({ focusVisible: true })
-  return { ring: probe(getComputedStyle(el).getPropertyValue("--focus-ring-color")), accent: probe(root.getPropertyValue("--accent")), page: getComputedStyle(document.body).backgroundColor }
+  const cs = getComputedStyle(el)
+  return { ring: probe(cs.getPropertyValue("--focus-ring-color")), outline: cs.outlineColor, width: cs.outlineWidth, accent: probe(root.getPropertyValue("--accent")), page: getComputedStyle(document.body).backgroundColor }
 })()`
 
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
@@ -50,7 +52,7 @@ const contrast = (a: number[], b: number[]) => {
 }
 
 describe("focus ring", () => {
-  it("is olive (within 20 degrees of --accent) with 3:1 or more on the page, in both themes", async () => {
+  it("token is olive (within 20 degrees of --accent); the drawn outline has 3:1 or more on the page; both themes", async () => {
     const bad: string[] = []
     let seen = 0
     for (const lang of LANGS)
@@ -71,6 +73,9 @@ describe("focus ring", () => {
             const ratio = contrast(ring, bg)
             if (off > 20) bad.push(`${path} ${theme}: ring ${r.ring} is ${off.toFixed(0)} degrees from --accent ${r.accent}`)
             if (ratio < 3) bad.push(`${path} ${theme}: ring ${r.ring} on ${r.page} is ${ratio.toFixed(2)}:1`)
+            const drawn = contrast(rgb(r.outline), bg)
+            if (parseFloat(r.width) < 2) bad.push(`${path} ${theme}: the drawn outline is ${r.width}, not 2px`)
+            if (drawn < 3) bad.push(`${path} ${theme}: the drawn outline ${r.outline} on ${r.page} is ${drawn.toFixed(2)}:1`)
           } finally {
             await tab.close()
           }
