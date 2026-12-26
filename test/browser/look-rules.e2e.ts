@@ -525,9 +525,8 @@ describe("the header standard (2026-12-26)", () => {
               })()`)
               expect(r).toEqual([])
             }
-            // A headless overlay scroll bar can flash at the right edge (about 8 px) after load and is not the header, so the
-            // page's scroll bars are hidden for this sample only (the header's own ground is what is read). The samples then
-            // cover the full width: 2 px and 16 px in from each edge, and the quarters.
+            // Chrome starts with --hide-scrollbars (chrome.ts, the one launch helper for every run), so the samples cover
+            // the full width: 2 px and 16 px in from each edge, and the quarters.
             // the ground in pixels: a hard black and white block put right under the header; five samples 4 px from
             // its top equal each other and --surface-page within 2 per channel
             const want = await tab.ev<number[]>(`(() => {
@@ -542,9 +541,7 @@ describe("the header standard (2026-12-26)", () => {
               c.fillStyle = getComputedStyle(probe).backgroundColor; c.fillRect(0, 0, 1, 1); probe.remove();
               return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([...c.getImageData(0, 0, 1, 1).data].slice(0, 3)))));
             })()`)
-            await tab.send("Emulation.setScrollbarsHidden", { hidden: true })
             const { data } = await tab.send<{ data: string }>("Page.captureScreenshot", { format: "png" })
-            await tab.send("Emulation.setScrollbarsHidden", { hidden: false })
             const got = await tab.ev<number[][]>(`(async () => {
               const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
               const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
@@ -619,6 +616,24 @@ describe("the Indonesian header from 860 to 1000 px", () => {
             return bad;
           })()`)
           expect(bad).toEqual([])
+        } finally {
+          await tab.close()
+        }
+      })
+})
+
+describe("no sideways scroll (details page, 2026-12-26)", () => {
+  for (const lang of LANGS)
+    for (const width of [320, 390, 430])
+      it(`${lang} ${width}: the page does not scroll sideways, menu closed and open`, async () => {
+        const tab = await chrome.open(SITE + pathOf(lang, "home"), { width, theme: "light" })
+        try {
+          const closed = await tab.ev<number[]>("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+          expect(closed[0], `${lang} ${width} closed: scrollWidth ${closed[0]}, clientWidth ${closed[1]}`).toBe(closed[1])
+          await tab.ev("(document.querySelector('.menu-btn')?.click(), true)")
+          const open = await tab.ev<number[]>("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([document.documentElement.scrollWidth, document.documentElement.clientWidth, document.querySelector('.menu-btn')?.getAttribute('aria-expanded') === 'true' ? 1 : 0]))))")
+          expect(open[2], `${lang} ${width}: the menu did not open`).toBe(1)
+          expect(open[0], `${lang} ${width} open: scrollWidth ${open[0]}, clientWidth ${open[1]}`).toBe(open[1])
         } finally {
           await tab.close()
         }
