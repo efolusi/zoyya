@@ -468,11 +468,11 @@ h2 + .t-lead,
     background-color var(--dur-fast),
     color var(--dur-fast);
 }
+/* the current page: a light rounded ground, no underline (header standard, 2026-12-26) */
 .nav-links a[aria-current] {
   color: var(--text-primary);
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--accent);
-  border-radius: 0;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
 }
 .head-actions {
   margin-left: auto;

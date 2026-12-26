@@ -55,6 +55,45 @@ const THEME = `(() => {
   return { name: b.getAttribute("aria-label"), tip: b.dataset.tip, icon: b.querySelector("svg")?.outerHTML ?? "" }
 })()`
 
+describe("header: current page in the nav", () => {
+  it("carries aria-current and a light rounded ground, no underline or bar", async () => {
+    const bad: string[] = []
+    for (const lang of LANGS)
+      for (const page of ["home", "pricing", "compare", "docs"] as const)
+        for (const theme of THEMES) {
+          const path = pathOf(lang, page)
+          const tab = await chrome.open(SITE + path, { width: 1440, theme })
+          try {
+            const r = await tab.ev<{ n: number; bg: string; bar: string; shadow: string; deco: string; border: string; radius: string; color: string; primary: string } | null>(`(() => {
+              const cur = document.querySelectorAll(".nav-links a[aria-current=page]")
+              const a = cur[0]
+              if (!a) return null
+              const probe = (v) => { const d = document.createElement("i"); d.style.color = v; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c }
+              const cs = getComputedStyle(a)
+              return { n: cur.length, bg: cs.backgroundColor, bar: getComputedStyle(document.querySelector(".site-header")).backgroundColor, shadow: cs.boxShadow,
+                deco: cs.textDecorationLine, border: cs.borderBottomWidth, radius: cs.borderTopLeftRadius, color: cs.color,
+                primary: probe(getComputedStyle(document.documentElement).getPropertyValue("--text-primary")) }
+            })()`)
+            const at = `${path} ${theme}`
+            if (!r) {
+              bad.push(`${at}: no nav link with aria-current="page"`)
+              continue
+            }
+            if (r.n !== 1) bad.push(`${at}: ${r.n} current links`)
+            if (r.bg === r.bar || r.bg === "rgba(0, 0, 0, 0)") bad.push(`${at}: no ground (${r.bg} on ${r.bar})`)
+            if (r.shadow !== "none") bad.push(`${at}: a bar drawn as box-shadow ${r.shadow}`)
+            if (r.deco !== "none") bad.push(`${at}: text-decoration ${r.deco}`)
+            if (parseFloat(r.border) !== 0) bad.push(`${at}: border-bottom ${r.border}`)
+            if (parseFloat(r.radius) < 4) bad.push(`${at}: corner ${r.radius}`)
+            if (r.color !== r.primary) bad.push(`${at}: text ${r.color}, not --text-primary ${r.primary}`)
+          } finally {
+            await tab.close()
+          }
+        }
+    expect(bad).toEqual([])
+  })
+})
+
 describe("header: theme control", () => {
   it("shows the theme a click switches to, and icon and name swap after a click", async () => {
     const bad: string[] = []
