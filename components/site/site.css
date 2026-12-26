@@ -1526,37 +1526,42 @@ h2 + .t-lead,
    2026-12-26) */
 .when,
 .need,
-.limits {
+.limits,
+.lic {
   align-items: start;
 }
-.lic,
 .docs-split {
   align-items: center;
 }
 .when-copy,
 .limits-copy,
-.need-copy {
+.need-copy,
+.lic-copy {
   grid-column: 1 / -1;
   max-width: 792px;
 }
 .when-list,
 .limits-list,
-.need-list {
+.need-list,
+.lic-list {
   grid-column: 1 / -1;
   margin-top: var(--head-gap);
 }
-.lic-copy,
 .docs-copy {
   grid-column: 1 / span 5;
 }
-.lic-vis,
 .docs-vis {
   grid-column: 7 / span 6;
 }
 .ask-note {
   margin-top: 20px;
 }
-.lic-copy .actions {
+/* the licence stands as the other lists: title, lead, the list at the content measure, then the button */
+.lic-list {
+  max-width: 792px;
+}
+.lic-actions {
+  grid-column: 1 / -1;
   margin-top: 32px;
 }
 .lic-card {

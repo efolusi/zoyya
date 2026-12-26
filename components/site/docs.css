@@ -239,6 +239,8 @@
   font: inherit;
 }
 .docs-search-input:focus-visible {
+  /* one focus line: the ring, the field's own edge steps aside (Meridian's detail rule 6) */
+  border-color: transparent;
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
