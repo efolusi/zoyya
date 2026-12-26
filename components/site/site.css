@@ -29,6 +29,8 @@
   --accent-subtle-border: var(--olive-300);
   --accent-subtle-fg: var(--olive-800);
   --text-link: var(--olive-700);
+  /* Meridian's ring is the Efolusi copper (brand-700, dark copper-400): olive here, 3:1 or more on the page */
+  --focus-ring-color: var(--olive-700);
   --stage: var(--olive-50);
   --illo-ink: var(--text-primary);
   --illo-top: var(--surface-card);
@@ -71,6 +73,7 @@
   --accent-subtle-border: #4a4f26;
   --accent-subtle-fg: var(--olive-200);
   --text-link: var(--olive-300);
+  --focus-ring-color: var(--olive-300);
   --stage: #22231a;
   --illo-ink: #f3efe7;
   --illo-top: #2f2822;
@@ -98,6 +101,7 @@
     --accent-subtle-border: #4a4f26;
     --accent-subtle-fg: var(--olive-200);
     --text-link: var(--olive-300);
+    --focus-ring-color: var(--olive-300);
     --stage: #22231a;
     --illo-ink: #f3efe7;
     --illo-top: #2f2822;
