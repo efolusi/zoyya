@@ -101,15 +101,20 @@ describe("the samples of the command line's output", () => {
       }
       const commandsIn = (head: string) => block(head).map((l) => commandOf(l.text.trim().split(/\s{2,}/)[0]) ?? l.text.trim())
       expect(heads[0][0].text).toBe("Start here:")
-      for (const [l] of heads) expect(["Start here:", `${SOON[lang]}:`, "zoyya's own:", `zoyya's own, ${SOON[lang]}:`]).toContain(l.text)
+      for (const [l] of heads) expect(["Start here:", `${SOON[lang]}:`, "Zoyya's own:", `Zoyya's own, ${SOON[lang]}:`]).toContain(l.text)
       for (const c of commandsIn("Start here:")) expect(isBuilt(c), `Start here: ${c}`).toBe(true)
       for (const c of commandsIn(`${SOON[lang]}:`)) expect(isBuilt(c), `${SOON[lang]}: ${c}`).toBe(false)
-      // "zoyya's own": a group with a built command stays under the plain heading, one with none under Coming soon.
+      // "Zoyya's own": a group with a built command stays under the plain heading, one with none under Coming soon.
       const noun = (l: HelpLine) => l.text.trim().split(/\s+/)[0]
-      for (const line of block("zoyya's own:")) expect(CLI.built.some((b) => b.split(" ")[0] === noun(line)), `zoyya's own: ${noun(line)}`).toBe(true)
-      for (const line of block(`zoyya's own, ${SOON[lang]}:`)) {
-        expect(CLI.built.some((b) => b.split(" ")[0] === noun(line)), `zoyya's own, Coming soon: ${noun(line)}`).toBe(false)
+      for (const line of block("Zoyya's own:")) expect(CLI.built.some((b) => b.split(" ")[0] === noun(line)), `Zoyya's own: ${noun(line)}`).toBe(true)
+      for (const line of block(`Zoyya's own, ${SOON[lang]}:`)) {
+        expect(CLI.built.some((b) => b.split(" ")[0] === noun(line)), `Zoyya's own, Coming soon: ${noun(line)}`).toBe(false)
       }
+      // Nothing of the real "Zoyya's own" group is lost: each of its lines is under one of the two headings.
+      const real0 = real.indexOf("Zoyya's own:")
+      expect(real0, "the help has a Zoyya's own group").toBeGreaterThan(-1)
+      const ownReal = real.slice(real0 + 1, real.findIndex((l, i) => i > real0 && l.trim() === ""))
+      expect([...block("Zoyya's own:"), ...block(`Zoyya's own, ${SOON[lang]}:`)].map((l) => l.text).sort()).toEqual(ownReal.sort())
       // Nothing of the five first commands is lost: built or Coming soon, every one is listed.
       expect([...commandsIn("Start here:"), ...commandsIn(`${SOON[lang]}:`)].sort()).toEqual(FIRST_STEPS.map(([c]) => commandOf(c)).sort())
     }
