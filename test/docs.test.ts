@@ -10,9 +10,9 @@ import { filterItems } from "../components/site/docs/search"
 import { RELEASE_TAG } from "../lib/addresses"
 import { ERROR_HELP } from "../lib/docs/errors"
 import { GUIDES } from "../lib/docs/guides"
-import { CLI_HOLDER } from "../lib/legal"
+import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
 import { COMMAND_PAGES, DOC_PAGES, DOC_PATHS, GUIDE_PAGES, REF, docPath, restOf, type DocPage } from "../lib/docs/site"
-import { docPageJsonLd } from "../lib/seo/json-ld"
+import { docPageJsonLd, pageJsonLd } from "../lib/seo/json-ld"
 import { llmsTxt } from "../lib/seo/llms"
 import { LANGS, type Lang } from "../lib/site/i18n"
 import { attrs, decode, elementsWith, textOf } from "./site"
@@ -199,6 +199,20 @@ describe("what engines read", () => {
         expect(article.url).toBe(`https://zoyya.efolusi.com${docPath(lang, restOf(page))}`)
         expect(article.dateModified).toBe("2026-12-26")
       }
+  })
+
+  it("never names the company as author, copyright holder or publisher on the docs home or any docs page", () => {
+    const graphs = LANGS.flatMap((lang) => [pageJsonLd(lang, "docs", "2026-12-26"), ...DOC_PAGES.map((page) => docPageJsonLd(lang, page, "2026-12-26"))])
+    for (const data of graphs) {
+      const nodes = (data as { "@graph": Record<string, unknown>[] })["@graph"]
+      const article = nodes.find((n) => n["@type"] === "TechArticle")!
+      for (const key of ["author", "copyrightHolder", "publisher"]) {
+        expect(article[key]).toEqual({ "@id": "https://efolusi.com/#holder" })
+        expect(JSON.stringify(article[key])).not.toContain("#organization")
+      }
+      expect(nodes.find((n) => n["@type"] === "Person")?.name).toBe(CLI_HOLDER)
+      expect(JSON.stringify(data)).not.toContain(LEGAL_ENTITY)
+    }
   })
 
   it("leaves the date out when the build had no history", () => {

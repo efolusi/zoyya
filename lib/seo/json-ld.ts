@@ -13,7 +13,8 @@ import { pageLastModified } from "./lastmod"
  *
  * - home: the short Organization reference, WebSite and SoftwareApplication;
  * - any other page: BreadcrumbList;
- * - the docs page: BreadcrumbList and TechArticle, dated by its content (lib/seo/lastmod.ts).
+ * - the docs page: BreadcrumbList, TechArticle dated by its content (lib/seo/lastmod.ts) and the holder of the
+ *   command line, a Person, as its author, copyright holder and publisher.
  *
  * No rating, review, award or user number: there is nothing true to put in them.
  */
@@ -97,13 +98,16 @@ function techArticle(lang: Lang, modified: string | undefined): Node {
     ...(modified ? { dateModified: modified } : {}),
     about: { "@id": SOFTWARE_ID },
     isPartOf: { "@id": WEBSITE_ID },
-    publisher,
+    // The docs describe the open command line: its holder, in person, wrote and publishes it.
+    author: holder,
+    copyrightHolder: holder,
+    publisher: holder,
   }
 }
 
 /** The JSON-LD of one page, as one @graph. */
 export function pageJsonLd(lang: Lang, page: Page, modified = pageLastModified(page)): Node {
-  const graph = page === "home" ? homeGraph(lang) : page === "docs" ? [breadcrumb(lang, page), techArticle(lang, modified)] : [breadcrumb(lang, page)]
+  const graph = page === "home" ? homeGraph(lang) : page === "docs" ? [breadcrumb(lang, page), techArticle(lang, modified), { "@type": "Person", "@id": HOLDER_ID, name: CLI_HOLDER }] : [breadcrumb(lang, page)]
   return { "@context": "https://schema.org", "@graph": graph }
 }
 

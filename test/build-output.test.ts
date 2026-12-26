@@ -113,16 +113,17 @@ describe.skipIf(!DIR)("the build output", () => {
     const kind =
       route === "/" || route === "/id"
         ? ["Organization", "WebSite", "SoftwareApplication", "Person"]
-        : route.endsWith("/docs")
-          ? ["BreadcrumbList", "TechArticle"]
-          : route.includes("/docs/")
-            ? ["BreadcrumbList", "TechArticle", "Person"]
-            : ["BreadcrumbList"]
+        : route.endsWith("/docs") || route.includes("/docs/")
+          ? ["BreadcrumbList", "TechArticle", "Person"]
+          : ["BreadcrumbList"]
     expect(types).toEqual(kind)
     // Home and docs point to the one company record of efolusi.com by its @id.
-    if (kind.length === 2 || kind.length === 4) expect(blocks[0]).toContain('"@id":"https://efolusi.com/#organization"')
-    // A page below /docs describes the open command line: its holder, in person, is author, copyright holder and publisher.
-    if (route.includes("/docs/")) expect(blocks[0]).toContain('"publisher":{"@id":"https://efolusi.com/#holder"}')
+    if (kind.length === 4) expect(blocks[0]).toContain('"@id":"https://efolusi.com/#organization"')
+    // The docs describe the open command line: its holder, in person, is author, copyright holder and publisher.
+    if (route.includes("/docs")) {
+      expect(blocks[0]).toContain('"publisher":{"@id":"https://efolusi.com/#holder"}')
+      expect(blocks[0]).not.toContain("#organization")
+    }
   })
 
   it("dates every page of the sitemap when the build had the history to read it", () => {
