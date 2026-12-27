@@ -5,8 +5,8 @@ import { Chrome } from "./chrome"
 // The look rules of 2026-12-26, measured on the rendered pages against SITE_URL (a `next start` of the production
 // build), at the five widths of the rule on connecting lines and in both themes:
 // - a heading and its lead stand above their list or block, on the same left edge as its first item;
-// - a chip under a text stands at least --text-chip-gap below the letters of the text's last line (the owner found
-//   one about 4 px from its text), and as far as the others of its kind on the page;
+// - a chip under a text stands at least --text-chip-gap below the letters of the text's last line (one was
+//   seen about 4 px from its text), and as far as the others of its kind on the page;
 // - the row lines of the comparison table run through the Zoyya column at the same height as in the others;
 // - a link of a picture ends at its parts, and a label's leader ends at its label;
 // - a chip above a heading stands at least --space-3 from it; a tag of a list row sits inside the row;

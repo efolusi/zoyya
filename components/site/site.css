@@ -263,7 +263,7 @@ h2 + .t-lead,
   width: 16px;
   height: 16px;
 }
-/* the primary button is flat: no shadow in any state or size (owner, 2026-12-23) */
+/* the primary button is flat: no shadow in any state or size (per the design system) */
 .btn.btn-primary {
   background: var(--accent);
   color: var(--accent-contrast);
@@ -918,7 +918,7 @@ h2 + .t-lead,
 
 /* inner pages: shared parts */
 /* A chip under a text stands --text-chip-gap below the letters of its last line: the text's last line drops
-   its half-leading (text-box), so the margin is the whole gap (owner, 2026-12-26: a chip almost touched its
+   its half-leading (text-box), so the margin is the whole gap (without this a chip almost touches its
    text). */
 :is(.t-lead, .cell-text):has(+ .badges) {
   text-box: trim-end text;
@@ -1435,7 +1435,7 @@ h2 + .t-lead,
   grid-column: 9 / span 4;
   height: 320px;
 }
-/* FAQ (owner, 2026-12-23): more room between the questions, lighter type, no shadow, and the answer opens and
+/* FAQ: more room between the questions, lighter type, no shadow, and the answer opens and
    closes in about 180 ms */
 .faq-list {
   --dur-disclosure: 180ms;
@@ -1584,8 +1584,8 @@ h2 + .t-lead,
   color: var(--text-muted);
   font-size: var(--text-md);
 }
-/* the heading and its lead stand above their list, at its left edge, as above the questions (owner,
-   2026-12-26) */
+/* the heading and its lead stand above their list, at its left edge, as above the questions (per the design
+   system) */
 .when,
 .need,
 .limits,
@@ -1857,7 +1857,7 @@ h2 + .t-lead,
   align-items: stretch;
 }
 /* Linux across the row, its terminal wide enough for a whole command; the two other ways below it, as tall as
-   each other (chief, 2026-12-26). */
+   each other. */
 .ways {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

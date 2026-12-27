@@ -56,7 +56,7 @@ describe("the site's stylesheets", () => {
     expect(readFileSync("components/site/parts.tsx", "utf8")).toContain('className={badge ? "bar bar--badge" : "bar"}')
   })
 
-  it("put the header menu at the left, 32 px after the wordmark, and the tools at the right (owner, 2026-12-24)", () => {
+  it("put the header menu at the left, 32 px after the wordmark, and the tools at the right", () => {
     expect(rule(".site-header .bar")).toContain("gap: 24px")
     expect(rule(".nav-links")).toContain("margin-left: 8px")
     expect(rule(".head-actions")).toContain("margin-left: auto")
@@ -72,7 +72,7 @@ describe("the site's stylesheets", () => {
     expect(css).not.toMatch(/\binfinite\b|\.pause\b|\.paused\b/)
   })
 
-  it("draw the primary button flat: no shadow at rest, on focus, in any size (owner, 2026-12-23)", () => {
+  it("draw the primary button flat: no shadow at rest, on focus, in any size", () => {
     expect(rule(".btn.btn-primary")).toContain("box-shadow: none")
     expect(rule(".btn.btn-primary:focus-visible")).toContain("box-shadow: none")
     expect(css).not.toMatch(/btn-primary[^{]*\{[^}]*box-shadow:(?!\s*none)/)
@@ -96,8 +96,8 @@ describe("the site's stylesheets", () => {
   })
 
   it("place the section headings by the design-system audit of 2026-12-26", () => {
-    // A: the heading stands above its list on the FAQ, compare #when, download #needs and security #limits (owner,
-    // 2026-12-26), and pricing #license (chief, 2026-12-26), as above every other list
+    // A: the heading stands above its list on the FAQ, compare #when, download #needs and security #limits, and
+    // pricing #license, as above every other list
     expect(rule(".faq-intro")).toContain("grid-column: 1 / -1")
     expect(rule(".faq-list")).toContain("grid-column: 1 / span 7")
     for (const sel of [".when-copy", ".when-list", ".need-copy", ".need-list", ".limits-copy", ".limits-list", ".lic-copy", ".lic-list", ".lic-actions"]) expect(rulesFor(sel), sel).toContain("grid-column: 1 / -1")
@@ -109,7 +109,7 @@ describe("the site's stylesheets", () => {
     expect(rule(".close-vis")).toContain("grid-column: 1 / -1")
   })
 
-  it("give the two install cards of the second row the same height (chief, 2026-12-26)", () => {
+  it("give the two install cards of the second row the same height", () => {
     expect(rule(".ways")).toContain("align-items: stretch")
   })
 
