@@ -643,6 +643,33 @@ h2 + .t-lead,
     display: block;
   }
 }
+/* The theme button holds both pairs of icon and name; the one for the page's theme shows (controls.tsx). Without
+   script nothing sets data-theme and the device's theme decides, as for the tokens. */
+.theme-btn .theme-to-dark,
+.theme-btn .theme-to-light {
+  display: inline-flex;
+}
+.theme-btn .theme-to-light,
+:root[data-theme="dark"] .theme-btn .theme-to-dark {
+  display: none;
+}
+:root[data-theme="dark"] .theme-btn .theme-to-light {
+  display: inline-flex;
+}
+:root[data-theme="dark"] .head-tools .theme-btn[data-tip]::after {
+  content: attr(data-tip-light);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-btn .theme-to-dark {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-btn .theme-to-light {
+    display: inline-flex;
+  }
+  :root:not([data-theme="light"]) .head-tools .theme-btn[data-tip]::after {
+    content: attr(data-tip-light);
+  }
+}
 /* Escape closed it (TipDismiss) */
 .head-tools .tool[data-tip][data-tip-closed]::after {
   opacity: 0;

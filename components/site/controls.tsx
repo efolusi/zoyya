@@ -149,13 +149,25 @@ export function TipDismiss() {
   return null
 }
 
-/** The theme switch: an icon button whose name says the theme it switches to. */
+/**
+ * The theme switch: an icon button whose name says the theme it switches to. Both pairs of icon and name are in
+ * the markup, and site.css shows the one that fits `data-theme` (set by the head script before the first paint)
+ * or, without script, the device's theme. So the first frame is right, before hydration and without script. The
+ * hidden pair is display: none, out of the accessibility tree, so the button has exactly one name. The tooltip
+ * reads data-tip on a light page and data-tip-light on a dark one.
+ */
 export function ThemeButton({ toLight, toDark }: { toLight: string; toDark: string }) {
-  const { theme, toggleTheme } = useTheme()
-  const dark = theme === "dark"
+  const { toggleTheme } = useTheme()
   return (
-    <button className="tool tool-icon theme-btn" type="button" aria-label={dark ? toLight : toDark} data-tip={dark ? toLight : toDark} onClick={toggleTheme}>
-      <I name={dark ? "sun" : "moon"} size={20} />
+    <button className="tool tool-icon theme-btn" type="button" data-tip={toDark} data-tip-light={toLight} onClick={toggleTheme}>
+      <span className="theme-to-dark">
+        <I name="moon" size={20} />
+        <span className="sr-only">{toDark}</span>
+      </span>
+      <span className="theme-to-light">
+        <I name="sun" size={20} />
+        <span className="sr-only">{toLight}</span>
+      </span>
     </button>
   )
 }

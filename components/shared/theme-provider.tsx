@@ -63,8 +63,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => query.removeEventListener?.("change", onChange)
   }, [])
 
+  // The page's own theme decides, not the state: the head script set data-theme before hydration, and the
+  // theme button draws from it (site.css).
   const toggleTheme = () => {
-    const newTheme: Theme = theme === "light" ? "dark" : "light"
+    const shown = document.documentElement.getAttribute("data-theme")
+    const current: Theme = shown === "light" || shown === "dark" ? shown : prefersDark() ? "dark" : "light"
+    const newTheme: Theme = current === "light" ? "dark" : "light"
     explicit.current = true
     setTheme(newTheme)
     applyTheme(newTheme)

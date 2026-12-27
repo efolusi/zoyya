@@ -14,8 +14,11 @@ const CHROME_PATHS: Record<string, string> = {
 
 type Message = { id?: number; method?: string; params?: Record<string, unknown>; sessionId?: string; result?: unknown; error?: { message: string } }
 
-/** A width, a theme, and optionally motion left on. */
-export type View = { width: number; height?: number; theme: "light" | "dark"; motion?: boolean }
+/**
+ * A width, a theme, and optionally motion left on. `script: false` loads the page with script off; `block` lists
+ * URL patterns the tab does not fetch (the app's chunks, to read the page as it stands before hydration).
+ */
+export type View = { width: number; height?: number; theme: "light" | "dark"; motion?: boolean; script?: boolean; block?: readonly string[] }
 
 export class Tab {
   constructor(
@@ -105,6 +108,11 @@ export class Chrome {
         { name: "prefers-reduced-motion", value: view.motion ? "no-preference" : "reduce" },
       ],
     })
+    if (view.script === false) await tab.send("Emulation.setScriptExecutionDisabled", { value: true })
+    if (view.block?.length) {
+      await tab.send("Network.enable")
+      await tab.send("Network.setBlockedURLs", { urls: view.block })
+    }
     const loaded = new Promise<void>((resolve) => {
       const f = (m: Message) => {
         if (m.sessionId === sessionId && m.method === "Page.loadEventFired") {
@@ -119,8 +127,11 @@ export class Chrome {
     await tab.ev("document.fonts.ready.then(() => 1)")
     // the head script (lib/theme.ts) sets data-theme from the emulated scheme before the page paints: check the
     // tab got the theme it asked for. React's own theme state comes later, after hydration (see header.e2e.ts).
+    // With script off nothing sets it, and the device's theme (the emulated scheme) decides in CSS.
     const got = await tab.ev<string | null>("document.documentElement.dataset.theme ?? null")
-    if (got !== view.theme) throw new Error(`${url}: asked for the ${view.theme} theme, the page has data-theme=${got}`)
+    if (view.script === false) {
+      if (got !== null) throw new Error(`${url}: script is off, yet the page has data-theme=${got}`)
+    } else if (got !== view.theme) throw new Error(`${url}: asked for the ${view.theme} theme, the page has data-theme=${got}`)
     return tab
   }
 

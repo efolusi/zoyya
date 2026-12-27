@@ -103,7 +103,8 @@ describe("every page", () => {
 
   it("has the theme switch and the phone menu as buttons with a name, the menu tied to its panel", () => {
     for (const p of SITE) {
-      expect(p.html).toMatch(/<button class="tool tool-icon theme-btn" type="button" aria-label="[^"]+" data-tip="[^"]+"/)
+      // both pairs of icon and name, so the first frame is right before hydration (site.css shows one)
+      expect(p.html).toMatch(/<button class="tool tool-icon theme-btn" type="button" data-tip="[^"]+" data-tip-light="[^"]+"><span class="theme-to-dark">.*?<span class="sr-only">[^<]+<\/span><\/span><span class="theme-to-light">.*?<span class="sr-only">[^<]+<\/span><\/span><\/button>/)
       expect(p.html).toMatch(/<button class="menu-btn" id="menu" type="button" aria-label="[^"]+" aria-expanded="false" aria-controls="mnav"/)
       expect(p.html).toMatch(/<div class="mnav" id="mnav" hidden="">/)
     }

@@ -46,22 +46,30 @@ const menuState = (tab: Tab) =>
     return { expanded: b.getAttribute("aria-expanded"), hidden: document.getElementById("mnav").hidden, onButton: document.activeElement === b }
   })()`)
 
-// The head script sets data-theme before the first paint, but the theme button's name and icon come from React
-// state that starts light and takes the real theme in an effect after hydration. Waits until every theme button
-// names the switch away from the tab's theme, or fails with what it saw.
+const toLightName = (lang: "en" | "id") => (lang === "en" ? "Switch to light theme" : "Ganti ke tema terang")
+const toDarkName = (lang: "en" | "id") => (lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap")
+
+// The theme button holds both pairs of icon and name, and site.css shows the one for data-theme: its name is the
+// text of the shown pair (two shown would read "a | b"), its tooltip the ::after content.
+const THEME_NAME = `((b) => [...b.querySelectorAll(".sr-only")].filter((s) => s.parentElement.getClientRects().length).map((s) => s.textContent).join(" | "))`
+
+// The theme button is right from the first frame (the first-frame tests below), so this waits for hydration itself:
+// React has put its fiber on every theme button, and every one on screen names the switch away from the tab's theme
+// (the one in the closed phone menu has no box, so no shown pair).
 async function hydratedTheme(tab: Tab, lang: "en" | "id", theme: "light" | "dark") {
-  const want = theme === "dark" ? (lang === "en" ? "Switch to light theme" : "Ganti ke tema terang") : lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap"
+  const want = theme === "dark" ? toLightName(lang) : toDarkName(lang)
   const seen = await tab.ev<string>(`new Promise((done) => {
     const t = Date.now()
-    const names = () => [...document.querySelectorAll(".theme-btn")].map((b) => b.getAttribute("aria-label"))
+    const buttons = () => [...document.querySelectorAll(".theme-btn")]
+    const hydrated = (b) => Object.keys(b).some((k) => k.startsWith("__reactFiber"))
     ;(function wait() {
-      const n = names()
-      if (n.length && n.every((x) => x === ${JSON.stringify(want)})) done("")
-      else if (Date.now() - t > 5000) done(n.join(" | ") || "no theme button")
+      const b = buttons()
+      if (b.length && b.every((x) => hydrated(x) && (!x.getClientRects().length || ${THEME_NAME}(x) === ${JSON.stringify(want)}))) done("")
+      else if (Date.now() - t > 5000) done(b.map((x) => (hydrated(x) ? "" : "not hydrated, ") + ${THEME_NAME}(x)).join(" | ") || "no theme button")
       else setTimeout(wait, 20)
     })()
   })`)
-  if (seen) throw new Error(`${theme} ${lang}: after 5 s the theme button is still named ${seen}, not ${want}`)
+  if (seen) throw new Error(`${theme} ${lang}: after 5 s the theme button is ${seen}, not hydrated and named ${want}`)
 }
 
 const settle = (tab: Tab) => tab.ev("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))")
@@ -70,7 +78,7 @@ const settle = (tab: Tab) => tab.ev("new Promise((r) => requestAnimationFrame(()
 const THEME = `(() => {
   const b = [...document.querySelectorAll(".theme-btn")].find((e) => e.getClientRects().length)
   if (!b) return null
-  return { name: b.getAttribute("aria-label"), tip: b.dataset.tip, icon: b.querySelector("svg")?.outerHTML ?? "" }
+  return { name: ${THEME_NAME}(b), tip: getComputedStyle(b, "::after").content.replace(/"/g, ""), icon: [...b.querySelectorAll("svg")].find((s) => s.getClientRects().length)?.outerHTML ?? "" }
 })()`
 
 describe("header: current page in the nav", () => {
@@ -143,6 +151,55 @@ describe("header: theme control", () => {
       }
     expect(bad).toEqual([])
   })
+})
+
+// What a screen reader gets from each theme button in the accessibility tree (buttons out of the tree, such as the
+// one in the closed phone menu, left out), and the icon on screen: sun or moon by its glyph.
+async function firstFrame(tab: Tab) {
+  await tab.send("DOM.enable")
+  await tab.send("Accessibility.enable")
+  const { root } = await tab.send<{ root: { nodeId: number } }>("DOM.getDocument", { depth: 0 })
+  const { nodeIds } = await tab.send<{ nodeIds: number[] }>("DOM.querySelectorAll", { nodeId: root.nodeId, selector: ".theme-btn" })
+  const names: string[] = []
+  for (const nodeId of nodeIds) {
+    const { nodes } = await tab.send<{ nodes: { ignored: boolean; name?: { value: string } }[] }>("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false })
+    if (nodes[0] && !nodes[0].ignored) names.push(nodes[0].name?.value ?? "")
+  }
+  const shown = await tab.ev<{ icons: string[]; hydrated: boolean }>(`(() => {
+    const b = [...document.querySelectorAll(".theme-btn")].find((e) => e.getClientRects().length)
+    const icons = b ? [...b.querySelectorAll("svg")].filter((s) => s.getClientRects().length).map((s) => s.closest(".theme-to-light") ? "sun" : "moon") : []
+    return { icons, hydrated: !!b && Object.keys(b).some((k) => k.startsWith("__reactFiber")) }
+  })()`)
+  return { names, ...shown }
+}
+
+describe("header: theme control in the first frame", () => {
+  // The head script sets data-theme before the first paint; with script off the device's theme decides in CSS.
+  // Either way the button must already show the pair for the page's theme: no state that starts light.
+  const MODES = [
+    { mode: "script off", view: { script: false } },
+    { mode: "before hydration", view: { block: ["*/_next/static/chunks/*.js"] } },
+  ] as const
+  for (const { mode, view } of MODES)
+    it(`${mode}: the icon and the one accessible name fit the page's theme, light and dark, EN and ID`, async () => {
+      const bad: string[] = []
+      for (const lang of LANGS)
+        for (const theme of THEMES) {
+          const path = pathOf(lang, "home")
+          const tab = await chrome.open(SITE + path, { width: 1440, theme, ...view })
+          try {
+            const got = await firstFrame(tab)
+            const at = `${path} ${theme} ${mode}`
+            const want = theme === "dark" ? { icon: "sun", name: toLightName(lang) } : { icon: "moon", name: toDarkName(lang) }
+            if (got.hydrated) bad.push(`${at}: the page hydrated, so this is not the first frame`)
+            if (got.icons.join(",") !== want.icon) bad.push(`${at}: icons shown ${got.icons.join(",") || "none"}, want ${want.icon}`)
+            if (got.names.length !== 1 || got.names[0] !== want.name) bad.push(`${at}: names ${JSON.stringify(got.names)}, want ["${want.name}"]`)
+          } finally {
+            await tab.close()
+          }
+        }
+      expect(bad).toEqual([])
+    })
 })
 
 type Menu = { focused: string; ring: boolean; first: string; barTop: number; buttonOnTop: boolean; below: number; overflows: boolean; expanded: string | null }
@@ -374,15 +431,22 @@ const TOOLS = `(() => {
   if (vis(dl)) els.push(dl)
   return els.map((e) => {
     const r = e.getBoundingClientRect()
+    const isTheme = e.classList.contains("theme-btn")
+    // the theme button: the shown pair's name, the tooltip from ::after, the text without its hidden names
+    const tip = isTheme ? getComputedStyle(e, "::after").content.replace(/"/g, "") : e.dataset.tip
     let tipOnFocus = false
-    if (e.dataset.tip) {
+    if (tip) {
       e.focus({ focusVisible: true })
       const after = getComputedStyle(e, "::after")
-      tipOnFocus = after.visibility === "visible" && after.opacity === "1" && after.content.includes(e.dataset.tip)
+      tipOnFocus = after.visibility === "visible" && after.opacity === "1" && after.content.includes(tip)
       e.blur()
     }
-    const kind = e.classList.contains("tool-lang") ? "lang" : e.classList.contains("theme-btn") ? "theme" : e.getAttribute("aria-label") === "GitHub" ? "github" : "download"
-    return { kind, name: e.getAttribute("aria-label") ?? e.textContent.trim(), tip: e.dataset.tip ?? null, text: e.textContent.trim(), w: r.width, h: r.height, x: r.x, right: r.right, tipOnFocus }
+    const kind = e.classList.contains("tool-lang") ? "lang" : isTheme ? "theme" : e.getAttribute("aria-label") === "GitHub" ? "github" : "download"
+    const name = isTheme ? ${THEME_NAME}(e) : e.getAttribute("aria-label") ?? e.textContent.trim()
+    const bare = e.cloneNode(true)
+    bare.querySelectorAll(".sr-only").forEach((s) => s.remove())
+    const text = bare.textContent.trim()
+    return { kind, name, tip: tip ?? null, text, w: r.width, h: r.height, x: r.x, right: r.right, tipOnFocus }
   })
 })()`
 
