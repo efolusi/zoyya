@@ -25,7 +25,7 @@ const DIR = process.env.ZOYYA_BUILD_DIR
 const ALL_PATHS = [...SIX_PAGES, ...DOC_PATHS]
 
 const PAGES = [...ALL_PATHS, "/_not-found"]
-const ROUTES = [...PAGES, "/_global-error", "/llms.txt", "/manifest.webmanifest", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
+const ROUTES = [...PAGES, "/_global-error", "/llms.txt", "/llms-full.txt", "/manifest.webmanifest", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
 // The favicon set and the logo files, served from public/ as they are.
 const PUBLIC_FILES = ["favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "brand/zoyya-light.svg", "brand/zoyya-dark.svg"]
 // The woff2 files of Meridian's three families (Figtree and JetBrains Mono, upright and italic, and Bricolage Grotesque).

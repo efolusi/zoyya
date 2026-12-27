@@ -3,7 +3,7 @@ import { SITE_HOST } from "../addresses"
 /**
  * Which host this deployment serves, for the crawler-facing routes.
  *
- * Shared by robots.ts and sitemap.ts so the two cannot drift: the sitemap must
+ * Shared by robots.txt/route.ts and sitemap.ts so the two cannot drift: the sitemap must
  * be empty on exactly the hosts whose robots.txt says Disallow: /. Localhost and
  * previews are copies of the site and must never be indexed next to it.
  */

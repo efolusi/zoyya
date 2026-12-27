@@ -3,6 +3,10 @@ import { GET } from "../app/llms.txt/route"
 import { RELEASE_TAG } from "../lib/addresses"
 import { CLI_HOLDER } from "../lib/legal"
 import { llmsTxt } from "../lib/seo/llms"
+import { llmsFullTxt } from "../lib/seo/llms-full"
+import { GET as GET_FULL } from "../app/llms-full.txt/route"
+import { DOC_PAGES, REF, docPath, restOf } from "../lib/docs/site"
+import { GUIDES } from "../lib/docs/guides"
 import { LANGS, PAGES, pathOf } from "../lib/site/i18n"
 import { PAGE_META } from "../lib/site/meta"
 
@@ -35,5 +39,39 @@ describe("/llms.txt", () => {
     expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8")
     expect(await response.text()).toBe(text)
     expect((await import("../app/llms.txt/route")).dynamic).toBe("force-static")
+  })
+})
+
+describe("/llms.txt and the docs", () => {
+  it("links every docs page in both languages, as the sitemap does", () => {
+    const text = llmsTxt()
+    for (const lang of LANGS) {
+      for (const page of DOC_PAGES) expect(text).toContain(`(https://zoyya.efolusi.com${docPath(lang, restOf(page))})`)
+    }
+  })
+})
+
+describe("/llms-full.txt", () => {
+  const full = llmsFullTxt()
+
+  it("starts with llms.txt, so the facts and links are the same", () => {
+    expect(full.startsWith(llmsTxt())).toBe(true)
+  })
+
+  it("holds every guide, every command of the release and every error code", () => {
+    for (const guide of GUIDES) expect(full).toContain(`## Guide: ${guide.title.en}`)
+    expect(full).toContain(`## Commands (${RELEASE_TAG})`)
+    for (const command of REF.commands) {
+      expect(full).toContain(`### ${command.path}\n`)
+      expect(full).toContain(command.usage)
+    }
+    for (const error of REF.errors) expect(full).toContain(`- ${error.code} (exit ${error.exit}): `)
+  })
+
+  it("answers as plain text, made once at build time", async () => {
+    const response = GET_FULL()
+    expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8")
+    expect(await response.text()).toBe(full)
+    expect((await import("../app/llms-full.txt/route")).dynamic).toBe("force-static")
   })
 })
