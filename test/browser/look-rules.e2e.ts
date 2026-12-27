@@ -187,7 +187,7 @@ describe("the header tools", () => {
       const bad = [];
       const tools = [...document.querySelectorAll('.head-tools > *')].filter((e) => e.getClientRects().length);
       const theme = document.querySelector('.head-tools .theme-btn'), gh = document.querySelector('.head-tools a[href*="github.com"]');
-      const box = (e) => { const r = e.getBoundingClientRect(), st = getComputedStyle(e), i = e.querySelector('svg').getBoundingClientRect(); return { w: r.width, h: r.height, radius: parseFloat(st.borderTopLeftRadius), border: parseFloat(st.borderTopWidth), iw: i.width, ih: i.height } };
+      const box = (e) => { const r = e.getBoundingClientRect(), st = getComputedStyle(e), i = [...e.querySelectorAll('svg')].find((s) => s.getClientRects().length).getBoundingClientRect(); return { w: r.width, h: r.height, radius: parseFloat(st.borderTopLeftRadius), border: parseFloat(st.borderTopWidth), iw: i.width, ih: i.height } };
       const tb = box(theme);
       if (tb.w < 44 || tb.h < 44) bad.push('the theme button is ' + tb.w + ' x ' + tb.h);
       if (gh.getClientRects().length) {
@@ -465,8 +465,9 @@ describe("the header standard (2026-12-26)", () => {
             if (width === 1440) {
               const r = await tab.ev<string[]>(`(async () => {
                 const bad = [], N = ${JSON.stringify(N)};
-                // the theme button takes its name after hydration
-                for (let i = 0; i < 40 && document.querySelector('.theme-btn').getAttribute('aria-label') !== (${JSON.stringify(theme)} === 'dark' ? N.light : N.dark); i++) await new Promise((r) => setTimeout(r, 50));
+                // the theme button holds both pairs; its name is the one shown (site.css), its tooltip the ::after
+                const themeName = (b) => [...b.querySelectorAll('.sr-only')].filter((s) => s.parentElement.getClientRects().length).map((s) => s.textContent).join(' | ');
+                const tipOf = (e) => e.classList.contains('theme-btn') ? getComputedStyle(e, '::after').content.replace(/"/g, '') : e.dataset.tip;
                 const bar = document.querySelector('.site-header .bar').getBoundingClientRect();
                 if (Math.abs(bar.height - 76) > 1) bad.push('bar ' + bar.height);
                 const nav = [...document.querySelectorAll('.nav-links a')];
@@ -477,8 +478,8 @@ describe("the header standard (2026-12-26)", () => {
                 const [lg, th, gh, dl] = tools;
                 if (tools.length !== 4) bad.push(tools.length + ' tools');
                 if (lg.getAttribute('aria-label') !== N.lang[0] || lg.dataset.tip !== N.lang[1] || lg.textContent.trim() !== N.lang[2] || !lg.querySelector('svg')) bad.push('language: ' + lg.getAttribute('aria-label') + ' / ' + lg.textContent.trim());
-                const thName = th.getAttribute('aria-label');
-                if (![N.light, N.dark].includes(thName) || th.dataset.tip !== thName || thName !== (${JSON.stringify(theme)} === 'dark' ? N.light : N.dark)) bad.push('theme: ' + thName);
+                const thName = themeName(th);
+                if (![N.light, N.dark].includes(thName) || tipOf(th) !== thName || thName !== (${JSON.stringify(theme)} === 'dark' ? N.light : N.dark)) bad.push('theme: ' + thName);
                 if (gh.getAttribute('aria-label') !== 'GitHub' || gh.dataset.tip !== 'GitHub' || gh.textContent.trim()) bad.push('GitHub: ' + gh.getAttribute('aria-label'));
                 if (dl.textContent.trim() !== N.dl || !dl.matches('.btn-primary') || !/\\/download$/.test(dl.getAttribute('href')) || !dl.querySelector('svg')) bad.push('download: ' + dl.textContent.trim());
                 const b = tools.map((e) => e.getBoundingClientRect());
@@ -490,7 +491,7 @@ describe("the header standard (2026-12-26)", () => {
                 for (const e of [lg, th, gh]) {
                   e.focus({ focusVisible: true }); await new Promise((r) => setTimeout(r, 50));
                   const tip = getComputedStyle(e, '::after');
-                  if (tip.visibility !== 'visible' || tip.content.replace(/"/g, '') !== e.dataset.tip) bad.push(e.dataset.tip + ': no tooltip on focus');
+                  if (tip.visibility !== 'visible' || tip.content.replace(/"/g, '') !== tipOf(e)) bad.push(tipOf(e) + ': no tooltip on focus');
                   e.blur();
                 }
                 return bad;
@@ -527,7 +528,7 @@ describe("the header standard (2026-12-26)", () => {
             }
             // Chrome starts with --hide-scrollbars (chrome.ts, the one launch helper for every run), so the samples cover
             // the full width: 2 px and 16 px in from each edge, and the quarters.
-            // the ground in pixels: a hard black and white block put right under the header; five samples 4 px from
+            // the ground in pixels: a hard black and white block put right under the header; seven samples 4 px from
             // its top equal each other and --surface-page within 2 per channel
             const want = await tab.ev<number[]>(`(() => {
               const block = document.createElement('div');
