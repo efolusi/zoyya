@@ -54,7 +54,8 @@ const toDarkName = (lang: "en" | "id") => (lang === "en" ? "Switch to dark theme
 const THEME_NAME = `((b) => [...b.querySelectorAll(".sr-only")].filter((s) => s.parentElement.getClientRects().length).map((s) => s.textContent).join(" | "))`
 
 // The theme button is right from the first frame (the first-frame tests below), so this waits for hydration itself:
-// React has put its fiber on every theme button, and every one names the switch away from the tab's theme.
+// React has put its fiber on every theme button, and every one on screen names the switch away from the tab's theme
+// (the one in the closed phone menu has no box, so no shown pair).
 async function hydratedTheme(tab: Tab, lang: "en" | "id", theme: "light" | "dark") {
   const want = theme === "dark" ? toLightName(lang) : toDarkName(lang)
   const seen = await tab.ev<string>(`new Promise((done) => {
@@ -63,7 +64,7 @@ async function hydratedTheme(tab: Tab, lang: "en" | "id", theme: "light" | "dark
     const hydrated = (b) => Object.keys(b).some((k) => k.startsWith("__reactFiber"))
     ;(function wait() {
       const b = buttons()
-      if (b.length && b.every((x) => hydrated(x) && ${THEME_NAME}(x) === ${JSON.stringify(want)})) done("")
+      if (b.length && b.every((x) => hydrated(x) && (!x.getClientRects().length || ${THEME_NAME}(x) === ${JSON.stringify(want)}))) done("")
       else if (Date.now() - t > 5000) done(b.map((x) => (hydrated(x) ? "" : "not hydrated, ") + ${THEME_NAME}(x)).join(" | ") || "no theme button")
       else setTimeout(wait, 20)
     })()
@@ -177,7 +178,7 @@ describe("header: theme control in the first frame", () => {
   // Either way the button must already show the pair for the page's theme: no state that starts light.
   const MODES = [
     { mode: "script off", view: { script: false } },
-    { mode: "before hydration", view: { block: ["*/_next/static/chunks/*"] } },
+    { mode: "before hydration", view: { block: ["*/_next/static/chunks/*.js"] } },
   ] as const
   for (const { mode, view } of MODES)
     it(`${mode}: the icon and the one accessible name fit the page's theme, light and dark, EN and ID`, async () => {
