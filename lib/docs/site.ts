@@ -26,6 +26,22 @@ export const restOf = (page: DocPage) =>
 
 const SOON: Record<Lang, string> = { en: "Coming soon", id: "Segera hadir" }
 
+/** What a command page says about who may run a command; /llms-full.txt says it in the same words. */
+export const TIER: Record<string, Record<Lang, string>> = {
+  read: { en: "Reads only. Anyone may run it, also an AI agent.", id: "Hanya membaca. Siapa pun boleh menjalankannya, juga agen AI." },
+  change: { en: "Changes something. Some changes need a person, as listed below.", id: "Mengubah sesuatu. Sebagian perubahan butuh manusia, seperti tertulis di bawah." },
+  person: { en: "A person only. An AI agent is refused.", id: "Hanya manusia. Agen AI ditolak." },
+}
+
+export const APPROVAL: Record<string, Record<Lang, string>> = {
+  person: { en: "Needs a person's yes when", id: "Butuh persetujuan manusia saat" },
+  protected: { en: "Needs --yes when", id: "Butuh --yes saat" },
+  dangerous: { en: "Needs --yes when", id: "Butuh --yes saat" },
+  safety: { en: "Needs --yes when", id: "Butuh --yes saat" },
+}
+
+export const ADMIN_NOTE: Record<Lang, string> = { en: "Needs admin rights: put sudo in front.", id: "Butuh hak admin: tambahkan sudo di depannya." }
+
 function commandPage(c: Command): DocPage {
   const name = c.path
   const soon = (lang: Lang) => (c.soon ? `${SOON[lang]}. ` : "")

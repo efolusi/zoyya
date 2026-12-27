@@ -6,11 +6,14 @@ import { DocsSearch, type SearchItem } from "./search"
 import { ERROR_HELP } from "@/lib/docs/errors"
 import { GUIDES, type Block } from "@/lib/docs/guides"
 import {
+  ADMIN_NOTE,
+  APPROVAL,
   COMMANDS_PAGE,
   DOC_PAGES,
   ERRORS_PAGE,
   GUIDE_PAGES,
   REF,
+  TIER,
   commandBySlug,
   commandGroups,
   docPath,
@@ -114,19 +117,6 @@ export function DocsFrame({ lang, page, children }: { lang: Lang; page: DocPage;
   )
 }
 
-const TIER: Record<string, Record<Lang, string>> = {
-  read: { en: "Reads only. Anyone may run it, also an AI agent.", id: "Hanya membaca. Siapa pun boleh menjalankannya, juga agen AI." },
-  change: { en: "Changes something. Some changes need a person, as listed below.", id: "Mengubah sesuatu. Sebagian perubahan butuh manusia, seperti tertulis di bawah." },
-  person: { en: "A person only. An AI agent is refused.", id: "Hanya manusia. Agen AI ditolak." },
-}
-
-const APPROVAL: Record<string, Record<Lang, string>> = {
-  person: { en: "Needs a person's yes when", id: "Butuh persetujuan manusia saat" },
-  protected: { en: "Needs --yes when", id: "Butuh --yes saat" },
-  dangerous: { en: "Needs --yes when", id: "Butuh --yes saat" },
-  safety: { en: "Needs --yes when", id: "Butuh --yes saat" },
-}
-
 function FlagTable({ lang, flags, caption }: { lang: Lang; flags: Command["flags"]; caption: string }) {
   const t = tr(lang)
   return (
@@ -189,7 +179,7 @@ export function CommandPage({ lang, slug }: { lang: Lang; slug: string }) {
           {c.admin ? (
             <li>
               <I name="lock" size={16} />
-              {t("Needs admin rights: put sudo in front.", "Butuh hak admin: tambahkan sudo di depannya.")}
+              {ADMIN_NOTE[lang]}
             </li>
           ) : null}
           {c.confirm.map((x, i) => (

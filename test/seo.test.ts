@@ -55,9 +55,23 @@ describe("robots.txt and the sitemap", () => {
   it("allow the production host, list every page in both languages with their alternates, and keep /healthz out", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "")
     vi.resetModules()
-    const robots = (await import("../app/robots")).default()
-    expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] })
-    expect(robots.sitemap).toBe("https://zoyya.efolusi.com/sitemap.xml")
+    const route = await import("../app/robots.txt/route")
+    const robots = route.robotsTxt()
+    expect(robots.split("\n")).toEqual([
+      "User-Agent: *",
+      "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
+      "Allow: /",
+      "Disallow: /healthz",
+      "Disallow: /_global-error",
+      "",
+      "Host: https://zoyya.efolusi.com",
+      "Sitemap: https://zoyya.efolusi.com/sitemap.xml",
+      "",
+    ])
+    const response = route.GET()
+    expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8")
+    expect(await response.text()).toBe(robots)
+    expect(route.dynamic).toBe("force-static")
     const sitemap = (await import("../app/sitemap")).default()
     const at = (path: string) => `https://zoyya.efolusi.com${path}`
     expect(sitemap.map((entry) => entry.url)).toEqual([
@@ -80,16 +94,15 @@ describe("robots.txt and the sitemap", () => {
   it("keep the shell of a crash of the root layout (/_global-error) out of search results", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "")
     vi.resetModules()
-    const robots = (await import("../app/robots")).default()
-    expect(JSON.stringify(robots.rules)).toContain("/_global-error")
+    const { robotsTxt } = await import("../app/robots.txt/route")
+    expect(robotsTxt()).toContain("Disallow: /_global-error")
   })
 
   it("close every other host to crawlers, and advertise no page there", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://preview.example.test")
     vi.resetModules()
-    const robots = (await import("../app/robots")).default()
-    expect(robots.rules).toEqual({ userAgent: "*", disallow: "/" })
-    expect(robots.sitemap).toBeUndefined()
+    const { robotsTxt } = await import("../app/robots.txt/route")
+    expect(robotsTxt()).toBe("User-Agent: *\nDisallow: /\n")
     expect((await import("../app/sitemap")).default()).toEqual([])
   })
 })
