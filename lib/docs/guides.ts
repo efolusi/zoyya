@@ -205,8 +205,8 @@ export const GUIDES: Guide[] = [
         "Baris pertama menghentikan zoyyad dan mencegahnya berjalan saat boot. Baris kedua melepas programnya. Baris ketiga menghapus tabel yang ditinggalkan mode ketat; jika tidak ada, nft memberi tahu dan tidak ada yang berubah.",
       ),
       p(
-        "A reboot also opens the network until zoyyad runs again. Then fix /etc/zoyya/rules.toml, or remove Zoyya.",
-        "Reboot juga membuka jaringan sampai zoyyad berjalan lagi. Lalu perbaiki /etc/zoyya/rules.toml, atau hapus Zoyya.",
+        "A reboot also opens the network until zoyyad runs again. Then fix /etc/zoyya/rules.toml, or remove Zoyya: removing the package opens the network without a reboot.",
+        "Reboot juga membuka jaringan sampai zoyyad berjalan lagi. Lalu perbaiki /etc/zoyya/rules.toml, atau hapus Zoyya: menghapus paketnya membuka jaringan tanpa reboot.",
       ),
     ],
   },
