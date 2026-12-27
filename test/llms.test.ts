@@ -5,7 +5,7 @@ import { CLI_HOLDER } from "../lib/legal"
 import { llmsTxt } from "../lib/seo/llms"
 import { llmsFullTxt } from "../lib/seo/llms-full"
 import { GET as GET_FULL } from "../app/llms-full.txt/route"
-import { DOC_PAGES, REF, docPath, restOf } from "../lib/docs/site"
+import { ADMIN_NOTE, APPROVAL, DOC_PAGES, REF, TIER, docPath, restOf } from "../lib/docs/site"
 import { GUIDES } from "../lib/docs/guides"
 import { LANGS, PAGES, pathOf } from "../lib/site/i18n"
 import { PAGE_META } from "../lib/site/meta"
@@ -66,6 +66,29 @@ describe("/llms-full.txt", () => {
       expect(full).toContain(command.usage)
     }
     for (const error of REF.errors) expect(full).toContain(`- ${error.code} (exit ${error.exit}): `)
+  })
+
+  const section = (path: string) => full.split(`\n### ${path}\n`)[1].split(/\n##/)[0]
+
+  it("says of each command who may run it, whether it needs sudo and when it needs a person's approval", () => {
+    for (const command of REF.commands) {
+      const text = section(command.path)
+      expect(text).toContain(TIER[command.tier].en)
+      expect(text.includes(ADMIN_NOTE.en)).toBe(Boolean(command.admin))
+      for (const x of command.confirm) expect(text).toContain(`${APPROVAL[x.tier].en} ${x.when.en}.`)
+    }
+    expect(REF.commands.some((c) => c.admin)).toBe(true)
+    expect(REF.commands.some((c) => c.confirm.length > 0)).toBe(true)
+  })
+
+  it("holds the global flags and the fields of the JSON envelope", () => {
+    for (const flag of REF.globalFlags) expect(full).toMatch(new RegExp(`\n- \`--${flag.name}\`[^\n]*: ${flag.usage.en}\n`))
+    expect(full).toContain(`Contract version ${REF.contract}.`)
+    for (const field of REF.envelope) expect(full).toContain(`- \`${field.key}\`: ${field.meaning.en}\n`)
+  })
+
+  it("states no version a command arrived in, as the docs pages state none", () => {
+    expect(full).not.toContain("Since: ")
   })
 
   it("answers as plain text, made once at build time", async () => {

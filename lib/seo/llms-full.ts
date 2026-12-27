@@ -1,6 +1,6 @@
 import { ERROR_HELP } from "../docs/errors"
 import { GUIDES, type Block } from "../docs/guides"
-import { REF } from "../docs/site"
+import { ADMIN_NOTE, APPROVAL, REF, TIER } from "../docs/site"
 import { llmsTxt } from "./llms"
 
 /**
@@ -9,6 +9,10 @@ import { llmsTxt } from "./llms"
  * guides, the catalogue of the release, the error help), so it cannot say what the pages do not
  * (test/llms.test.ts).
  */
+function flagLine(f: (typeof REF.globalFlags)[number]): string {
+  return `- \`--${f.name}\`${f.shorthand ? ` (\`-${f.shorthand}\`)` : ""} (${f.type}): ${f.usage.en}`
+}
+
 function block(b: Block): string[] {
   switch (b.kind) {
     case "h":
@@ -34,10 +38,13 @@ export function llmsFullTxt(): string {
     c.usage,
     "```",
     "",
-    ...c.flags.map((f) => `- \`--${f.name}\`${f.shorthand ? ` (\`-${f.shorthand}\`)` : ""} (${f.type}): ${f.usage.en}`),
+    ...c.flags.map(flagLine),
     ...(c.flags.length ? [""] : []),
     ...(c.examples.length ? ["Examples:", "", "```", ...c.examples, "```", ""] : []),
-    `Tier: ${c.tier}. Since: ${c.release}.${c.errors.length ? ` Error codes: ${c.errors.join(", ")}.` : ""}`,
+    TIER[c.tier].en,
+    ...(c.admin ? [ADMIN_NOTE.en] : []),
+    ...c.confirm.map((x) => `${APPROVAL[x.tier]?.en} ${x.when.en}.`),
+    ...(c.errors.length ? [`Error codes: ${c.errors.join(", ")}.`] : []),
     "",
   ])
   const exits = REF.exits.map((e) => `- ${e.code}: ${e.meaning.en}`)
@@ -48,6 +55,18 @@ export function llmsFullTxt(): string {
     `## Commands (${REF.release})`,
     "",
     ...commands,
+    "## Global flags",
+    "",
+    "Every command also takes these flags.",
+    "",
+    ...REF.globalFlags.map(flagLine),
+    "",
+    "## The JSON envelope",
+    "",
+    `Every command prints this envelope with -o json. Contract version ${REF.contract}.`,
+    "",
+    ...REF.envelope.map((e) => `- \`${e.key}\`: ${e.meaning.en}`),
+    "",
     "## Exit codes",
     "",
     ...exits,

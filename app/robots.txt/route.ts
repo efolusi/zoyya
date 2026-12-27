@@ -1,9 +1,8 @@
 import { PRODUCTION_HOST, isProductionHost } from "@/lib/seo/hosts"
 
 /**
- * The one Content-Signal value of every Efolusi site (chief, 2026-12-27; Meridian MD398 check 5): pages may
- * be indexed, used in an AI answer and used for training. A route handler, because Next's robots metadata
- * has no field for this line. Meridian's shared robots.txt builder replaces this file once it ships.
+ * The one Content-Signal value: pages may be indexed, used in an AI answer and used for training. A route
+ * handler, because Next's robots metadata has no field for this line.
  */
 export const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes"
 

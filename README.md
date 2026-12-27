@@ -14,7 +14,7 @@ checked against the command line itself (see below).
 Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on every page and every page
 is prerendered at build time. The one route that is not is `/healthz` (see below).
 
-- `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt` and `llms-full.txt` and `/healthz`.
+- `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
 - `components/site/`: the pages (`pages/`), the header and footer (`chrome.tsx`), the controls that need a script
   (`controls.tsx`: copy, theme, phone menu, replay of the flow, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
   one stylesheet (`site.css`).
