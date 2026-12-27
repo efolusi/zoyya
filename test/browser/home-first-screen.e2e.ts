@@ -40,7 +40,7 @@ describe("the hero of the home page", () => {
     })
 })
 
-// Owner, 2026-12-24: no button starts or pauses motion. The flow lines come to rest on their finished frame within
+// Per the design system, no button starts or pauses motion. The flow lines come to rest on their finished frame within
 // 5 s, play again on focus, and under reduced motion show that frame from the start.
 const RUNNING = `document.getAnimations().filter((a) => a.effect?.target?.classList?.contains('flow-line') && a.playState === 'running').length`
 
@@ -72,7 +72,7 @@ describe("the flow lines of the home page", () => {
   })
 })
 
-// Owner, 2026-12-24: the header menu stands at the left, 32 px after the wordmark, the tools at the right; on every
+// Per the shared header standard, the header menu stands at the left, 32 px after the wordmark, the tools at the right; on every
 // page, both languages and themes, no part of the header touches another.
 describe("the header", () => {
   it("has the menu 32 px after the wordmark and no part touching another", async () => {

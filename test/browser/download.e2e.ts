@@ -6,7 +6,7 @@ import { Chrome, type Tab } from "./chrome"
 // of the header on every page.
 //
 // Seen 2026-12-24 at 1440 dark: the Linux terminal was one block of 20 wrapped lines, the "From source" terminal
-// stood two thirds empty, and the third card was empty under its two rows. Chief, 2026-12-26: the two cards of the
+// stood two thirds empty, and the third card was empty under its two rows. The two cards of the
 // second row stand as tall as each other, so only the taller of the two holds no empty space under its content.
 
 const SITE = process.env.SITE_URL

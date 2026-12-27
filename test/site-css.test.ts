@@ -96,8 +96,8 @@ describe("the site's stylesheets", () => {
   })
 
   it("place the section headings by the design-system audit of 2026-12-26", () => {
-    // A: the heading stands above its list on the FAQ, compare #when, download #needs and security #limits (owner,
-    // 2026-12-26), and pricing #license (chief, 2026-12-26), as above every other list
+    // A: the heading stands above its list on the FAQ, compare #when, download #needs and security #limits, and
+    // pricing #license, as above every other list
     expect(rule(".faq-intro")).toContain("grid-column: 1 / -1")
     expect(rule(".faq-list")).toContain("grid-column: 1 / span 7")
     for (const sel of [".when-copy", ".when-list", ".need-copy", ".need-list", ".limits-copy", ".limits-list", ".lic-copy", ".lic-list", ".lic-actions"]) expect(rulesFor(sel), sel).toContain("grid-column: 1 / -1")

@@ -98,7 +98,7 @@ export const GLYPHS: Record<string, IconGlyph> = {
 
 /**
  * Three glyphs the design uses that Meridian 2.18.0 does not ship (`ban`, `circle-help`, `hash`): a Meridian
- * gap, sent to the design system through the zoyya coordinator. They stay here only until Meridian carries them.
+ * gap, reported to the design system. They stay here only until Meridian carries them.
  * They are Lucide paths (ISC), the set Meridian's own glyphs come from, drawn in the same span Meridian's Icon
  * renders.
  */

@@ -67,7 +67,7 @@ describe("every page", () => {
   })
 
   it.each(SITE.map((p) => [p.path, p] as const))("shows no control that starts or pauses motion (%s)", (_path, p) => {
-    // Owner, 2026-12-24: no start or pause button on any page; the flow rests within 5 s instead (site-css.test.ts).
+    // Per the design system: no start or pause button on any page; the flow rests within 5 s instead (site-css.test.ts).
     expect(p.html).not.toMatch(/class="pause"|Pause motion|Jeda gerak/)
   })
 
@@ -127,7 +127,7 @@ describe("the copy", () => {
 
   it.each(LANGS)("uses no marketing buzzword and no word of an unfinished product (%s)", (lang) => {
     const BUZZ = /\b(seamless\w*|powerful|revolutionary|cutting[- ]edge|next[- ]generation|effortless\w*|supercharge\w*|ai[- ]powered|game[- ]changer|world[- ]class)\b|revolusioner|canggih|terdepan|inovatif/i
-    // The product is shown as it will ship; a part not built yet carries "Coming soon" (owner's rule, 2026-12-22).
+    // The product is shown as it will ship; a part not built yet carries "Coming soon".
     const UNFINISHED =
       /\b(early|skeleton|in development|design stage|planned|roadmap|meant to|being built|not built|no date|beta)\b|tahap awal|masih awal|kerangka|rencana|sedang dibangun|belum dibangun|belum berfungsi/i
     expect(text(lang)).not.toMatch(BUZZ)
@@ -135,12 +135,12 @@ describe("the copy", () => {
   })
 
   it.each(LANGS)("calls nothing a sample or planned, on the pages and in their titles and descriptions (%s)", (lang) => {
-    // Owner's audit of the live sites, 2026-12-23: a part not built yet says "Coming soon", nothing else. A price
+    // A part not built yet says "Coming soon", nothing else. A price
     // that is not set is said so in words, never shown as a "sample" number.
     const meta = PAGES.map((page) => `${PAGE_META[page][lang].title}\n${PAGE_META[page][lang].description}`).join("\n")
     for (const words of [text(lang), meta]) {
       expect(words).not.toMatch(/\b(samples?|planned|plans? to|contoh|direncanakan)\b/i)
-      // nor that a price waits for a launch (owner, 2026-12-23): the Coming soon badge says it
+      // nor that a price waits for a launch: the Coming soon badge says it
       expect(words).not.toMatch(/\bset when\b|\bships\b|\bditetapkan saat\b|\bdirilis\b/i)
     }
     for (const p of SITE.filter((q) => q.lang === lang)) expect(p.html, p.path).not.toMatch(/\$[1-9]|Rp\s?[1-9]/) // the free plan's $0 is a fact
