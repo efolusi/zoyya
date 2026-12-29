@@ -76,7 +76,7 @@ export const GUIDES: Guide[] = [
       list(
         [
           "From a package: /usr/bin/zoyya, /usr/libexec/zoyya/zoyyad, the unit /usr/lib/systemd/system/zoyyad.service, the polkit action in /usr/share/polkit-1/actions, the country database in /usr/share/zoyya and the licences in /usr/share/doc/zoyya.",
-          "Dari paket: /usr/bin/zoyya, /usr/libexec/zoyya/zoyyad, unit /usr/lib/systemd/system/zoyyad.service, aksi polkit di /usr/share/polkit-1/actions, basis data negara di /usr/share/zoyya, dan lisensi di /usr/share/doc/zoyya.",
+          "Dari paket: /usr/bin/zoyya, /usr/libexec/zoyya/zoyyad, unit /usr/lib/systemd/system/zoyyad.service, aksi polkit di /usr/share/polkit-1/actions, database negara di /usr/share/zoyya, dan lisensi di /usr/share/doc/zoyya.",
         ],
         [
           "From the archive: /usr/local/bin/zoyya, /usr/local/libexec/zoyya/zoyyad, the unit /etc/systemd/system/zoyyad.service and the polkit action in /usr/local/share/polkit-1/actions.",
@@ -93,8 +93,8 @@ export const GUIDES: Guide[] = [
       ),
       cmd("sudo zoyya service uninstall"),
       p(
-        "It stops zoyyad, takes it off the boot, detaches its programs and opens the network. It deletes /etc/zoyya, /var/lib/zoyya and /run/zoyya. Add --keep-data to keep the rules, history and settings. After an install from the archive it also deletes the files the archive put there, and nothing is left.",
-        "Perintah ini menghentikan zoyyad, mengeluarkannya dari boot, melepas programnya, dan membuka jaringan. Perintah ini menghapus /etc/zoyya, /var/lib/zoyya, dan /run/zoyya. Tambahkan --keep-data untuk menyimpan aturan, riwayat, dan pengaturan. Setelah pemasangan dari arsip, perintah ini juga menghapus file yang ditaruh arsip itu, dan tidak ada yang tersisa.",
+        "It stops zoyyad, takes it off the boot, detaches its programs and opens the network. It deletes /etc/zoyya, /var/lib/zoyya and /run/zoyya. Add --keep-data to keep the rules, history and settings. After an install from the archive it also deletes the files the archive put there, and, without --keep-data, nothing is left.",
+        "Perintah ini menghentikan zoyyad, mengeluarkannya dari boot, melepas programnya, dan membuka jaringan. Perintah ini menghapus /etc/zoyya, /var/lib/zoyya, dan /run/zoyya. Tambahkan --keep-data untuk menyimpan aturan, riwayat, dan pengaturan. Setelah pemasangan dari arsip, perintah ini juga menghapus file yang ditaruh arsip itu, dan, tanpa --keep-data, tidak ada yang tersisa.",
       ),
       p("The files of a package stay until you remove the package. On Debian and Ubuntu:", "File paket tetap ada sampai paketnya Anda hapus. Di Debian dan Ubuntu:"),
       cmd("sudo apt remove zoyya"),
@@ -297,7 +297,7 @@ export const GUIDES: Guide[] = [
       cmd("sudo zoyya config set mode silent-allow"),
       p(
         "Over SSH this works too: Zoyya does not touch connections that come in, so you can still log in. Use a terminal (ssh -t): Zoyya asks for your password or a code on it. The rules and modes guide says what a strict mode does to a remote session.",
-        "Lewat SSH cara ini juga jalan: Zoyya tidak menyentuh sambungan yang masuk, jadi Anda tetap bisa login. Pakai terminal (ssh -t): Zoyya meminta kata sandi atau kode Anda di sana. Panduan aturan dan mode menjelaskan pengaruh mode ketat pada sesi jarak jauh.",
+        "Lewat SSH cara ini juga berfungsi: Zoyya tidak menyentuh sambungan yang masuk, jadi Anda tetap bisa login. Pakai terminal (ssh -t): Zoyya meminta kata sandi atau kode Anda di sana. Panduan aturan dan mode menjelaskan pengaruh mode ketat pada sesi jarak jauh.",
       ),
       p("If zoyyad does not run at all, open the network at the console:", "Jika zoyyad tidak berjalan sama sekali, buka jaringan dari konsol:"),
       cmd("sudo systemctl disable --now zoyyad", "sudo rm -r /sys/fs/bpf/zoyya", "sudo nft delete table inet zoyya"),
