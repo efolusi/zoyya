@@ -2284,10 +2284,10 @@ h2 + .t-lead,
   .cmp th:not(:first-child) {
     width: 200px;
   }
-  /* A mode's badge goes under its words, so the words keep the row's width. */
+  /* A mode's badge goes under its words, so the words keep the row's width; it keeps --text-chip-gap from them. */
   .mode {
     grid-template-columns: 40px minmax(0, 1fr);
-    row-gap: 8px;
+    row-gap: var(--text-chip-gap);
   }
   .mode .badge {
     grid-column: 2;
