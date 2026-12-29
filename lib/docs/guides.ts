@@ -240,7 +240,7 @@ export const GUIDES: Guide[] = [
         "To get back in, log in over SSH with a terminal and set another mode. Zoyya asks for your password or a code on that terminal: ssh -t gives one, and a command sent without a terminal is refused.",
         "Untuk masuk kembali, login lewat SSH dengan terminal lalu pasang mode lain. Zoyya meminta kata sandi atau kode Anda di terminal itu: ssh -t menyediakannya, dan perintah yang dikirim tanpa terminal ditolak.",
       ),
-      cmd("ssh -t admin@host.example sudo zoyya config set mode silent-allow"),
+      cmd("ssh -t host.example sudo zoyya config set mode silent-allow"),
       h("gone", "When zoyyad stops", "Saat zoyyad berhenti"),
       p(
         "3 seconds after zoyyad stops, a strict mode lets only DNS and localhost through. silent-allow lets everything through.",

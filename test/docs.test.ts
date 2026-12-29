@@ -297,6 +297,9 @@ describe("the claims of the guides and the error help", () => {
      "The value is below a safe minimum.",
      "block-all was not confirmed in 60 seconds, so the mode before came back.",
      "Run the same command again within 60 seconds to keep block-all.",
+    // Read against the sensor's code (internal/sensor/linux/nft_linux.go, bpf/sensor.c) at the release the site offers.
+    "Zoyya judges only new connections that the computer starts. It does not touch connections that come in. So in every mode, block-all too, an open SSH session stays open and a new SSH login still reaches the computer.",
+    "If you reach the computer only through such a tunnel or login step, a strict mode can lock you out. In silent-deny, allow it with a rule first. block-all lets no rule through, so keep a console at hand before you confirm it.",
   ]
   it("says them only in sentences read for it", () => {
     const texts: string[] = []
