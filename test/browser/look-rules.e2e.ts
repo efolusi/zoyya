@@ -101,11 +101,25 @@ describe("a chip under a text", () => {
         const kind = row.parentElement.className + ' / ' + text.className;
         (kinds[kind] ||= []).push(g);
       }
+      // a chip that wraps under the words of its row (a mode of the home page at 760 px and below)
+      for (const chip of document.querySelectorAll('.mode > .ef-badge')) {
+        const text = chip.previousElementSibling;
+        if (!text || !chip.getClientRects().length) continue;
+        const r = document.createRange(); r.selectNodeContents(text);
+        const lines = [...r.getClientRects()].filter((b) => b.width > 0 && b.height > 0);
+        const last = Math.max(...lines.map((b) => b.bottom));
+        const g = chip.getBoundingClientRect().top - last;
+        if (g < 0) continue; // beside its words, not under them
+        n++;
+        if (g < gap - 1) bad.push('"' + chip.textContent.trim().slice(0, 40) + '" stands ' + g.toFixed(1) + ' px under its text, under ' + gap);
+        (kinds['mode / ' + text.className] ||= []).push(g);
+      }
       for (const [k, gs] of Object.entries(kinds)) if (Math.max(...gs) - Math.min(...gs) > 1) bad.push(k + ': gaps of one kind differ: ' + gs.map((g) => g.toFixed(1)).join(', '));
       return { n, bad };
     })()`
-    // home 1, pricing 1, compare 5, each docs page 1: 8 per language and page set, in each view
-    await everywhere(paths, check, WIDTHS, 8 * LANGS.length * THEMES.length * WIDTHS.length)
+    // home 1, pricing 1, compare 5, each docs page 1: 8 per language and page set, in each view;
+    // and the 4 modes of the home page, whose chips go under their words at 320 and 390 px
+    await everywhere(paths, check, WIDTHS, (8 * WIDTHS.length + 4 * 2) * LANGS.length * THEMES.length)
   })
 })
 
