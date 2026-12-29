@@ -34,6 +34,16 @@ export const EXAMPLE_FIXES = {
   "zoyya connection capture start curl --via Chrome --dry-run": "zoyya connection capture start curl --via /opt/google/chrome/chrome --dry-run",
 }
 
+/**
+ * Texts and examples of the catalogue that name another firewall product, each with what the pages show instead
+ * (null: the example is left out). The site names other products on the compare page only; the command line's
+ * README lists the import formats by name, and the docs and home pages link there.
+ */
+export const NAME_FIXES = {
+  "zoyya, lsrules or lulu": "zoyya, or a format of rules exported from other firewalls",
+  "zoyya import lulu-rules.json --format lulu": null,
+}
+
 const APPROVAL = { person: "NEEDS_PERSON", protected: "PROTECTED_TARGET", dangerous: "CONFIRM_REQUIRED", safety: "SAFETY_SETTING" }
 
 /**
@@ -46,7 +56,8 @@ export function generate(catalogue, words) {
   const release = `v${catalogue.meta.version}`
   if (!/^v\d+\.\d+\.\d+$/.test(release)) throw new Error(`the catalogue names no release version: ${catalogue.meta.version}`)
   const missing = []
-  const both = (en) => {
+  const both = (text) => {
+    const en = NAME_FIXES[text] ?? text
     if (DASHES.test(en)) throw new Error(`a dash in the catalogue text: ${en}`)
     const id = words[en]
     if (id === undefined) missing.push(en)
@@ -73,7 +84,7 @@ export function generate(catalogue, words) {
         group: words[0],
         usage: c.usage,
         short: both(c.short),
-        examples: c.example ? c.example.split("\n").filter(Boolean).map((e) => EXAMPLE_FIXES[e] ?? e) : [],
+        examples: c.example ? c.example.split("\n").filter(Boolean).filter((e) => NAME_FIXES[e] !== null).map((e) => EXAMPLE_FIXES[e] ?? e) : [],
         flags: c.flags.map(flag),
         tier: c.tier,
         admin: c.admin,

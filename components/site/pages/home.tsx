@@ -4,7 +4,7 @@ import { I } from "../icon"
 import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { homeHelp, OUTPUT } from "@/lib/cli/table"
-import { REPO_URL } from "@/lib/addresses"
+import { IMPORT_FORMATS_URL, REPO_URL } from "@/lib/addresses"
 import { linesOf } from "@/lib/install"
 import { BrandMark } from "@/components/shared/brand-mark"
 
@@ -265,9 +265,12 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <b>{t("Export and import", "Ekspor dan impor")}</b>
                   <span>
                     {t(
-                      "zoyya export writes your rules to a new file. zoyya import adds the rules of a Zoyya, Little Snitch or LuLu file, and skips and names a rule it cannot hold as it was meant.",
-                      "zoyya export menulis aturan Anda ke file baru. zoyya import menambahkan aturan dari file Zoyya, Little Snitch, atau LuLu, lalu melewati dan menyebut aturan yang tidak bisa dipegangnya sesuai maksud aslinya.",
-                    )}
+                      "zoyya export writes your rules to a new file. zoyya import adds the rules of a Zoyya file or rules exported from other firewalls, and skips and names a rule it cannot hold as it was meant.",
+                      "zoyya export menulis aturan Anda ke file baru. zoyya import menambahkan aturan dari file Zoyya atau aturan yang diekspor dari firewall lain, lalu melewati dan menyebut aturan yang tidak bisa dipegangnya sesuai maksud aslinya.",
+                    )}{" "}
+                    <a className="link" href={IMPORT_FORMATS_URL}>
+                      {t("See the formats it reads", "Lihat format yang dibacanya")}
+                    </a>
                   </span>
                 </div>
               </li>
@@ -663,7 +666,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             </details>
             <details>
               <summary>
-                {t("How is Zoyya different from Little Snitch and LuLu?", "Apa beda Zoyya dengan Little Snitch dan LuLu?")}
+                {t("How is Zoyya different from other firewalls?", "Apa beda Zoyya dengan firewall lain?")}
                 <I name="chevron-down" size={20} />
               </summary>
               <p>
