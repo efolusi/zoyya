@@ -1495,7 +1495,7 @@
         "id": "Membuat aturan untuk program, host, atau port"
       },
       "examples": [
-        "zoyya rule create --program Spotify --action deny",
+        "zoyya rule create --program /usr/bin/curl --action deny",
         "zoyya rule create --program /usr/bin/curl --host example.com --action deny --dry-run",
         "zoyya rule create --connection 12 --action deny"
       ],

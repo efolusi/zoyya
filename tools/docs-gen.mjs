@@ -23,6 +23,16 @@ function compareVersions(a, b) {
 }
 
 /** The error codes a command can answer, as its catalogue entry says: its admin mark, tier, approvals and release. */
+/**
+ * Examples of the catalogue that the command line itself refuses, each with the line the pages show instead.
+ * v0.4.3 shows `--program Spotify`, a bare name, which rule create refuses on Linux (a program is known by its
+ * full path). The command line's own example is fixed upstream; an entry goes once the catalogue of a release
+ * the site offers no longer holds its line. test/examples.test.ts checks every example the site shows.
+ */
+export const EXAMPLE_FIXES = {
+  "zoyya rule create --program Spotify --action deny": "zoyya rule create --program /usr/bin/curl --action deny",
+}
+
 const APPROVAL = { person: "NEEDS_PERSON", protected: "PROTECTED_TARGET", dangerous: "CONFIRM_REQUIRED", safety: "SAFETY_SETTING" }
 
 /**
@@ -62,7 +72,7 @@ export function generate(catalogue, words) {
         group: words[0],
         usage: c.usage,
         short: both(c.short),
-        examples: c.example ? c.example.split("\n").filter(Boolean) : [],
+        examples: c.example ? c.example.split("\n").filter(Boolean).map((e) => EXAMPLE_FIXES[e] ?? e) : [],
         flags: c.flags.map(flag),
         tier: c.tier,
         admin: c.admin,
