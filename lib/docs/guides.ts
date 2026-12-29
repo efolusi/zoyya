@@ -71,6 +71,39 @@ export const GUIDES: Guide[] = [
       p("Check that it runs:", "Periksa bahwa layanannya berjalan:"),
       cmd("zoyya status"),
       p("Then read the first use guide.", "Lalu baca panduan pemakaian pertama."),
+      h("uninstall", "Remove Zoyya", "Menghapus Zoyya"),
+      p("An install puts these files on the computer:", "Pemasangan menaruh file berikut di komputer:"),
+      list(
+        [
+          "From a package: /usr/bin/zoyya, /usr/libexec/zoyya/zoyyad, the unit /usr/lib/systemd/system/zoyyad.service, the polkit action in /usr/share/polkit-1/actions, the country database in /usr/share/zoyya and the licences in /usr/share/doc/zoyya.",
+          "Dari paket: /usr/bin/zoyya, /usr/libexec/zoyya/zoyyad, unit /usr/lib/systemd/system/zoyyad.service, aksi polkit di /usr/share/polkit-1/actions, basis data negara di /usr/share/zoyya, dan lisensi di /usr/share/doc/zoyya.",
+        ],
+        [
+          "From the archive: /usr/local/bin/zoyya, /usr/local/libexec/zoyya/zoyyad, the unit /etc/systemd/system/zoyyad.service and the polkit action in /usr/local/share/polkit-1/actions.",
+          "Dari arsip: /usr/local/bin/zoyya, /usr/local/libexec/zoyya/zoyyad, unit /etc/systemd/system/zoyyad.service, dan aksi polkit di /usr/local/share/polkit-1/actions.",
+        ],
+        [
+          "Once zoyyad runs: the rules and settings in /etc/zoyya, the log and the connection history in /var/lib/zoyya, its socket in /run/zoyya, and its programs in /sys/fs/bpf/zoyya.",
+          "Setelah zoyyad berjalan: aturan dan pengaturan di /etc/zoyya, log dan riwayat sambungan di /var/lib/zoyya, socket-nya di /run/zoyya, dan programnya di /sys/fs/bpf/zoyya.",
+        ],
+      ),
+      p(
+        "First remove the service and its data. zoyyad must run for this, and it asks for your password or a code:",
+        "Pertama, hapus layanan dan datanya. zoyyad wajib berjalan untuk ini, dan ia meminta kata sandi atau kode Anda:",
+      ),
+      cmd("sudo zoyya service uninstall"),
+      p(
+        "It stops zoyyad, takes it off the boot, detaches its programs and opens the network. It deletes /etc/zoyya, /var/lib/zoyya and /run/zoyya. Add --keep-data to keep the rules, history and settings. After an install from the archive it also deletes the files the archive put there, and nothing is left.",
+        "Perintah ini menghentikan zoyyad, mengeluarkannya dari boot, melepas programnya, dan membuka jaringan. Perintah ini menghapus /etc/zoyya, /var/lib/zoyya, dan /run/zoyya. Tambahkan --keep-data untuk menyimpan aturan, riwayat, dan pengaturan. Setelah pemasangan dari arsip, perintah ini juga menghapus file yang ditaruh arsip itu, dan tidak ada yang tersisa.",
+      ),
+      p("The files of a package stay until you remove the package. On Debian and Ubuntu:", "File paket tetap ada sampai paketnya Anda hapus. Di Debian dan Ubuntu:"),
+      cmd("sudo apt remove zoyya"),
+      p("On Fedora and RHEL:", "Di Fedora dan RHEL:"),
+      cmd("sudo dnf remove zoyya"),
+      p(
+        "Removing the package also stops zoyyad and opens the network. Without zoyya service uninstall first, /etc/zoyya and /var/lib/zoyya stay. On Debian and Ubuntu, sudo apt purge zoyya removes them too; on Fedora and RHEL, delete them by hand.",
+        "Menghapus paket juga menghentikan zoyyad dan membuka jaringan. Tanpa zoyya service uninstall lebih dulu, /etc/zoyya dan /var/lib/zoyya tetap ada. Di Debian dan Ubuntu, sudo apt purge zoyya ikut menghapusnya; di Fedora dan RHEL, hapus keduanya secara manual.",
+      ),
     ],
   },
   {
@@ -190,6 +223,24 @@ export const GUIDES: Guide[] = [
       ),
       p("To leave block-all at once, set another mode. This works with the network cut:", "Untuk keluar dari block-all segera, pasang mode lain. Cara ini tetap jalan walau jaringan terputus:"),
       cmd("sudo zoyya config set mode silent-allow"),
+      h("remote", "Over SSH: what the strict modes touch", "Lewat SSH: apa yang disentuh mode ketat"),
+      p(
+        "Zoyya judges only new connections that the computer starts. It does not touch connections that come in. So in every mode, block-all too, an open SSH session stays open and a new SSH login still reaches the computer.",
+        "Zoyya hanya menilai sambungan baru yang dimulai komputer itu. Sambungan yang masuk tidak disentuh. Jadi di setiap mode, termasuk block-all, sesi SSH yang terbuka tetap terbuka dan login SSH baru tetap sampai ke komputer.",
+      ),
+      p(
+        "A strict mode stops what the computer starts itself: an ssh, git or curl run on it, and any part of a login that goes out to the network, such as a directory server (LDAP), keys read from a cloud metadata service, or a tunnel the computer dials out to (WireGuard, Tailscale, cloudflared, autossh -R). A connection that is already open keeps going; its next new connection is stopped.",
+        "Mode ketat menghentikan sambungan yang dimulai komputer itu sendiri: ssh, git, atau curl yang dijalankan di sana, dan setiap bagian login yang keluar ke jaringan, misalnya server direktori (LDAP), kunci yang dibaca dari layanan metadata cloud, atau terowongan yang dihubungi komputer itu ke luar (WireGuard, Tailscale, cloudflared, autossh -R). Sambungan yang sudah terbuka tetap berjalan; sambungan baru berikutnya dihentikan.",
+      ),
+      p(
+        "If you reach the computer only through such a tunnel or login step, a strict mode can lock you out. In silent-deny, allow it with a rule first. block-all lets no rule through, so keep a console at hand before you confirm it.",
+        "Jika Anda menjangkau komputer itu hanya lewat terowongan atau langkah login seperti itu, mode ketat bisa mengunci Anda di luar. Di silent-deny, izinkan dulu dengan aturan. block-all tidak meloloskan aturan apa pun, jadi siapkan konsol sebelum Anda mengonfirmasinya.",
+      ),
+      p(
+        "To get back in, log in over SSH with a terminal and set another mode. Zoyya asks for your password or a code on that terminal: ssh -t gives one, and a command sent without a terminal is refused.",
+        "Untuk masuk kembali, login lewat SSH dengan terminal lalu pasang mode lain. Zoyya meminta kata sandi atau kode Anda di terminal itu: ssh -t menyediakannya, dan perintah yang dikirim tanpa terminal ditolak.",
+      ),
+      cmd("ssh -t admin@host.example sudo zoyya config set mode silent-allow"),
       h("gone", "When zoyyad stops", "Saat zoyyad berhenti"),
       p(
         "3 seconds after zoyyad stops, a strict mode lets only DNS and localhost through. silent-allow lets everything through.",
@@ -244,6 +295,10 @@ export const GUIDES: Guide[] = [
       h("closed", "The network is closed", "Jaringan tertutup"),
       p("If a strict mode blocks what you need, set the default mode:", "Jika mode ketat memblokir yang Anda butuhkan, pasang mode bawaan:"),
       cmd("sudo zoyya config set mode silent-allow"),
+      p(
+        "Over SSH this works too: Zoyya does not touch connections that come in, so you can still log in. Use a terminal (ssh -t): Zoyya asks for your password or a code on it. The rules and modes guide says what a strict mode does to a remote session.",
+        "Lewat SSH cara ini juga jalan: Zoyya tidak menyentuh sambungan yang masuk, jadi Anda tetap bisa login. Pakai terminal (ssh -t): Zoyya meminta kata sandi atau kode Anda di sana. Panduan aturan dan mode menjelaskan pengaruh mode ketat pada sesi jarak jauh.",
+      ),
       p("If zoyyad does not run at all, open the network at the console:", "Jika zoyyad tidak berjalan sama sekali, buka jaringan dari konsol:"),
       cmd("sudo systemctl disable --now zoyyad", "sudo rm -r /sys/fs/bpf/zoyya", "sudo nft delete table inet zoyya"),
       p(
