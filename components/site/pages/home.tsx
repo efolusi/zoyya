@@ -294,7 +294,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 {"\n\n"}
                 <span className="p">[[rule]]</span>
                 {"\n"}
-                <span className="c">program</span> = <span className="g">&quot;curl&quot;</span>
+                <span className="c">program</span> = <span className="g">&quot;/usr/bin/curl&quot;</span>
                 {"\n"}
                 <span className="c">host</span> = <span className="g">&quot;*.github.com&quot;</span>
                 {"\n"}
@@ -304,7 +304,9 @@ export function HomePage({ lang }: { lang: Lang }) {
                 {"\n\n"}
                 <span className="p">[[rule]]</span>
                 {"\n"}
-                <span className="c">program</span> = <span className="g">&quot;Spotify&quot;</span>
+                <span className="c">program</span> = <span className="g">&quot;/usr/bin/curl&quot;</span>
+                {"\n"}
+                <span className="c">host</span> = <span className="g">&quot;tracker.example&quot;</span>
                 {"\n"}
                 <span className="c">action</span> = <span className="g">&quot;deny&quot;</span>
               </pre>
