@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { generate, serialise } from "../tools/docs-gen.mjs"
+import { generate, NAME_FIXES, serialise } from "../tools/docs-gen.mjs"
 import CATALOGUE from "../lib/docs/catalogue.json"
 import WORDS from "../lib/docs/words.id.json"
 import { CommandPage, CommandsIndexPage, ErrorsPage, GuidePage } from "../components/site/docs/pages"
@@ -15,7 +15,8 @@ import { COMMAND_PAGES, DOC_PAGES, DOC_PATHS, GUIDE_PAGES, REF, docPath, restOf,
 import { docPageJsonLd, pageJsonLd } from "../lib/seo/json-ld"
 import { llmsTxt } from "../lib/seo/llms"
 import { LANGS, type Lang } from "../lib/site/i18n"
-import { attrs, decode, elementsWith, textOf } from "./site"
+import { attrs, decode, elementsWith, SITE, textOf } from "./site"
+import { PAGE_META } from "../lib/site/meta"
 
 /**
  * The pages below /docs against the catalogue of the command line (lib/docs/catalogue.json, the output of
@@ -309,5 +310,24 @@ describe("the claims of the guides and the error help", () => {
     }
     for (const help of Object.values(ERROR_HELP)) texts.push(help.en.means, help.en.fix)
     expect([...new Set(texts.filter((t) => CLAIM.test(t)))].filter((t) => !READ.includes(t))).toEqual([])
+  })
+})
+
+describe("other firewall products are named on the compare page only", () => {
+  const NAMES = /little ?snitch|littlesnitch|lulu|objective-see/i
+
+  it("keeps every NAME_FIXES key a text of the catalogue, so a fix never goes stale", () => {
+    const text = readFileSync(new URL("../lib/docs/catalogue.json", import.meta.url), "utf8")
+    for (const key of Object.keys(NAME_FIXES)) expect(text, key).toContain(JSON.stringify(key).slice(1, -1))
+  })
+
+  it("names none of them in the text of any page but compare, its meta, the reference or the Indonesian words", () => {
+    const hits: string[] = []
+    for (const p of SITE) if (p.page !== "compare" && NAMES.test(p.html)) hits.push(p.path)
+    for (const p of ALL) if (NAMES.test(p.html)) hits.push(p.path)
+    for (const [page, meta] of Object.entries(PAGE_META)) if (page !== "compare" && NAMES.test(JSON.stringify(meta))) hits.push(`meta ${page}`)
+    if (NAMES.test(readFileSync(new URL("../lib/docs/reference.json", import.meta.url), "utf8"))) hits.push("lib/docs/reference.json")
+    if (NAMES.test(JSON.stringify(WORDS))) hits.push("lib/docs/words.id.json")
+    expect(hits).toEqual([])
   })
 })
