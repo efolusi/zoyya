@@ -71,7 +71,7 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
 }
 
 /** The release of the logo files in public/ (efolusi/efolusi, brand/logos), carried by the icon addresses. */
-export const ICON_VERSION = "2026-12-24"
+export const ICON_VERSION = "2026-12-30"
 
 /** The tagline of the social card, in each language. */
 export const CARD: Record<Lang, string> = {
