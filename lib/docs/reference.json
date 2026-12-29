@@ -1144,7 +1144,7 @@
       },
       "examples": [
         "zoyya connection capture start Spotify",
-        "zoyya connection capture start curl --via Chrome --dry-run"
+        "zoyya connection capture start curl --via /opt/google/chrome/chrome --dry-run"
       ],
       "flags": [
         {
