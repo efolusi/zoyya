@@ -28,7 +28,16 @@ export function pathOf(lang: Lang, page: Page, hash = ""): string {
   return `${base}${hash ? `#${hash}` : ""}`
 }
 
-/** The other language, for the switch in the footer. */
+/**
+ * Where the language switch leads: the same page in the other language. A switch to English goes through
+ * /en/<page>, whose 308 to /<page> also stores lang=en (lib/lang-route.ts); a plain link to /<page> would send
+ * a reader who chose Indonesian back to /id from the home page.
+ */
+export function switchPath(to: Lang, path: string): string {
+  return to === "en" ? `/en${path === "/" ? "" : path}` : path
+}
+
+/** The other language, for the switch in the header and the footer. */
 export function otherLang(lang: Lang): Lang {
   return lang === "en" ? "id" : "en"
 }

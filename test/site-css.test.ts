@@ -28,13 +28,14 @@ describe("the site's stylesheets", () => {
     // taste checker reads as a page that hides focus.
     expect(globals).not.toMatch(/@import "@efolusi\/meridian\/styles\.css"|components\.css/)
     expect(globals).toContain(`@import "@efolusi/meridian/base.css";`)
-    expect(globals).not.toMatch(/@import "@efolusi\/meridian\/(tokens\/|[a-z]+\/[A-Z])/)
+    // one component sheet: the header's (it brings SiteHeaderTools, ThemeToggle, Button and SkipLink)
+    expect([...globals.matchAll(/@import "@efolusi\/meridian\/(tokens\/|[a-z]+\/[A-Z])[^"]*"/g)].map((m) => m[0])).toEqual([
+      `@import "@efolusi/meridian/marketing/SiteHeader.css"`,
+    ])
   })
 
-  it("hide the skip link until it has the focus, and ring it as every control is ringed", () => {
-    expect(rule(".skip-link.ef-skip")).toContain("clip-path: inset(50%)")
-    expect(rule(".skip-link.ef-skip:focus")).toContain("clip-path: none")
-    expect(rule(".skip-link.ef-skip:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
+  it("leave the one ring of the header and the skip link to Meridian's sheet (one ring per control)", () => {
+    expect(css).not.toMatch(/\.skip-link|\.ef-skip\s*[{:,]|\.ef-site-header[^*]*\{/)
   })
 
   it("scroll without smoothing, as the approved design does, so a Tab lands on a control already in view", () => {
@@ -45,21 +46,10 @@ describe("the site's stylesheets", () => {
     expect(rule(".table-scroll:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
   })
 
-  it("move the header links and tools into the menu below 860 px, leaving the logo and the menu button (header standard)", () => {
-    expect(rule(".nav-links,\n  .head-actions > .head-tools", "(max-width: 859px)")).toContain("display: none")
-    expect(rule(".menu-btn", "(max-width: 859px)")).toContain("display: flex")
-    expect(rule(".mnav", "(min-width: 860px)")).toContain("display: none")
-  })
 
   it("let a code bar with a badge wrap on a phone, so the file name is not covered", () => {
     expect(rule(".win .bar.bar--badge", "(max-width: 760px)")).toContain("flex-wrap: wrap")
     expect(readFileSync("components/site/parts.tsx", "utf8")).toContain('className={badge ? "bar bar--badge" : "bar"}')
-  })
-
-  it("put the header menu at the left, 32 px after the wordmark, and the tools at the right", () => {
-    expect(rule(".site-header .bar")).toContain("gap: 24px")
-    expect(rule(".nav-links")).toContain("margin-left: 8px")
-    expect(rule(".head-actions")).toContain("margin-left: auto")
   })
 
   it("let the flow lines rest on their finished frame within 5 s, the frame reduced motion shows (WCAG 2.2.2)", () => {
@@ -86,7 +76,7 @@ describe("the site's stylesheets", () => {
   })
 
   it("ring every focusable element the site's way, so the browser's own ring never shows", () => {
-    expect(rule(".zy :focus-visible,\n.btn.ef-btn:focus-visible")).toContain("outline: 2px solid var(--text-primary)")
+    expect(rule(".zy :focus-visible:not(.ef-site-header *, .ef-skip),\n.btn.ef-btn:focus-visible:not(.ef-site-header *)")).toContain("outline: 2px solid var(--text-primary)")
     expect(rule('.zy [tabindex="-1"]:focus')).toContain("outline: none")
   })
 
@@ -118,15 +108,12 @@ describe("the site's stylesheets", () => {
     expect(rule(".win pre.nowrap")).toContain("white-space: pre")
   })
 
-  it("draw the header tools as the header standard: language, theme, GitHub, primary; each boxed, 44 px", () => {
+  it("draw the header as Meridian's SiteHeader, its tools as data: language, theme, GitHub, Download", () => {
     const chrome = readFileSync("components/site/chrome.tsx", "utf8")
-    expect(chrome).toMatch(/<>\s*<LangLink[^>]*\/>\s*<ThemeButton[^>]*\/>\s*<a className="tool tool-icon" href=\{REPO_URL\} aria-label="GitHub" data-tip="GitHub">/)
-    expect(chrome).toMatch(/<div className="head-tools">\s*<Tools[^>]*\/>\s*<Button[^>]*variant="primary"/)
-    const tool = rulesFor(".head-tools .tool")
-    for (const v of ["height: var(--tap-min)", "border: 1px solid var(--border-control)", "border-radius: var(--radius-md)"]) expect(tool, v).toContain(v)
-    expect(rulesFor(".head-tools .tool-icon")).toContain("width: var(--tap-min)")
-    expect(rulesFor(".head-tools .btn.tool-primary")).toContain("height: var(--tap-min)")
-    expect(rulesFor(".head-tools")).toContain("gap: var(--space-2)")
+    expect(chrome).toContain('import { SiteHeader } from "@efolusi/meridian/marketing/SiteHeader.js"')
+    expect(chrome).toMatch(/tools=\{\{\s*language: \{[^}]+\},\s*github: REPO_URL,\s*primary: \{[^}]+\},\s*\}\}/)
+    // the default fold, 859 px, is this site's switch width
+    expect(chrome).not.toMatch(/\bfold=/)
   })
 
   it("animate no h1: the heading is the LCP text and stands from the first frame", () => {

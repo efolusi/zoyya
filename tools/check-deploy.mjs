@@ -43,7 +43,10 @@ async function readUntil({ site, path, tries, intervalMs, sleep, log, failure, j
   for (let i = 1; ; i++) {
     let problem
     try {
-      const response = await fetch(`${site}${path}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+      // The page's own language as the stored choice: the root then answers its English page wherever the
+      // check runs, and no page has a choice to store, so each keeps the page cache rule (lib/lang-route.ts).
+      const lang = path === "/id" || path.startsWith("/id/") ? "id" : "en"
+      const response = await fetch(`${site}${path}`, { headers: { cookie: `lang=${lang}` }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
       const body = await response.text()
       problem = judge(response, body)
       if (!problem) return response

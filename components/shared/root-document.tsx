@@ -1,12 +1,9 @@
-import { SkipLink } from "@efolusi/meridian/navigation/SkipLink.js"
 import type { ReactNode } from "react"
 import "@/app/globals.css"
 import "@/components/site/site.css"
 import "@/components/site/art.css"
 import "@/components/site/docs.css"
-import { AppProviders } from "@/components/shared/app-providers"
 import type { Lang } from "@/lib/site/i18n"
-import { SKIP_LABEL } from "@/lib/site/meta"
 import { THEME_SCRIPT } from "@/lib/theme"
 
 // Fonts (Figtree body / Bricolage display / JetBrains mono) ship as @font-face
@@ -29,8 +26,7 @@ export function RootDocument({ lang, children }: { lang: Lang; children: ReactNo
       <body className="zy" suppressHydrationWarning>
         {/* First in <body>, so it runs before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <SkipLink className="skip-link">{SKIP_LABEL[lang]}</SkipLink>
-        <AppProviders>{children}</AppProviders>
+        {children}
       </body>
     </html>
   )

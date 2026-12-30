@@ -24,7 +24,7 @@ type Ring = { ring: string; outline: string; width: string; accent: string; page
 const READ = `(() => {
   const probe = (v) => { const d = document.createElement("i"); d.style.color = v; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c }
   const root = getComputedStyle(document.documentElement)
-  const el = document.querySelector("a[href]")
+  const el = document.querySelector("main a[href], footer a[href]")
   if (!el) return null
   el.focus({ focusVisible: true })
   const cs = getComputedStyle(el)
