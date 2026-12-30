@@ -123,7 +123,14 @@ export const CLAIMS: Record<string, readonly Source[]> = {
   "zoyyad prunes at start and every 5 minutes, and keeps the log under 1 GiB.": [PRUNE, CAP],
   "Needs a person's yes: an admin's password through polkit, or a code typed at the terminal where polkit cannot ask.": [PERSON_ONLY, POLKIT, TYPED],
   "A caller with an AI agent above it is refused.": [AGENT_ABOVE],
-  "polkit asks for an admin's password before a change that loosens; without it, Zoyya asks for a typed code.": [PERSON_ONLY, POLKIT, TYPED],
+  // stated more precisely on 2026-12-30: the version polkit needs depends on where the install puts the action
+  "polkit asks for an admin's password before a change that loosens.": [PERSON_ONLY, POLKIT],
+  "Without it, Zoyya asks for a typed code.": [TYPED],
+  "The deb and rpm need polkit 125 or newer; an install from the archive or from source needs 126 or newer, which reads the action it puts in /usr/local.": [
+    README("With polkit 125 or newer, `zoyyad` asks polkit"),
+    README("the archive install puts it in `/usr/local/share/polkit-1/actions`, which polkit reads from version 126"),
+    { file: "internal/service/unit.go", text: 'LocalPolicy = "/usr/local/share/polkit-1/actions/" + presence.PolicyFile' },
+  ],
   // home, compare, security
   "A log that prunes itself": [PRUNE],
   "zoyyad prunes the log at start and every 5 minutes, by your retention setting (default 30 days) and a 1 GiB cap.": [PRUNE, RETENTION, CAP],

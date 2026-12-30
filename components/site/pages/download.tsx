@@ -165,10 +165,10 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                   ],
                   [
                     "user",
-                    ["systemd, and polkit 125 or newer", "systemd, dan polkit 125 atau yang lebih baru"],
+                    ["systemd, and polkit 125 or 126", "systemd, dan polkit 125 atau 126"],
                     [
-                      "systemd runs zoyyad. polkit asks for an admin's password before a change that loosens; without it, Zoyya asks for a typed code.",
-                      "systemd menjalankan zoyyad. polkit meminta kata sandi admin sebelum perubahan yang melonggarkan; tanpa polkit, Zoyya meminta kode yang diketik.",
+                      "systemd runs zoyyad. polkit asks for an admin's password before a change that loosens. The deb and rpm need polkit 125 or newer; an install from the archive or from source needs 126 or newer, which reads the action it puts in /usr/local. Without it, Zoyya asks for a typed code.",
+                      "systemd menjalankan zoyyad. polkit meminta kata sandi admin sebelum perubahan yang melonggarkan. Paket deb dan rpm butuh polkit 125 atau yang lebih baru; pemasangan dari arsip atau dari kode sumber butuh 126 atau yang lebih baru, yang membaca aksi yang ditaruhnya di /usr/local. Tanpa polkit, Zoyya meminta kode yang diketik.",
                     ],
                   ],
                   [
