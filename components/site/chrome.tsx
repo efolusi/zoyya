@@ -142,7 +142,7 @@ export function SitePage({
       {/* The page's structured data (lib/seo/json-ld.ts), in the served HTML. A data block: no script runs. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialiseJsonLd(jsonLd ?? pageJsonLd(lang, page)) }} />
       <Header lang={lang} page={page} alt={alt} />
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <Footer lang={lang} page={page} alt={alt} />
       {moments ? <Moments /> : null}
       {moments ? <FlowReplay /> : null}

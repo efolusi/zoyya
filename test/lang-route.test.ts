@@ -49,7 +49,7 @@ describe("the language of the home page", () => {
 
 describe("the English addresses under /en", () => {
   it("lead to the page at the root with a 308 that stores English", () => {
-    for (const [from, to] of [["/en", "/"], ["/en/", "/"], ["/en/pricing", "/pricing"], ["/en/docs/rules?x=1", "/docs/rules?x=1"]]) {
+    for (const [from, to] of [["/en", "/"], ["/en/", "/"], ["/en/pricing", "/pricing"], ["/en/docs/rules?x=1", "/docs/rules?x=1"], ["/en//example.com", "/example.com"], ["/en/\\example.com", "/example.com"], ["/en///x", "/x"]]) {
       const r = languageRedirect(at(from, { cookie: "lang=id" }))
       expect(r?.status, from).toBe(308)
       expect(r?.headers.get("location"), from).toBe(to)

@@ -19,7 +19,8 @@ export function languageRedirect(request: Request): Response | null {
   const url = new URL(request.url)
   const path = url.pathname
   if (path === "/en" || path.startsWith("/en/")) {
-    const rest = path.slice(3) || "/"
+    // One leading slash only, so the Location always stays on this site.
+    const rest = `/${path.slice(3).replace(/^[/\\]+/, "")}`
     return new Response(null, {
       status: 308,
       headers: { Location: `${rest}${url.search}`, "Set-Cookie": languageCookie("en"), "Cache-Control": "private, no-store" },
