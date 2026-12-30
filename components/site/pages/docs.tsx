@@ -5,7 +5,7 @@ import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { Search } from "../docs/pages"
 import type { Lang } from "@/lib/site/i18n"
 import { commandOf, isBuilt, OUTPUT } from "@/lib/cli/table"
-import { README_URL } from "@/lib/addresses"
+import { IMPORT_FORMATS_URL, README_URL } from "@/lib/addresses"
 import { DOCS_HEADLINE } from "@/lib/seo/json-ld"
 import { COMMANDS_PAGE, ERRORS_PAGE, GUIDE_PAGES, docPath, restOf, type DocPage } from "@/lib/docs/site"
 
@@ -68,8 +68,8 @@ export const TODAY = [
   ["zoyya export rules-backup.toml", "Writes your rules to a new file. It never writes over a file.", "Menulis aturan Anda ke file baru. Perintah ini tidak pernah menimpa file."],
   [
     "sudo zoyya import rules-backup.toml",
-    "Adds the rules of a Zoyya, Little Snitch or LuLu file. A rule Zoyya cannot hold as it was meant is skipped and named, never widened.",
-    "Menambahkan aturan dari file Zoyya, Little Snitch, atau LuLu. Aturan yang tidak bisa dipegang Zoyya sesuai maksud aslinya dilewati dan disebut, tidak pernah diperluas.",
+    "Adds the rules of a Zoyya file or rules exported from other firewalls. A rule Zoyya cannot hold as it was meant is skipped and named, never widened.",
+    "Menambahkan aturan dari file Zoyya atau aturan yang diekspor dari firewall lain. Aturan yang tidak bisa dipegang Zoyya sesuai maksud aslinya dilewati dan disebut, tidak pernah diperluas.",
   ],
   [
     "sudo zoyya service stop",
@@ -190,7 +190,17 @@ export function DocsPage({ lang }: { lang: Lang }) {
                   <code data-cmd={commandOf(command)} data-state={commandOf(command) ? "ready" : undefined}>
                     {command}
                   </code>
-                  <p className="t-small">{t(en, id)}</p>
+                  <p className="t-small">
+                    {t(en, id)}
+                    {command === "sudo zoyya import rules-backup.toml" ? (
+                      <>
+                        {" "}
+                        <a className="link" href={IMPORT_FORMATS_URL}>
+                          {t("See the formats it reads", "Lihat format yang dibacanya")}
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
                 </div>
               </li>
             ))}
