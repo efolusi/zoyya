@@ -15,8 +15,8 @@ importers:
   .:
     dependencies:
       '@efolusi/meridian':
-        specifier: 2.21.0
-        version: 2.21.0(@types/react@19.2.7)(react-dom@19.2.1(react@19.2.1))(react-is@16.13.1)(react@19.2.1)(redux@5.0.1)
+        specifier: 2.22.2
+        version: 2.22.2(@types/react@19.2.7)(react-dom@19.2.1(react@19.2.1))(react-is@16.13.1)(react@19.2.1)(redux@5.0.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.13(supports-color@10.2.2))(@types/node@22.0.0)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
@@ -446,8 +446,8 @@ packages:
   '@dotenvx/tooling@1.0.6':
     resolution: {integrity: sha512-d1AhKqlprzjR7+/7YTYbf9lTjeIUxr2WN+gYL5jf9O25wymlVWzuwOujq9IWJOt33sGWcLjr1eswSOmqm4SRMg==}
 
-  '@efolusi/meridian@2.21.0':
-    resolution: {integrity: sha512-zOCnjOpgzwo5qOGRi4UdEu+N+2urmh0nFTtLdk9Fnxr949ysNq1q/rvTXY2NvyP+PoDNj71jAyHuA/NcbNowbw==}
+  '@efolusi/meridian@2.22.2':
+    resolution: {integrity: sha512-6+v13xv5lsTbMkWokczYPmvfaT0UYY0TKRE40GQPdg5Ou+mab4YvpTsWlEcvIbwXNtM2lEB2p6ENW/ty2KtFwA==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -4365,7 +4365,7 @@ snapshots:
 
   '@dotenvx/tooling@1.0.6': {}
 
-  '@efolusi/meridian@2.21.0(@types/react@19.2.7)(react-dom@19.2.1(react@19.2.1))(react-is@16.13.1)(react@19.2.1)(redux@5.0.1)':
+  '@efolusi/meridian@2.22.2(@types/react@19.2.7)(react-dom@19.2.1(react@19.2.1))(react-is@16.13.1)(react@19.2.1)(redux@5.0.1)':
     dependencies:
       es-toolkit: 1.53.2
       react: 19.2.1
