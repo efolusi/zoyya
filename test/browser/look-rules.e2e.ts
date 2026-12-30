@@ -142,7 +142,9 @@ describe("the comparison table", () => {
       if (/^zoyya$/.test(document.querySelector('.cmp thead .z').textContent.trim())) bad.push('the column says zoyya, not Zoyya');
       return { n, bad };
     })()`
-    await everywhere(both("compare"), check, [390, 1440], 9 * LANGS.length * THEMES.length * 2)
+    // At 760 px and below the table is one block per fact (newcomer-walk.e2e.ts reads it there), so it has no
+    // row line across columns to check.
+    await everywhere(both("compare"), check, [820, 1440], 9 * LANGS.length * THEMES.length * 2)
   })
 })
 

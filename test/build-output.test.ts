@@ -24,7 +24,10 @@ const DIR = process.env.ZOYYA_BUILD_DIR
 // The six pages and the pages below /docs (guides, commands, error codes), in both languages.
 const ALL_PATHS = [...SIX_PAGES, ...DOC_PATHS]
 
-const PAGES = [...ALL_PATHS, "/_not-found"]
+// The 404 of each language, prerendered with status 404 at an address of its own (the Worker answers a path under
+// /en or /id that is not a page with it, lib/lang-route.ts), and Next's one 404 for every other path.
+const NOT_FOUND = ["/en/missing", "/id/missing"]
+const PAGES = [...ALL_PATHS, ...NOT_FOUND, "/_not-found"]
 const ROUTES = [...PAGES, "/_global-error", "/llms.txt", "/llms-full.txt", "/manifest.webmanifest", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
 // The favicon set and the logo files, served from public/ as they are.
 const PUBLIC_FILES = ["favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "brand/zoyya-light.svg", "brand/zoyya-dark.svg", "brand/zoyya-small-light.svg", "brand/zoyya-small-dark.svg", "brand/zoyya-16-light.svg", "brand/zoyya-16-dark.svg"]
@@ -97,6 +100,8 @@ describe.skipIf(!DIR)("the build output", () => {
     for (const route of Object.values(dynamic)) expect(route.fallback).toBe(false)
     const appRoutes = Object.values(json("app-path-routes-manifest.json")) as string[]
     expect(appRoutes.filter((route) => !(route in prerender.routes) && !(route in dynamic)).sort()).toEqual(["/healthz"])
+    // the 404 of each language is a page that answers 404, from the build, with no request to render it
+    for (const route of NOT_FOUND) expect(prerender.routes[route]?.initialStatus, route).toBe(404)
   })
 
   it("ships the favicon set and the logo files as they are in public/", () => {

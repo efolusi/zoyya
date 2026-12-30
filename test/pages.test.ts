@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { ART } from "../components/site/art-data"
+import { CHANGELOG_URL, RELEASE_TAG, RELEASES_URL, REPO_URL } from "../lib/addresses"
+import { SOURCES } from "../components/site/pages/compare"
 import { SOON } from "../components/site/parts"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
 import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
@@ -193,7 +195,7 @@ describe("the copy", () => {
       "block-all     block everything but DNS and localhost (allow-dns, allow-localhost); goes back to the mode before after 60 seconds unless you set block-all again to confirm",
       // the descriptions of the guides on the docs home (lib/docs/guides.ts), each read against the README of the pinned release
       "Start Zoyya, see which program talks to which host, block one program with a rule, and undo it.", // rule create --action deny, then rule remove
-      "How a Zoyya rule allows or denies a program, what the three modes do, and how block-all rolls back after 60 seconds unless you confirm it.", // README, Modes
+      "How a Zoyya rule allows or denies a program, what the four modes do, and how block-all rolls back after 60 seconds unless you confirm it.", // README, Modes
       "What to do when a Zoyya command fails: the check to run first, the common error codes, and the way out when a strict mode blocks the network.", // README, the way out at the console
     ]
     const hits = SITE.filter((p) => p.lang === "en").flatMap((p) => sentencesOf(textOf(p.html)).filter((s) => CLAIM.test(s)).map((s) => `${p.path}: ${s}`))
@@ -323,5 +325,49 @@ describe("the illustration and truth fixes of 2026-12-22", () => {
     const home = page(lang, "home").html
     const at = home.indexOf("/etc/zoyya/rules.toml")
     expect(textOf(home.slice(at, home.indexOf("<pre", at)))).not.toContain(SOON[lang])
+  })
+})
+
+describe("the newcomer walk of 2026-12-29", () => {
+  it.each(LANGS)("takes the from-source card to a running service: both programs into one folder, the install from there (%s)", (lang) => {
+    // Seen: "make gate builds the command line; go build builds the service", and nothing after go build. service install
+    // copies the zoyya that runs and the zoyyad beside it (internal/service/files_unix.go, readArchive).
+    const block = elementsWith(page(lang, "download").html, "id").find((e) => e.value === "src-cmd")?.inner ?? ""
+    const lines = textOf(block).split("\n").map((l) => l.trim()).filter(Boolean)
+    expect(lines[0]).toBe(`$ git clone --branch ${RELEASE_TAG} ${REPO_URL}`)
+    const folders = lines.map((l) => /^\$ go build -o (\S+)\/(zoyyad?) \.\/cmd\/\2$/.exec(l)).filter((m): m is RegExpExecArray => m !== null)
+    expect(folders.map((m) => m[2]).sort()).toEqual(["zoyya", "zoyyad"])
+    expect(new Set(folders.map((m) => m[1])).size).toBe(1)
+    expect(lines).toContain(`$ sudo ./${folders[0][1]}/zoyya service install`)
+    expect(lines.at(-1)).toBe("$ zoyya status")
+    expect(textOf(page(lang, "download").html)).not.toContain("make gate")
+  })
+
+  it.each(LANGS)("links each source of the compare page, in the sentence that names it (%s)", (lang) => {
+    // Seen: "Plain text, no links."
+    const note = elementsWith(page(lang, "compare").html, "data-sources")[0]?.inner ?? ""
+    // the six pages the note names, in its order, each a link of its own (the addresses stay on the compare page)
+    expect(attrs(note, "href")).toEqual(Object.values(SOURCES))
+    expect(new Set(attrs(note, "href")).size).toBe(6)
+    expect(textOf(note)).toContain(lang === "en" ? "Read on 2026-11-25 and 2026-12-14." : "Dibaca pada 2026-11-25 dan 2026-12-14.")
+  })
+
+  it("links the release history from every page: the list of releases and the changelog of the release offered", () => {
+    // Seen: no link to a changelog or the release list, only to the one tag.
+    for (const p of SITE) {
+      const footer = /<footer[\s\S]*?<\/footer>/.exec(p.html)?.[0] ?? ""
+      expect(attrs(footer, "href"), p.path).toEqual(expect.arrayContaining([RELEASES_URL, CHANGELOG_URL]))
+    }
+    expect(RELEASES_URL).toBe("https://github.com/sgnd/zoyya/releases")
+    expect(CHANGELOG_URL).toBe(`https://github.com/sgnd/zoyya/blob/${RELEASE_TAG}/CHANGELOG.md`)
+  })
+
+  it("describes each page in Indonesian with what the English says: the agents too", () => {
+    // Seen: the English home description ends "and the agents you run on it", the Indonesian one dropped them.
+    for (const name of PAGES) {
+      const { en, id } = PAGE_META[name]
+      expect(/\bagen\b/.test(id.description), name).toBe(/\bagents?\b/.test(en.description))
+    }
+    expect(PAGE_META.home.id.description).toContain("dan agen yang Anda jalankan di dalamnya")
   })
 })

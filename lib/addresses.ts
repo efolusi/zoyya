@@ -31,5 +31,8 @@ export const README_URL = `${REPO_URL}/blob/${RELEASE_TAG}/README.md`
 /** The formats zoyya import reads, in the README of the command line. */
 export const IMPORT_FORMATS_URL = `${README_URL}#export-and-import`
 export const RELEASE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`
+/** The release history: every release with its notes, and the changelog of the release the site offers. */
+export const RELEASES_URL = `${REPO_URL}/releases`
+export const CHANGELOG_URL = `${REPO_URL}/blob/${RELEASE_TAG}/CHANGELOG.md`
 /** Where the files of that release download from. */
 export const RELEASE_DOWNLOAD = `${REPO_URL}/releases/download/${RELEASE_TAG}`

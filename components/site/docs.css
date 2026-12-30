@@ -113,10 +113,12 @@
   font-size: 0.92em;
   overflow-wrap: anywhere;
 }
-/* A command stays whole: a long line scrolls inside its own box and never breaks inside a word. */
+/* A command line stays inside its box: on a narrow screen it wraps, and the part that wraps stands indented under
+   its own line, so it never reads as the next command. The copy button takes each line whole. */
 .docs-cmd pre {
-  white-space: pre;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-indent: 2ch hanging each-line;
 }
 .docs-cmd pre:focus-visible {
   outline: 2px solid var(--code-dim);
@@ -125,7 +127,14 @@
 .docs-cmd code {
   font-size: inherit;
   white-space: inherit;
+  overflow-wrap: inherit;
+}
+/* Output keeps the columns the program prints: a long line scrolls inside its own box. */
+.docs-out pre {
+  white-space: pre;
   overflow-wrap: normal;
+  overflow-x: auto;
+  text-indent: 0;
 }
 .docs-facts,
 .docs-codes,
@@ -172,6 +181,11 @@
 }
 .docs-index li + li {
   border-top: 1px solid var(--border-default);
+}
+/* A row of a boxed list is as wide as its box, so the line between two rows ends at the box's edge: the reading
+   measure of .docs-article li is for prose, not for these rows (seen 2026-12-29 at 1440: the lines stopped 80 px short). */
+.docs-article :is(.docs-index, .docs-search-results) li {
+  max-width: none;
 }
 .docs-index span {
   color: var(--text-secondary);
@@ -348,8 +362,59 @@
   max-width: 100%;
 }
 
+/* what a flag takes, or what it does on Linux: a line of its own under the catalogue's words */
+.flag-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
 /* a flag the release does not build yet: its mark sits on its own line under the words of the row */
 .flag-soon {
   display: flex;
   margin-top: 6px;
+}
+
+/* A flag table on a narrow screen: one block per flag, its name and its value type on the first line and what it
+   does under them, at the width of the box, so nothing is cut at the right edge (seen 2026-12-29 at 500 px on
+   rule create). The table keeps its roles (components/site/docs/pages.tsx), so a screen reader still reads a table. */
+@media (max-width: 640px) {
+  .docs-flags table {
+    min-width: 0;
+  }
+  .docs-flags table,
+  .docs-flags tbody,
+  .docs-flags tr,
+  .docs-flags th,
+  .docs-flags td {
+    display: block;
+  }
+  .docs-flags thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .docs-flags tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: baseline;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-default);
+  }
+  .docs-flags tbody tr:first-child {
+    border-top: 0;
+  }
+  .docs-flags th[scope="row"],
+  .docs-flags td {
+    padding: 0;
+    border-top: 0;
+  }
+  .docs-flags td:last-child {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
 }

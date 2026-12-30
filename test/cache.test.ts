@@ -33,6 +33,7 @@ describe("the cache rule of a page", () => {
     expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"main":\s*"worker\.ts"/)
     const worker = readFileSync("worker.ts", "utf8")
     expect(worker).toContain('import handler from "./.open-next/worker.js"')
-    expect(worker).toContain("withPageCache(await handler.fetch(request, env, ctx))")
+    expect(worker).toContain("const response = await handler.fetch(request, env, ctx)")
+    expect(worker).toContain("return withPageCache(await notFoundInLanguage(request, response, (page) => handler.fetch(page, env, ctx)))")
   })
 })

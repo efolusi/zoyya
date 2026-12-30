@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import PIN from "../cli-version.json"
 import { CLI } from "../lib/cli/table"
 import { TESTED_KERNELS } from "../lib/install"
-import { FLAGS_SOON } from "../tools/docs-gen.mjs"
+import { FLAG_NOTES, FLAGS_SOON } from "../tools/docs-gen.mjs"
 import { cliDir, haveCli, source } from "./cli-checkout"
 import { CLAIMS } from "./claims"
 
@@ -57,7 +58,36 @@ run("the command table of the site, against the source of the pinned commit", ()
     expect(soon).toContain('fields["direction"] == "incoming"')
     expect(soon).toContain('case "quit", "logout", "restart":')
     const fields = { profile: "", group: "", direction: "incoming", expires: "quit, logout, restart" }
-    expect(FLAGS_SOON).toEqual({ "zoyya rule create": { connection: "", ...fields }, "zoyya rule edit": fields })
+    // connection list: the command line refuses --denied, zoyyad refuses --group country
+    expect(source("internal/cli/connection.go")).toContain('"--denied: Coming soon"')
+    expect(source("internal/daemon/connection.go")).toContain('"--group country: Coming soon"')
+    expect(FLAGS_SOON).toEqual({
+      "zoyya connection list": { group: "country", denied: "" },
+      "zoyya rule create": { connection: "", ...fields },
+      "zoyya rule edit": fields,
+    })
+  })
+
+  it("has the facts behind the lines under a flag's words", () => {
+    const words = (file: string) => source(file).replace(/\n\s*\/\/\s*/g, " ").replace(/\s+/g, " ")
+    // --group of connection list: the values it takes, and what it does with them
+    expect(source("internal/cli/connection.go")).toContain('case "", "program", "domain", "server", "country":')
+    expect(words("README.md")).toContain("`--group program`, `domain` or `server` counts the rows per group instead, the largest first")
+    // --identity: its two forms, and the note of rule check and rule show on Linux
+    expect(source("internal/rules/validate.go")).toContain("must be signer:<name> or sha256:<64 hex digits>")
+    expect(words("internal/rules/check.go")).toContain('"it is pinned to a signer, and Linux has no common code signing, so it matches no program here"')
+    expect(source("internal/daemon/rules.go")).toContain("rules.Check(rules.Set{Rules: []rules.Rule{ref.Rule}}")
+    // --signed: what the platform layer tells on Linux
+    expect(words("internal/daemon/build.go")).toContain("Linux knows no program identifier and reads no code signature, so every program and parent has NoID and SignatureNone")
+    expect(FLAG_NOTES["zoyya rule create"]).toBe(FLAG_NOTES["zoyya rule edit"])
+  })
+
+  it("stamps the version into a release as tools/cli-table.mjs stamps it into the samples", () => {
+    // The release workflow builds the packages with packaging/build.sh, the tag without its v as the version.
+    expect(source(".github/workflows/release.yml")).toContain('packaging/build.sh "${TAG#v}" dist')
+    expect(source("packaging/build.sh")).toContain('-X main.version=$version')
+    expect(source("cmd/zoyya/main.go")).toContain('var version = "dev"')
+    expect(readFileSync("tools/cli-table.mjs", "utf8")).toContain("`-X main.version=${offered}`")
   })
 
   it("is tested on the kernels the site names, as the README of the release says", () => {

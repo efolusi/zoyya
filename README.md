@@ -24,7 +24,9 @@ from before `/en` (`/pricing`, `/docs/<page>` and the other page names) are a pe
 to the same page in the other language. Each page's own script stores its language in the cookie `lang` when it
 loads (Meridian's `languageCookie`, in `components/shared/remember-language.tsx`), so a reader who opened `/en` on
 purpose gets `/en` from `/` next time. No page answer carries `Set-Cookie`, so a cache may keep a page. The theme choice is kept by Meridian's theme
-button (localStorage `efolusi-theme` and the cookie `efolusi_theme`).
+button (localStorage `efolusi-theme` and the cookie `efolusi_theme`). A path under `/en` or `/id` that is not a page gets
+the 404 of its language, prerendered at `/en/missing` and `/id/missing` (`app/(en)/en/not-found.tsx`,
+`app/(id)/id/not-found.tsx`); any other path gets the one 404 of both languages (`app/global-not-found.tsx`).
 
 - `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
 - `components/site/`: the pages (`pages/`), the header (Meridian's `SiteHeader`, its tools as data) and the footer
@@ -37,7 +39,9 @@ button (localStorage `efolusi-theme` and the cookie `efolusi_theme`).
   `test/art.test.ts` and `test/browser/art.e2e.ts` hold those rules; a look at every picture at 2x decides.
 - `public/assets/moments/`: the two scroll moments of the home page; `public/brands/`: the logos of the agents and tools
   named on the pages (`icons-credits.json` names their source and licence; each mark is its owner's trademark).
-- `lib/addresses.ts`: every address the site shows. No other file spells a host out; `test/addresses.test.ts` keeps each link on a host that answers.
+- `lib/addresses.ts`: every address of ours the site shows. No other file spells one out; the pages of other products
+  the compare page cites stay on that page (`SOURCES` in `components/site/pages/compare.tsx`). `test/addresses.test.ts`
+  keeps each link on a host that answers.
 - `lib/site/`: the languages and paths (`i18n.ts`), the titles, descriptions and social card (`meta.ts`).
 - `lib/cache.ts`, `lib/lang-route.ts` and `worker.ts`: the cache rule of a page (see Deploy) and the language rule.
 - `next.config.ts`: the security headers, with the one Content-Security-Policy and the reasons for each directive.
@@ -46,7 +50,8 @@ button (localStorage `efolusi-theme` and the cookie `efolusi_theme`).
 
 `cli-version.json` pins the commit of `sgnd/zoyya` the site describes. `lib/cli/command-table.json` is read from that
 commit by `tools/cli-table.mjs`: every command with its flags, which commands are built, the help, the two sample outputs
-the pages print, the exit codes, the safety tier sentences and the keys and actions of a rule.
+the pages print, the exit codes, the safety tier sentences and the keys and actions of a rule. It builds the command line
+with the version of `RELEASE_TAG` stamped in, as the release workflow does, so a sample prints the version a person installs.
 
 - `test/cli-table.test.ts` fails when a page names a command or a flag that does not exist, shows a command as working
   that is not built (or labels one Coming soon that is), or prints an output that is not the command line's own.
@@ -75,7 +80,9 @@ Indonesian) are made from `lib/docs/catalogue.json`, the output of `zoyya schema
   `lib/docs/words.id.json`. It stops on a text with no Indonesian words and on words the catalogue no longer has.
   It writes the examples of a command that needs admin rights with `sudo` in front, and marks the flags the release
   answers `NOT_BUILT` for (`FLAGS_SOON`, held to the source of the pinned commit by `test/cli-source.test.ts`); an
-  example that gives such a flag is left out. At a new release, read `FLAGS_SOON` again.
+  example that gives such a flag is left out. It adds a line under a flag whose catalogue words leave out the values it
+  takes or what it does on Linux (`FLAG_NOTES`, held to the source the same way). At a new release, read `FLAGS_SOON`
+  and `FLAG_NOTES` again.
 - `lib/docs/guides.ts` holds the guides, `lib/docs/errors.ts` what each error code means and what to do. A sample
   output in a guide is quoted word for word from the README, a test or the code of the command line that prints it.
 - `test/docs.test.ts` fails when `reference.json` differs from what the script makes now, when the catalogue is not of

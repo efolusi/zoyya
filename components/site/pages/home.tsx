@@ -516,7 +516,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <pre data-help="">
                 <span className="p">$</span> <span id="help-cmd">zoyya --help</span>
                 {"\n"}
-                {homeHelp(SOON[lang]).map((line, index) =>
+                {homeHelp().map((line, index) =>
                   line.kind === "head" ? (
                     <span key={index}>
                       <span className="h">{line.text}</span>
@@ -713,7 +713,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="close-vis">
             <div className="close-cmd">
               <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
-                <pre id="build-cmd" className="nowrap" tabIndex={0}>
+                <pre id="build-cmd" className="cmd" tabIndex={0}>
                   {linesOf("deb", "amd64").map((line, n, all) => (
                     <span key={n}>
                       <span className="p">$</span> {line}

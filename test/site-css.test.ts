@@ -103,9 +103,15 @@ describe("the site's stylesheets", () => {
     expect(rule(".ways")).toContain("align-items: stretch")
   })
 
-  it("keep each home install line on one row on a phone: it scrolls in its terminal, never breaks inside a word", () => {
-    expect(readFileSync("components/site/pages/home.tsx", "utf8")).toContain('<pre id="build-cmd" className="nowrap" tabIndex={0}>')
-    expect(rule(".win pre.nowrap")).toContain("white-space: pre")
+  it("keep each command line inside its terminal on a phone: it wraps, the wrapped part indented under its line", () => {
+    // Seen 2026-12-29 at 500 px: the curl and gh lines ran off the right edge of the box (they scrolled, unseen).
+    for (const [file, id] of [["components/site/pages/home.tsx", "build-cmd"], ["components/site/pages/download.tsx", "src-cmd"], ["components/site/install-tabs.tsx", "pkg-cmd"]])
+      expect(readFileSync(file, "utf8"), file).toContain(`<pre id="${id}" className="cmd" tabIndex={0}`)
+    const cmd = rule(".win pre.cmd")
+    expect(cmd).toContain("white-space: pre-wrap")
+    expect(cmd).toContain("overflow-wrap: anywhere")
+    expect(cmd).toContain("text-indent: 2ch hanging each-line")
+    expect(css).not.toMatch(/\.nowrap\b/)
   })
 
   it("draw the header as Meridian's SiteHeader, its tools as data: language, theme, GitHub, Download", () => {

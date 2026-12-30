@@ -13,6 +13,11 @@ const HOSTS = new Set([
   "github.com", // the source, the issues, the licence, the security policy
   "static.cloudflareinsights.com", // Cloudflare Web Analytics beacon, allowed by the CSP
   "cloudflareinsights.com", // where the beacon posts, allowed by the CSP
+  // the sources under the table of the compare page, the only page that names other firewalls; answered 200 on 2026-12-30
+  "www.obdev.at",
+  "help.obdev.at",
+  "obdev.at",
+  "objective-see.org",
 ])
 // Hosts the product does not have, that lead a visitor nowhere: an app host and a sign-in host
 // (zoyya has no app and no account), and an old domain.
@@ -60,10 +65,12 @@ describe("addresses", () => {
     expect(NO_HOSTS.test("my.efolusi.com")).toBe(true)
   })
 
-  it("keeps every address in one file: the other files read from lib/addresses.ts", () => {
+  it("keeps every address of ours in one file: the other files read from lib/addresses.ts", () => {
+    // Ours: the repositories of sgnd and efolusi on GitHub, and efolusi.com. The pages of other products the compare
+    // page cites stay on that page, the one page that names them.
     const spelled = scanned()
       .filter((file) => !file.startsWith("lib/addresses.ts") && file !== "next.config.ts" && file !== "wrangler.jsonc" && !file.endsWith(".svg"))
-      .filter((file) => /https?:\/\/(github\.com|efolusi\.com)/.test(readFileSync(file, "utf8")))
+      .filter((file) => /https?:\/\/(github\.com\/(sgnd|efolusi)\b|efolusi\.com)/.test(readFileSync(file, "utf8")))
     expect(spelled).toEqual([])
   })
 

@@ -31,7 +31,7 @@ const texts = (): [string, string][] => {
   }
   const m = manifest()
   out.push(["manifest.name", m.name ?? ""], ["manifest.short_name", m.short_name ?? ""])
-  out.push(["NOT_FOUND_TITLE", NOT_FOUND_TITLE])
+  for (const lang of LANGS) out.push([`NOT_FOUND_TITLE.${lang}`, NOT_FOUND_TITLE[lang]])
   for (const line of llmsTxt().split("\n")) out.push([`llms.txt: ${line}`, line.replace(/https?:\/\/\S+/g, "")])
   return out
 }

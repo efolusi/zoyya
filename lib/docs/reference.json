@@ -964,7 +964,12 @@
           "usage": {
             "en": "the grouping of a read, or the rule group of a rule",
             "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
-          }
+          },
+          "note": {
+            "en": "One of program, domain, server or country: it counts the rows per group instead, the largest first.",
+            "id": "Salah satu dari program, domain, server, atau country: perintah ini menghitung baris per kelompok, dimulai dari yang terbesar."
+          },
+          "soon": "country"
         },
         {
           "name": "find",
@@ -991,7 +996,8 @@
           "usage": {
             "en": "only the connections a rule denied",
             "id": "hanya sambungan yang ditolak aturan"
-          }
+          },
+          "soon": ""
         },
         {
           "name": "since",
@@ -1542,6 +1548,10 @@
           "usage": {
             "en": "the code signature the program must have",
             "id": "tanda tangan kode yang wajib dimiliki program"
+          },
+          "note": {
+            "en": "signer:NAME or sha256:HASH, the SHA-256 of the program's file. On Linux a signer: identity matches no program, because Linux has no common code signing; zoyya rule check and zoyya rule show say so.",
+            "id": "signer:NAMA atau sha256:HASH, yaitu SHA-256 dari file program. Di Linux, identitas signer: tidak cocok dengan program apa pun karena Linux tidak punya penandatanganan kode yang umum; zoyya rule check dan zoyya rule show menyebutkannya."
           }
         },
         {
@@ -1551,6 +1561,10 @@
           "usage": {
             "en": "only programs with a valid signature",
             "id": "hanya program dengan tanda tangan yang sah"
+          },
+          "note": {
+            "en": "Zoyya reads only what the system can tell about a program. On Linux it reads no code signature, so there no program counts as signed.",
+            "id": "Zoyya hanya membaca hal yang bisa diberitahukan sistem tentang sebuah program. Di Linux, Zoyya tidak membaca tanda tangan kode, jadi di sana tidak ada program yang dianggap bertanda tangan."
           }
         },
         {
@@ -1680,6 +1694,10 @@
           "usage": {
             "en": "the grouping of a read, or the rule group of a rule",
             "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
+          },
+          "note": {
+            "en": "The name of a rule group.",
+            "id": "Nama grup aturan."
           },
           "soon": ""
         },
@@ -1779,6 +1797,10 @@
           "usage": {
             "en": "the code signature the program must have",
             "id": "tanda tangan kode yang wajib dimiliki program"
+          },
+          "note": {
+            "en": "signer:NAME or sha256:HASH, the SHA-256 of the program's file. On Linux a signer: identity matches no program, because Linux has no common code signing; zoyya rule check and zoyya rule show say so.",
+            "id": "signer:NAMA atau sha256:HASH, yaitu SHA-256 dari file program. Di Linux, identitas signer: tidak cocok dengan program apa pun karena Linux tidak punya penandatanganan kode yang umum; zoyya rule check dan zoyya rule show menyebutkannya."
           }
         },
         {
@@ -1788,6 +1810,10 @@
           "usage": {
             "en": "only programs with a valid signature",
             "id": "hanya program dengan tanda tangan yang sah"
+          },
+          "note": {
+            "en": "Zoyya reads only what the system can tell about a program. On Linux it reads no code signature, so there no program counts as signed.",
+            "id": "Zoyya hanya membaca hal yang bisa diberitahukan sistem tentang sebuah program. Di Linux, Zoyya tidak membaca tanda tangan kode, jadi di sana tidak ada program yang dianggap bertanda tangan."
           }
         },
         {
@@ -1917,6 +1943,10 @@
           "usage": {
             "en": "the grouping of a read, or the rule group of a rule",
             "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
+          },
+          "note": {
+            "en": "The name of a rule group.",
+            "id": "Nama grup aturan."
           },
           "soon": ""
         },

@@ -31,15 +31,20 @@ export const OUTPUT = CLI.outputs
 
 export type HelpLine = { kind: "head" | "text"; text: string }
 
+/** The heading word of the help box for a part not built yet: the program's own English, on both languages. */
+export const HELP_SOON = "Coming soon"
+
 /**
  * The help of `zoyya --help`, as the home page shows it: the real lines, regrouped so that "Start here"
  * holds only the commands that are built and the others of that list come under the Coming soon heading,
  * and the group "Zoyya's own" is split the same way: a line whose noun has a built command stays under its
  * heading, the rest come under "Zoyya's own, Coming soon". A heading with no line under it is left out. The
- * headings are the site's words (`soon` is the label in the language of the page); every other line is a
- * line of the real help.
+ * two Coming soon headings are the site's; every other line is a line of the real help. The box is program
+ * output, so it stays in the program's English on both languages, with the words the program itself uses
+ * for a part not built yet ("Coming soon", as `zoyya config set mode` prints it).
  */
-export function homeHelp(soon: string): HelpLine[] {
+export function homeHelp(): HelpLine[] {
+  const soon = HELP_SOON
   const lines = CLI.help.split("\n")
   const out: HelpLine[] = []
   const at = (title: string) => {

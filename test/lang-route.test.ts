@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { withPageCache } from "../lib/cache"
-import { languageRedirect } from "../lib/lang-route"
+import { languageRedirect, missingPath, notFoundInLanguage } from "../lib/lang-route"
 
 // The language rule of every Efolusi site: the stored choice, then the browser language, then the country,
 // then English. Every page has a fixed address under /en or /id; only the root `/` picks between them.
@@ -98,7 +98,8 @@ describe("the stored choice", () => {
 
   it("is never written by a page answer: the Worker passes a page through the cache rule only", () => {
     const worker = readFileSync("worker.ts", "utf8")
-    expect(worker).toContain("return languageRedirect(request) ?? withPageCache(await handler.fetch(request, env, ctx))")
+    expect(worker).toContain("const redirect = languageRedirect(request)\n    if (redirect) return redirect")
+    expect(worker).toContain("return withPageCache(await notFoundInLanguage(request, response, (page) => handler.fetch(page, env, ctx)))")
     expect(worker).not.toMatch(/set-cookie/i)
     expect(readFileSync("lib/lang-route.ts", "utf8")).not.toMatch(/["'`]set-cookie["'`]|languageCookie/i)
     for (const path of ["/en", "/en/pricing", "/id", "/id/docs/guides/install"]) {
@@ -116,5 +117,59 @@ describe("the stored choice", () => {
     const root = readFileSync("components/shared/root-document.tsx", "utf8")
     expect(root).toContain("<RememberLanguage lang={lang} />")
     expect(readFileSync("components/shared/remember-language.tsx", "utf8")).toContain("document.cookie = languageCookie(lang)")
+  })
+})
+
+describe("a page that is not there", () => {
+  // Seen 2026-12-29: /id/does-not-exist-xyz answered the one 404 of both languages, English first, lang="en".
+  const html = (body: string, status: number) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8" } })
+  const site = (pages: Record<string, Response>) => {
+    const asked: string[] = []
+    const fetchPage = async (request: Request) => {
+      const path = new URL(request.url).pathname
+      asked.push(path)
+      return pages[path] ?? html("none", 404)
+    }
+    return { asked, fetchPage }
+  }
+  const missing = { "/en/missing": html('<html lang="en">This page is not here</html>', 404), "/id/missing": html('<html lang="id">Halaman ini tidak ada</html>', 404) }
+
+  it("answers a path under /id with the Indonesian 404, and one under /en with the English one, still as a 404", async () => {
+    for (const [path, lang, words] of [
+      ["/id/does-not-exist-xyz", "id", "Halaman ini tidak ada"],
+      ["/id/docs/commands/nope", "id", "Halaman ini tidak ada"],
+      ["/en/does-not-exist-xyz", "en", "This page is not here"],
+    ] as const) {
+      const { asked, fetchPage } = site(missing)
+      const r = await notFoundInLanguage(at(path), html('<html lang="en">both</html>', 404), fetchPage)
+      expect(r.status, path).toBe(404)
+      expect(asked, path).toEqual([`/${lang}/missing`])
+      expect(await r.text(), path).toBe(`<html lang="${lang}">${words}</html>`)
+    }
+  })
+
+  it("leaves every other answer as it is: a page that is there, another path, the prefetch payload, the 404 page itself", async () => {
+    const cases: [string, Response, string?][] = [
+      ["/id/pricing", html("page", 200)],
+      ["/nope", html("both", 404)],
+      ["/english/x", html("both", 404)],
+      ["/id/missing", html("id 404", 404)],
+      ["/id/nope", new Response("payload", { status: 404, headers: { "content-type": "text/x-component" } })],
+      ["/id/nope", html("both", 404), "POST"],
+    ]
+    for (const [path, answer, method] of cases) {
+      const { asked, fetchPage } = site(missing)
+      const r = await notFoundInLanguage(new Request(`https://zoyya.efolusi.com${path}`, { method: method ?? "GET" }), answer, fetchPage)
+      expect(r, path).toBe(answer)
+      expect(asked, path).toEqual([])
+    }
+  })
+
+  it("names the 404 of each language by the first part of the path only", () => {
+    expect(missingPath("/id")).toBe("/id/missing")
+    expect(missingPath("/id/x/y")).toBe("/id/missing")
+    expect(missingPath("/en/")).toBe("/en/missing")
+    expect(missingPath("/idx")).toBeNull()
+    expect(missingPath("/")).toBeNull()
   })
 })

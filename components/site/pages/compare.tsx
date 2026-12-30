@@ -5,6 +5,19 @@ import { I } from "../icon"
 import { SOON, Soon } from "../parts"
 import type { Lang } from "@/lib/site/i18n"
 
+/**
+ * The pages the facts of the other two firewalls were read from, on the dates the note under the table names.
+ * They stay on this page only: the site names other firewall products on the compare page alone.
+ */
+export const SOURCES = {
+  lsHome: "https://www.obdev.at/products/littlesnitch/index.html",
+  lsHelp6: "https://help.obdev.at/littlesnitch6/",
+  lsHelp7: "https://help.obdev.at/littlesnitch7/",
+  lsLinux: "https://obdev.at/products/littlesnitch-linux/index.html",
+  luluHome: "https://objective-see.org/products/lulu.html",
+  luluReleases: "https://github.com/objective-see/LuLu/releases",
+} as const
+
 export function ComparePage({ lang }: { lang: Lang }) {
   const t = tr(lang)
   // a cell's text, and under it the chip that names what is Coming soon
@@ -47,83 +60,83 @@ export function ComparePage({ lang }: { lang: Lang }) {
             <h2 className="t-h2">{t("The three firewalls, fact by fact", "Tiga firewall, fakta demi fakta")}</h2>
           </div>
           <div className="sec-body table-scroll" role="region" tabIndex={0} aria-label={t("The comparison table", "Tabel perbandingan")}>
-            <table className="table cmp">
-              <thead>
-                <tr>
-                  <th scope="col">{t("Fact", "Fakta")}</th>
-                  <th scope="col" className="z">
+            <table className="table cmp" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">{t("Fact", "Fakta")}</th>
+                  <th scope="col" role="columnheader" className="z">
                     Zoyya
                   </th>
-                  <th scope="col">Little Snitch</th>
-                  <th scope="col">LuLu</th>
+                  <th scope="col" role="columnheader">Little Snitch</th>
+                  <th scope="col" role="columnheader">LuLu</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">{t("Licence", "Lisensi")}</th>
-                  <td className="z">{t("Open source, AGPL-3.0; kernel programs GPL-2.0-only", "Sumber terbuka, AGPL-3.0; program kernel GPL-2.0-only")}</td>
-                  <td>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("Licence", "Lisensi")}</th>
+                  <td role="cell" data-label="Zoyya" className="z">{t("Open source, AGPL-3.0; kernel programs GPL-2.0-only", "Sumber terbuka, AGPL-3.0; program kernel GPL-2.0-only")}</td>
+                  <td role="cell" data-label="Little Snitch">
                     {t(
                       "Closed and paid on macOS. On Linux: free, its eBPF program and web interface GPLv2, its daemon closed",
                       "Tertutup dan berbayar di macOS. Di Linux: gratis, program eBPF dan antarmuka webnya GPLv2, daemonnya tertutup",
                     )}
                   </td>
-                  <td>{t("Open source, GPL-3.0", "Sumber terbuka, GPL-3.0")}</td>
+                  <td role="cell" data-label="LuLu">{t("Open source, GPL-3.0", "Sumber terbuka, GPL-3.0")}</td>
                 </tr>
-                <tr>
-                  <th scope="row">{t("Systems", "Sistem")}</th>
-                  <td className="z">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("Systems", "Sistem")}</th>
+                  <td role="cell" data-label="Zoyya" className="z">
                     {soon("Linux", t(`macOS, Windows: ${SOON.en}`, `macOS, Windows: ${SOON.id}`))}
                   </td>
-                  <td>macOS; Linux</td>
-                  <td>{t("macOS 10.15 and later", "macOS 10.15 dan yang lebih baru")}</td>
+                  <td role="cell" data-label="Little Snitch">macOS; Linux</td>
+                  <td role="cell" data-label="LuLu">{t("macOS 10.15 and later", "macOS 10.15 dan yang lebih baru")}</td>
                 </tr>
-                <tr>
-                  <th scope="row">{t("Traffic", "Lalu lintas")}</th>
-                  <td className="z">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("Traffic", "Lalu lintas")}</th>
+                  <td role="cell" data-label="Zoyya" className="z">
                     {soon(t("Outgoing", "Keluar"), t(`Rules by direction: ${SOON.en}`, `Aturan per arah: ${SOON.id}`))}
                   </td>
-                  <td>{t("Outgoing and incoming", "Keluar dan masuk")}</td>
-                  <td>{t("Outgoing", "Keluar")}</td>
+                  <td role="cell" data-label="Little Snitch">{t("Outgoing and incoming", "Keluar dan masuk")}</td>
+                  <td role="cell" data-label="LuLu">{t("Outgoing", "Keluar")}</td>
                 </tr>
-                <tr>
-                  <th scope="row">{t("Blocking", "Pemblokiran")}</th>
-                  <td className="z">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("Blocking", "Pemblokiran")}</th>
+                  <td role="cell" data-label="Zoyya" className="z">
                     {soon(
                       t("Allows or denies each connection by your rules", "Mengizinkan atau menolak setiap sambungan lewat aturan Anda"),
                       t(`Asking you: ${SOON.en}`, `Bertanya kepada Anda: ${SOON.id}`),
                     )}
                   </td>
-                  <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
-                  <td>{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
+                  <td role="cell" data-label="Little Snitch">{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
+                  <td role="cell" data-label="LuLu">{t("Allows or denies each connection", "Mengizinkan atau menolak setiap sambungan")}</td>
                 </tr>
-                <tr>
-                  <th scope="row">{t("Way to use it", "Cara memakainya")}</th>
-                  <td className="z">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("Way to use it", "Cara memakainya")}</th>
+                  <td role="cell" data-label="Zoyya" className="z">
                     {soon(t("A command line and a service", "Command line dan layanan"), t(`Apps: ${SOON.en}`, `Aplikasi: ${SOON.id}`))}
                   </td>
-                  <td>{t("An app with windows; a command line tool", "Aplikasi berjendela; alat command line")}</td>
-                  <td>{t("An app with windows", "Aplikasi berjendela")}</td>
+                  <td role="cell" data-label="Little Snitch">{t("An app with windows; a command line tool", "Aplikasi berjendela; alat command line")}</td>
+                  <td role="cell" data-label="LuLu">{t("An app with windows", "Aplikasi berjendela")}</td>
                 </tr>
-                <tr>
-                  <th scope="row">{t("Rules", "Aturan")}</th>
-                  <td className="z">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("Rules", "Aturan")}</th>
+                  <td role="cell" data-label="Zoyya" className="z">
                     {t("One text file, rules.toml, fit for git; import from Little Snitch and LuLu", "Satu file teks, rules.toml, cocok untuk git; impor dari Little Snitch dan LuLu")}
                   </td>
-                  <td>{t("Rules, profiles and blocklists in the app", "Aturan, profil, dan daftar blokir di aplikasi")}</td>
-                  <td>{t("Rules in the app", "Aturan di aplikasi")}</td>
+                  <td role="cell" data-label="Little Snitch">{t("Rules, profiles and blocklists in the app", "Aturan, profil, dan daftar blokir di aplikasi")}</td>
+                  <td role="cell" data-label="LuLu">{t("Rules in the app", "Aturan di aplikasi")}</td>
                 </tr>
-                <tr>
-                  <th scope="row">{t("AI agents", "Agen AI")}</th>
-                  <td className="z">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("AI agents", "Agen AI")}</th>
+                  <td role="cell" data-label="Zoyya" className="z">
                     <span className="yes">{t("An agent reads and tightens; only a person loosens", "Agen membaca dan mengetatkan; hanya manusia yang melonggarkan")}</span>
                   </td>
-                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
-                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                  <td role="cell" data-label="Little Snitch">{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                  <td role="cell" data-label="LuLu">{t("Not a part of the product", "Bukan bagian dari produk")}</td>
                 </tr>
-                <tr>
-                  <th scope="row">{t("A command with named hosts only", "Perintah yang hanya ke host tertentu")}</th>
-                  <td className="z" data-soon-block="">
+                <tr role="row">
+                  <th scope="row" role="rowheader">{t("A command with named hosts only", "Perintah yang hanya ke host tertentu")}</th>
+                  <td role="cell" data-label="Zoyya" className="z" data-soon-block="">
                     {soon(
                       <code data-cmd="run" data-state="soon">
                         zoyya run --allow
@@ -131,16 +144,25 @@ export function ComparePage({ lang }: { lang: Lang }) {
                       t(`zoyya run: ${SOON.en}`, `zoyya run: ${SOON.id}`),
                     )}
                   </td>
-                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
-                  <td>{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                  <td role="cell" data-label="Little Snitch">{t("Not a part of the product", "Bukan bagian dari produk")}</td>
+                  <td role="cell" data-label="LuLu">{t("Not a part of the product", "Bukan bagian dari produk")}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="t-small src">
-            {t(
-              "Little Snitch: obdev.at, its help for versions 6 and 7 and its Linux page. LuLu: objective-see.org and its releases on GitHub. Read on 2026-11-25 and 2026-12-14.",
-              "Little Snitch: obdev.at, bantuannya untuk versi 6 dan 7 serta halaman Linux-nya. LuLu: objective-see.org dan rilisnya di GitHub. Dibaca pada 2026-11-25 dan 2026-12-14.",
+          <p className="t-small src" data-sources="">
+            {lang === "en" ? (
+              <>
+                Little Snitch: <a href={SOURCES.lsHome}>obdev.at</a>, its help for <a href={SOURCES.lsHelp6}>version 6</a> and <a href={SOURCES.lsHelp7}>version 7</a>{" "}
+                and its <a href={SOURCES.lsLinux}>Linux page</a>. LuLu: <a href={SOURCES.luluHome}>objective-see.org</a> and its{" "}
+                <a href={SOURCES.luluReleases}>releases on GitHub</a>. Read on 2026-11-25 and 2026-12-14.
+              </>
+            ) : (
+              <>
+                Little Snitch: <a href={SOURCES.lsHome}>obdev.at</a>, bantuannya untuk <a href={SOURCES.lsHelp6}>versi 6</a> dan <a href={SOURCES.lsHelp7}>versi 7</a>{" "}
+                serta <a href={SOURCES.lsLinux}>halaman Linux-nya</a>. LuLu: <a href={SOURCES.luluHome}>objective-see.org</a> dan{" "}
+                <a href={SOURCES.luluReleases}>rilisnya di GitHub</a>. Dibaca pada 2026-11-25 dan 2026-12-14.
+              </>
             )}
           </p>
         </div>

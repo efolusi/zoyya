@@ -29,3 +29,31 @@ export function languageRedirect(request: Request): Response | null {
   }
   return null
 }
+
+/** The address of the not-found page in the language of a path under /en or /id, or null for any other path. */
+export function missingPath(path: string): string | null {
+  const lang = /^\/(en|id)(?:\/|$)/.exec(path)?.[1]
+  return lang ? `/${lang}/missing` : null
+}
+
+/**
+ * A 404 under /en or /id, in the language of its path. Next has one 404 for a path no route matches
+ * (app/global-not-found.tsx, in both languages, English first, as it cannot know the path); a path under a language
+ * gets that language's own, prerendered at /en/missing and /id/missing (app/(en)/en/not-found.tsx,
+ * app/(id)/id/not-found.tsx), with status 404. Only a page is swapped: the payload a link prefetches
+ * (text/x-component), any other method and any other answer pass as they are. `fetchPage` asks the site itself.
+ */
+export async function notFoundInLanguage(request: Request, response: Response, fetchPage: (request: Request) => Promise<Response>): Promise<Response> {
+  if (response.status !== 404 || (request.method !== "GET" && request.method !== "HEAD")) return response
+  if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return response
+  const url = new URL(request.url)
+  const missing = missingPath(url.pathname)
+  if (!missing || url.pathname === missing) return response
+  const page = await fetchPage(new Request(new URL(missing, url), { method: request.method, headers: request.headers }))
+  if (!(page.headers.get("content-type") ?? "").startsWith("text/html")) {
+    await page.body?.cancel()
+    return response
+  }
+  await response.body?.cancel()
+  return new Response(page.body, { status: 404, statusText: "Not Found", headers: page.headers })
+}

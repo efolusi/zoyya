@@ -8,6 +8,7 @@ import WORDS from "../lib/docs/words.id.json"
 import { CommandPage, CommandsIndexPage, ErrorsPage, GuidePage } from "../components/site/docs/pages"
 import { filterItems } from "../components/site/docs/search"
 import { RELEASE_TAG } from "../lib/addresses"
+import { CLI } from "../lib/cli/table"
 import { ERROR_HELP } from "../lib/docs/errors"
 import { GUIDES } from "../lib/docs/guides"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
@@ -319,7 +320,7 @@ describe("the claims of the guides and the error help", () => {
      "Start Zoyya, see which program talks to which host, block one program with a rule, and undo it. Each step has the one command to run.",
      "You see whether zoyyad runs, the mode, and the rules in force. A new install runs the mode silent-allow: it records every connection and blocks only what a rule denies.",
      "4. Block one program",
-     "How a Zoyya rule allows or denies a program, what the three modes do, and how block-all rolls back after 60 seconds unless you confirm it.",
+     "How a Zoyya rule allows or denies a program, what the four modes do, and how block-all rolls back after 60 seconds unless you confirm it.",
      "deny blocks it.",
      "silent-deny: it is blocked and logged. A rule that allows still lets it pass.",
      "block-all: everything is blocked, also what a rule allows. Only DNS and localhost pass.",
@@ -369,7 +370,7 @@ describe("other firewall products are named on the compare page only", () => {
 
 describe("the first steps of a newcomer", () => {
   const html = (lang: Lang, slug: string) => ALL.find((p) => p.lang === lang && p.page.kind === "command" && p.page.slug === slug)!.html
-  const flagRow = (page: string, name: string) => [...page.matchAll(/<tr>[\s\S]*?<\/tr>/g)].map((m) => m[0]).find((row) => row.includes(`<code>--${name}</code>`)) ?? ""
+  const flagRow = (page: string, name: string) => [...page.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)].map((m) => m[0]).find((row) => row.includes(`<code>--${name}</code>`)) ?? ""
 
   it.each(LANGS)("puts a command's mark in its heading, Coming soon or Available (%s)", (lang) => {
     for (const c of REF.commands) {
@@ -435,5 +436,75 @@ describe("the first steps of a newcomer", () => {
     const page = ALL.find((p) => p.lang === lang && p.page.kind === "guide" && p.page.slug === "troubleshooting")!.html
     const help = page.slice(page.indexOf('id="help"'))
     expect(attrs(help, "href").slice(0, 2)).toEqual(["https://github.com/sgnd/zoyya/issues", "mailto:hi@efolusi.com"])
+  })
+})
+
+describe("the newcomer walk of 2026-12-29, in the docs", () => {
+  const guide = (slug: string) => GUIDES.find((g) => g.slug === slug)!
+  const words = (slug: string, lang: Lang) =>
+    guide(slug)
+      .blocks.flatMap((b) => (b.kind === "h" || b.kind === "p" ? [b.text[lang]] : b.kind === "list" ? b.items.map((i) => i[lang]) : []))
+      .join("\n")
+  const page = (lang: Lang, slug: string) => ALL.find((p) => p.lang === lang && p.page.kind === "command" && p.page.slug === slug)!.html
+  const row = (html: string, name: string) => [...html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)].map((m) => m[0]).find((r) => r.includes(`<code>--${name}</code>`)) ?? ""
+  const note = (html: string) => textOf(/<span class="flag-note">([\s\S]*?)<\/span>/.exec(html)?.[1] ?? "").trim()
+
+  it.each(LANGS)("explains every action of a rule in the rules guide, each on its own line (%s)", (lang) => {
+    // Seen: "hide and notify are the two other actions", explained on no page.
+    const items = guide("rules-and-modes").blocks.flatMap((b) => (b.kind === "list" ? b.items.map((i) => i[lang]) : []))
+    for (const action of CLI.ruleActions) expect(items.filter((i) => i.startsWith(`${action} `)), action).toHaveLength(1)
+    for (const action of ["hide", "notify"]) expect(items.find((i) => i.startsWith(`${action} `)), action).toContain(lang === "en" ? "Coming soon" : "Segera hadir")
+  })
+
+  it.each(LANGS)("says where the password or the code comes from and where it is typed, where a guide first asks for it (%s)", (lang) => {
+    // Seen: "Zoyya asks for your password or a code first." Where the code comes from was only hinted at.
+    for (const slug of ["first-use", "rules-and-modes"]) {
+      const text = words(slug, lang)
+      expect(text, slug).toContain("polkit 125")
+      expect(text, slug).toContain('"Type this code on this terminal and press Enter"')
+      expect(text.indexOf("polkit 125"), slug).toBeGreaterThan(text.search(/password or a code|kata sandi atau kode/))
+    }
+  })
+
+  it.each(LANGS)("names what the computer needs before the install, and how to check each (%s)", (lang) => {
+    // Seen: the requirements only on /download; kernel BTF and cgroup v2 never explained; no check before the install.
+    const blocks = guide("install").blocks
+    const at = blocks.findIndex((b) => b.kind === "h" && b.id === "needs")
+    const firstInstall = blocks.findIndex((b) => b.kind === "cmd" && b.lines.some((l) => l.includes("install")))
+    expect(at).toBeGreaterThan(-1)
+    expect(at).toBeLessThan(firstInstall)
+    const text = words("install", lang)
+    for (const part of ["Linux 5.9", "BTF", "/sys/kernel/btf/vmlinux", "cgroup v2", "/sys/fs/cgroup", "systemd", "polkit 125"]) expect(text, part).toContain(part)
+    const checks = blocks.slice(at, firstInstall).flatMap((b) => (b.kind === "cmd" ? b.lines : []))
+    expect(checks).toEqual(["uname -r", "ls /sys/kernel/btf/vmlinux", "stat -fc %T /sys/fs/cgroup", "systemctl --version", "pkaction --version"])
+  })
+
+  it.each(LANGS)("lists the values of --group on connection list, with the one not built marked (%s)", (lang) => {
+    // Seen: --group, "the grouping of a read, or the rule group of a rule": no list of values.
+    const r = row(page(lang, "connection-list"), "group")
+    for (const value of ["program", "domain", "server", "country"]) expect(note(r), value).toContain(value)
+    expect(textOf(r)).toContain(`country: ${lang === "en" ? "Coming soon" : "Segera hadir"}`)
+    expect(textOf(row(page(lang, "connection-list"), "denied")).trim()).toMatch(lang === "en" ? /Coming soon$/ : /Segera hadir$/)
+  })
+
+  it.each(LANGS)("says under --identity and --signed of rule create and rule edit what they do on Linux (%s)", (lang) => {
+    for (const slug of ["rule-create", "rule-edit"]) {
+      const identity = note(row(page(lang, slug), "identity"))
+      expect(identity, slug).toContain("signer:")
+      expect(identity, slug).toContain("sha256:")
+      expect(identity, slug).toContain("zoyya rule check")
+      expect(identity, slug).toContain("zoyya rule show")
+      expect(identity, slug).toMatch(lang === "en" ? /On Linux a signer: identity matches no program/ : /Di Linux, identitas signer: tidak cocok dengan program apa pun/)
+      expect(note(row(page(lang, slug), "signed")), slug).toMatch(lang === "en" ? /On Linux it reads no code signature/ : /Di Linux, Zoyya tidak membaca tanda tangan kode/)
+    }
+  })
+
+  it.skipIf(!process.env.ZOYYA_CLI_DIR)("finds the prompt of the person check and the code's length in the command line, at the pinned commit", () => {
+    const read = (path: string) => readFileSync(`${process.env.ZOYYA_CLI_DIR}/${path}`, "utf8")
+    expect(read("cmd/zoyya/daemon.go")).toContain("Type this code on this terminal and press Enter: %s")
+    expect(read("internal/presence/check.go")).toContain("var b [6]byte")
+    expect(read("internal/presence/polkit.go")).toContain("const MinPolkit = 125")
+    expect(read("internal/sensor/linux/probe.go")).toContain('"the kernel describes its types (/sys/kernel/btf/vmlinux)"')
+    expect(read("internal/sensor/linux/sensor_linux.go")).toContain('const rootCgroup = "/sys/fs/cgroup"')
   })
 })
