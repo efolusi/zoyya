@@ -347,3 +347,9 @@
 .docs-cmd {
   max-width: 100%;
 }
+
+/* a flag the release does not build yet: its mark sits on its own line under the words of the row */
+.flag-soon {
+  display: flex;
+  margin-top: 6px;
+}

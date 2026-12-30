@@ -134,17 +134,48 @@ describe("the guides", () => {
 describe("the output and the way out in the guides", () => {
   const outs = GUIDES.flatMap((g) => g.blocks).filter((b): b is Extract<typeof b, { kind: "out" }> => b.kind === "out")
 
-  it("quote output only from a test or the README of the command line", () => {
+  it("quote output only from the README, a test or the code of the command line that prints it", () => {
     expect(outs.length).toBeGreaterThan(1)
-    for (const block of outs) expect(block.source).toMatch(/^(README\.md|internal\/cli\/[a-z_]+_test\.go)$/)
+    for (const block of outs) {
+      expect(block.source).toMatch(/^(README\.md|internal\/cli\/[a-z_]+\.go)$/)
+      for (const fill of block.fills ?? []) {
+        expect(fill.source).toMatch(/^internal\/[a-z_/]+\.go$/)
+        expect(block.lines.some((line) => line.includes(fill.text)), fill.text).toBe(true)
+      }
+    }
+  })
+
+  it("show what success looks like after the install, zoyya status and zoyya doctor", () => {
+    // the first-use guide, in its order: the install, zoyya status, zoyya doctor, each with what it prints
+    const first = GUIDES.find((g) => g.slug === "first-use")!.blocks
+    const texts = first.map((b) => (b.kind === "out" ? `out:${b.lines.join("\n")}` : b.kind === "cmd" ? `cmd:${b.lines.join("\n")}` : ""))
+    const at = (pattern: RegExp) => texts.findIndex((text) => pattern.test(text))
+    const order = [
+      at(/^cmd:[\s\S]*sudo zoyya service install$/),
+      at(/^out:zoyyad is installed from the package, enabled at boot and running/),
+      at(/^cmd:zoyya status$/),
+      at(/^out:service  running/),
+      at(/^cmd:zoyya doctor$/),
+      at(/^out:[\s\S]*check\(s\) failed\.$/),
+      at(/^out:Nothing that was checked is wrong\.$/),
+    ]
+    expect(order.every((n) => n >= 0), String(order)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
 
   // CI checks sgnd/zoyya out at the pinned commit (ZOYYA_CLI_DIR); there every quoted line is held to the file it names.
   it.skipIf(!process.env.ZOYYA_CLI_DIR)("quote output word for word from the file named, at the pinned commit", () => {
+    const read = (path: string) => readFileSync(`${process.env.ZOYYA_CLI_DIR}/${path}`, "utf8")
     for (const block of outs) {
-      const source = readFileSync(`${process.env.ZOYYA_CLI_DIR}/${block.source}`, "utf8")
-      // A row of a list holds a local time the test fills in at run time; every other piece is in the source.
-      for (const line of block.lines) for (const piece of line.split("2026-12-01 09:00:00")) expect(source, line).toContain(piece.trimEnd())
+      const source = read(block.source)
+      // A value the program fills in at run time is held to the file that holds it; every other piece is in the
+      // source. A row of a list holds a local time the test fills in at run time.
+      const fills = ["2026-12-01 09:00:00", ...(block.fills ?? []).map((fill) => fill.text)]
+      for (const fill of block.fills ?? []) expect(read(fill.source), fill.text).toContain(`"${fill.text}"`)
+      for (const line of block.lines) {
+        const pieces = fills.reduce((parts, fill) => parts.flatMap((part) => part.split(fill)), [line])
+        for (const piece of pieces) expect(source, line).toContain(piece.trimEnd())
+      }
     }
   })
 
@@ -333,5 +364,76 @@ describe("other firewall products are named on the compare page only", () => {
     if (NAMES.test(readFileSync(new URL("../lib/docs/reference.json", import.meta.url), "utf8"))) hits.push("lib/docs/reference.json")
     if (NAMES.test(JSON.stringify(WORDS))) hits.push("lib/docs/words.id.json")
     expect(hits).toEqual([])
+  })
+})
+
+describe("the first steps of a newcomer", () => {
+  const html = (lang: Lang, slug: string) => ALL.find((p) => p.lang === lang && p.page.kind === "command" && p.page.slug === slug)!.html
+  const flagRow = (page: string, name: string) => [...page.matchAll(/<tr>[\s\S]*?<\/tr>/g)].map((m) => m[0]).find((row) => row.includes(`<code>--${name}</code>`)) ?? ""
+
+  it.each(LANGS)("puts a command's mark in its heading, Coming soon or Available (%s)", (lang) => {
+    for (const c of REF.commands) {
+      const page = html(lang, c.slug)
+      const heading = /<h1 class="docs-title">([\s\S]*?)<\/h1>/.exec(page)?.[1] ?? ""
+      expect(heading, c.path).toContain(c.soon ? "badge-soon" : "badge-ready")
+      expect(page.slice(page.indexOf("</h1>"), page.indexOf('id="usage"')), c.path).not.toContain("badge")
+    }
+  })
+
+  it.each(LANGS)("marks the flags of rule create and rule edit that the release answers NOT_BUILT for, and no other (%s)", (lang) => {
+    const soon = lang === "en" ? "Coming soon" : "Segera hadir"
+    for (const slug of ["rule-create", "rule-edit"]) {
+      const page = html(lang, slug)
+      for (const name of ["profile", "group"]) expect(textOf(flagRow(page, name)).trim(), `${slug} --${name}`).toMatch(new RegExp(`${soon}$`))
+      expect(textOf(flagRow(page, "direction")), slug).toContain(`incoming: ${soon}`)
+      expect(textOf(flagRow(page, "expires")), slug).toContain(`quit, logout, restart: ${soon}`)
+      for (const name of ["program", "host", "action", "port", "dry-run"]) expect(flagRow(page, name), `${slug} --${name}`).not.toContain("data-soon")
+    }
+    expect(textOf(flagRow(html(lang, "rule-create"), "connection")).trim()).toMatch(new RegExp(`${soon}$`))
+  })
+
+  it("shows no example that gives a flag the release does not build", () => {
+    const create = REF.commands.find((c) => c.path === "zoyya rule create")!
+    expect(create.examples.length).toBeGreaterThan(0)
+    for (const example of create.examples) expect(example).not.toMatch(/--(connection|profile|group)\b/)
+  })
+
+  it("writes every example of a command that needs admin rights with sudo in front, as the page says", () => {
+    let seen = 0
+    for (const c of REF.commands) for (const example of c.examples) {
+      seen++
+      expect(example.startsWith("sudo "), example).toBe(c.admin)
+    }
+    expect(seen).toBeGreaterThan(20)
+    expect(REF.commands.find((c) => c.path === "zoyya service install")!.examples).toContain("sudo zoyya service install")
+  })
+
+  it.each(LANGS)("says beside every install block that gh attestation verify needs the GitHub CLI and can be skipped (%s)", (lang) => {
+    const note = lang === "en" ? "gh attestation verify needs the GitHub CLI (gh). Without it, skip that line" : "gh attestation verify butuh GitHub CLI (gh). Tanpa gh, lewati baris itu"
+    const count = (text: string, part: string) => text.split(part).length - 1
+    let blocks = 0
+    // a page of the site: one note under each block; a guide: one note before its first block
+    for (const { path, html } of SITE.filter((p) => p.lang === lang)) {
+      const n = [...html.matchAll(/<pre\b(?:(?!<\/pre>)[\s\S])*?<\/pre>/g)].filter((m) => m[0].includes("gh attestation verify ")).length
+      blocks += n
+      expect(count(decode(html), note), path).toBe(n)
+    }
+    for (const { path, html } of ALL.filter((p) => p.lang === lang && p.page.kind === "guide")) {
+      if (!/<pre\b(?:(?!<\/pre>)[\s\S])*?gh attestation verify /.test(html)) continue
+      blocks++
+      expect(decode(html), path).toContain(note)
+    }
+    expect(blocks).toBeGreaterThanOrEqual(5)
+  })
+
+  it("links the README of the release the site describes, not of main", () => {
+    for (const p of SITE.filter((q) => q.page === "docs")) expect(attrs(p.html, "href"), p.path).toContain(`https://github.com/sgnd/zoyya/blob/${RELEASE_TAG}/README.md`)
+    for (const p of SITE) for (const href of attrs(p.html, "href")) expect(href, p.path).not.toMatch(/github\.com\/sgnd\/zoyya#/)
+  })
+
+  it.each(LANGS)("gives the place to ask on the troubleshooting guide as links: an issue and the contact address (%s)", (lang) => {
+    const page = ALL.find((p) => p.lang === lang && p.page.kind === "guide" && p.page.slug === "troubleshooting")!.html
+    const help = page.slice(page.indexOf('id="help"'))
+    expect(attrs(help, "href").slice(0, 2)).toEqual(["https://github.com/sgnd/zoyya/issues", "mailto:hi@efolusi.com"])
   })
 })

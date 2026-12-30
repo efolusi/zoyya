@@ -76,14 +76,8 @@ describe("a heading above its list", () => {
 })
 
 describe("a chip under a text", () => {
-  // the pages with a text and a chip under it; a docs page of a command that works and one that is Coming soon
-  const paths = [
-    ...both("home"),
-    ...both("pricing"),
-    ...both("compare"),
-    ...both("security"),
-    ...LANGS.flatMap((l) => ["doctor", "agent-mcp-start"].map((c) => `${l === "en" ? "" : "/id"}/docs/commands/${c}`)),
-  ]
+  // the pages with a text and a chip under it
+  const paths = [...both("home"), ...both("pricing"), ...both("compare"), ...both("security")]
   it("stands at least --text-chip-gap below the letters of the text's last line, equal to its kind on the page", async () => {
     const check = `(() => {
       const bad = []; let n = 0; const kinds = {};
@@ -117,9 +111,10 @@ describe("a chip under a text", () => {
       for (const [k, gs] of Object.entries(kinds)) if (Math.max(...gs) - Math.min(...gs) > 1) bad.push(k + ': gaps of one kind differ: ' + gs.map((g) => g.toFixed(1)).join(', '));
       return { n, bad };
     })()`
-    // home 1, pricing 1, compare 5, each docs page 1: 8 per language and page set, in each view;
-    // and the 4 modes of the home page, whose chips go under their words at 320 and 390 px
-    await everywhere(paths, check, WIDTHS, (8 * WIDTHS.length + 4 * 2) * LANGS.length * THEMES.length)
+    // pricing 1, compare 5: 6 per language and page set, in each view (the home sections and the command pages
+    // carry their mark in the heading, test/pages.test.ts and test/docs.test.ts); and the 4 modes of the home page,
+    // whose chips go under their words at 320 and 390 px
+    await everywhere(paths, check, WIDTHS, (6 * WIDTHS.length + 4 * 2) * LANGS.length * THEMES.length)
   })
 })
 

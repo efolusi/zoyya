@@ -105,11 +105,6 @@ export function PricingPage({ lang }: { lang: Lang }) {
                   </li>
                 ))}
               </ul>
-              <div className="actions">
-                <a className="link tap" href={pathOf(lang, "download", "apps")}>
-                  {t("Read about the apps", "Baca tentang aplikasinya")}
-                </a>
-              </div>
             </div>
             <div className="card plan" data-soon-block="">
               <span className="disc">
@@ -136,18 +131,13 @@ export function PricingPage({ lang }: { lang: Lang }) {
                   </li>
                 ))}
               </ul>
-              <div className="actions">
-                <a className="link tap" href={pathOf(lang, "security")}>
-                  {t("Read how Zoyya keeps devices safe", "Baca cara Zoyya menjaga perangkat")}
-                </a>
-              </div>
             </div>
           </div>
           <p className="note">
             <I name="info" size={16} />
             {t(
-              "Paid plan: Coming soon.",
-              "Paket berbayar: Segera hadir.",
+              "Paid plan: Coming soon. Its prices come with the apps.",
+              "Paket berbayar: Segera hadir. Harganya hadir bersama aplikasinya.",
             )}
           </p>
         </div>

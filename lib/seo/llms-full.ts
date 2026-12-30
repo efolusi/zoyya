@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, ISSUES_URL } from "../addresses"
 import { ERROR_HELP } from "../docs/errors"
 import { GUIDES, type Block } from "../docs/guides"
 import { ADMIN_NOTE, APPROVAL, REF, TIER } from "../docs/site"
@@ -9,8 +10,9 @@ import { llmsTxt } from "./llms"
  * guides, the catalogue of the release, the error help), so it cannot say what the pages do not
  * (test/llms.test.ts).
  */
-function flagLine(f: (typeof REF.globalFlags)[number]): string {
-  return `- \`--${f.name}\`${f.shorthand ? ` (\`-${f.shorthand}\`)` : ""} (${f.type}): ${f.usage.en}`
+function flagLine(f: (typeof REF.globalFlags)[number] | (typeof REF.commands)[number]["flags"][number]): string {
+  const soon = "soon" in f ? ` ${f.soon ? `${f.soon}: ` : ""}Coming soon.` : ""
+  return `- \`--${f.name}\`${f.shorthand ? ` (\`-${f.shorthand}\`)` : ""} (${f.type}): ${f.usage.en}${soon}`
 }
 
 function block(b: Block): string[] {
@@ -24,6 +26,8 @@ function block(b: Block): string[] {
     case "cmd":
     case "out":
       return ["```", ...b.lines, "```", ""]
+    case "help":
+      return [`Open an issue on GitHub (${ISSUES_URL}) with the output of zoyya doctor, or write to ${CONTACT_EMAIL}.`, ""]
   }
 }
 

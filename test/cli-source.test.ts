@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process"
 import { describe, expect, it } from "vitest"
 import PIN from "../cli-version.json"
 import { CLI } from "../lib/cli/table"
+import { TESTED_KERNELS } from "../lib/install"
+import { FLAGS_SOON } from "../tools/docs-gen.mjs"
 import { cliDir, haveCli, source } from "./cli-checkout"
 import { CLAIMS } from "./claims"
 
@@ -44,6 +46,25 @@ run("the command table of the site, against the source of the pinned commit", ()
     const doc = source("internal/rules/doc.go").replace(/\n\/\/\s*/g, " ")
     for (const key of CLI.ruleKeys.filter((k) => k !== "mode")) expect(doc, key).toMatch(new RegExp(`\\b${key}\\b`))
     expect(source("internal/rules/types.go")).toContain(`var actionNames = [...]string{"", ${CLI.ruleActions.map((a) => `"${a}"`).join(", ")}}`)
+  })
+
+  it("refuses as not built the flags the command pages mark Coming soon", () => {
+    // tools/docs-gen.mjs, FLAGS_SOON: --connection in the command line, the rule fields in zoyyad's comingSoon
+    expect(source("internal/cli/rules.go")).toContain('"--connection: Coming soon"')
+    const daemon = source("internal/daemon/rules.go")
+    const soon = /func comingSoon\([\s\S]*?\n\}/.exec(daemon)?.[0] ?? ""
+    expect(soon).toContain('[]string{"profile", "group"}')
+    expect(soon).toContain('fields["direction"] == "incoming"')
+    expect(soon).toContain('case "quit", "logout", "restart":')
+    const fields = { profile: "", group: "", direction: "incoming", expires: "quit, logout, restart" }
+    expect(FLAGS_SOON).toEqual({ "zoyya rule create": { connection: "", ...fields }, "zoyya rule edit": fields })
+  })
+
+  it("is tested on the kernels the site names, as the README of the release says", () => {
+    const list = `${TESTED_KERNELS.slice(0, -1).join(", ")} and ${TESTED_KERNELS.at(-1)}`
+    expect(source("README.md")).toContain(`It is tested on Linux ${list}.`)
+    const matrix = [...source(".github/workflows/ci.yml").matchAll(/^\s*- series: "([\d.]+)"$/gm)].map((m) => m[1])
+    expect(matrix).toEqual([...TESTED_KERNELS])
   })
 
   it.each(Object.entries(CLAIMS))("finds the words of the command line behind the claim: %s", (_claim, sources) => {

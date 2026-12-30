@@ -1,4 +1,4 @@
-import { linesOf } from "../install"
+import { ATTEST_NOTE, linesOf } from "../install"
 import type { Lang } from "../site/i18n"
 
 /**
@@ -13,9 +13,15 @@ export type Block =
   | { kind: "p"; text: Words }
   | { kind: "list"; items: Words[] }
   | { kind: "cmd"; lines: string[] }
-  /** What the command line prints, quoted word for word from its README or tests at the release the site offers. */
-  | { kind: "out"; lines: string[]; source: string }
+  /**
+   * What the command line prints, quoted word for word from its README, its tests or the code that prints it, at the
+   * release the site offers. A fill is a value the program puts into a line at run time, with the file that holds it.
+   */
+  | { kind: "out"; lines: string[]; source: string; fills?: Fill[] }
+  /** Where to ask: an issue on GitHub and the mail address of lib/addresses.ts, as links. */
+  | { kind: "help" }
 
+export type Fill = { text: string; source: string }
 export type Guide = { slug: string; title: Words; description: Words; blocks: Block[] }
 
 const h = (id: string, en: string, idText: string): Block => ({ kind: "h", id, text: { en, id: idText } })
@@ -23,6 +29,7 @@ const p = (en: string, id: string): Block => ({ kind: "p", text: { en, id } })
 const list = (...items: [string, string][]): Block => ({ kind: "list", items: items.map(([en, id]) => ({ en, id })) })
 const cmd = (...lines: string[]): Block => ({ kind: "cmd", lines })
 const out = (source: string, ...lines: string[]): Block => ({ kind: "out", lines, source })
+const outFilled = (source: string, fills: Fill[], ...lines: string[]): Block => ({ kind: "out", lines, source, fills })
 
 export const GUIDES: Guide[] = [
   {
@@ -38,6 +45,7 @@ export const GUIDES: Guide[] = [
         "Each step below downloads the file, checks it, installs it and starts the service. zoyyad is that service: it records and blocks connections.",
         "Setiap langkah di bawah mengunduh file, memeriksanya, memasangnya, lalu menjalankan layanannya. zoyyad adalah layanan itu: ia mencatat dan memblokir sambungan.",
       ),
+      p(ATTEST_NOTE.en, ATTEST_NOTE.id),
       h("deb", "Debian and Ubuntu (deb)", "Debian dan Ubuntu (deb)"),
       p("For an amd64 computer:", "Untuk komputer amd64:"),
       cmd(...linesOf("deb", "amd64")),
@@ -124,6 +132,14 @@ export const GUIDES: Guide[] = [
         "Baris-baris ini mengunduh paket, memeriksanya, memasangnya, lalu menjalankan zoyyad. zoyyad adalah bagian yang mengawasi jaringan.",
       ),
       cmd(...linesOf("deb", "amd64")),
+      p(ATTEST_NOTE.en, ATTEST_NOTE.id),
+      p("When the last line has worked, it prints:", "Jika baris terakhir berhasil, keluarannya:"),
+      outFilled(
+        "internal/cli/service.go",
+        [{ text: "from the package", source: "internal/service/manager.go" }],
+        "zoyyad is installed from the package, enabled at boot and running",
+        "next: run `zoyya status` to see the mode, and `zoyya doctor` to check the install",
+      ),
       p("zoyyad also starts at every boot from now on.", "Mulai sekarang zoyyad juga berjalan di setiap boot."),
       h("state", "2. Check the state", "2. Periksa keadaannya"),
       cmd("zoyya status"),
@@ -131,6 +147,30 @@ export const GUIDES: Guide[] = [
         "You see whether zoyyad runs, the mode, and the rules in force. A new install runs the mode silent-allow: it records every connection and blocks only what a rule denies.",
         "Anda melihat apakah zoyyad berjalan, modenya, dan aturan yang berlaku. Instalasi baru memakai mode silent-allow: semua sambungan dicatat, dan yang diblokir hanya yang ditolak aturan.",
       ),
+      p("On a new install, the lines of the service and the mode read:", "Pada instalasi baru, baris layanan dan mode berbunyi:"),
+      out(
+        "internal/cli/remote_test.go",
+        "service  running",
+        "mode     silent-allow (if zoyyad stops, connections that no cached rule denies pass)",
+      ),
+      p("Then check the install:", "Lalu periksa instalasinya:"),
+      cmd("zoyya doctor"),
+      p(
+        "Each line starts with ok, FAIL or not installed, then the check and what it found. A fault has its fix on the line below. The last line says whether anything failed. An example from the tests of the command line, with one fault:",
+        "Setiap baris diawali ok, FAIL, atau not installed, lalu nama pemeriksaan dan temuannya. Gangguan punya perbaikan di baris bawahnya. Baris terakhir menyebut apakah ada yang gagal. Contoh dari pengujian command line, dengan satu gangguan:",
+      ),
+      out(
+        "internal/cli/remote_test.go",
+        "ok             socket folder  the socket and its folder belong to root and others cannot change them",
+        "ok             daemon         zoyyad answers",
+        "ok             state folder   /var/lib/zoyya is mode 0700",
+        "FAIL           audit chain    the audit chain does not check at row 4",
+        "                              fix: run `zoyya audit check`",
+        "not installed  sensor         the platform sensor is not installed yet",
+        "1 check(s) failed.",
+      ),
+      p("When nothing is wrong, the last line is:", "Jika tidak ada yang salah, baris terakhirnya:"),
+      out("internal/cli/remote_test.go", "Nothing that was checked is wrong."),
       h("see", "3. See the connections", "3. Lihat sambungannya"),
       p("A connection is one program reaching one host. List them, one row per program:", "Sambungan adalah satu program yang menjangkau satu host. Daftarkan, satu baris per program:"),
       cmd("zoyya connection list --group program"),
@@ -308,7 +348,7 @@ export const GUIDES: Guide[] = [
       h("log", "Read the log of Zoyya itself", "Membaca log Zoyya sendiri"),
       cmd("zoyya service read --since 30m"),
       h("help", "Still stuck", "Masih buntu"),
-      p("Open an issue on GitHub with the output of zoyya doctor.", "Buka issue di GitHub dengan keluaran zoyya doctor."),
+      { kind: "help" },
     ],
   },
 ]

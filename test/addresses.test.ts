@@ -67,11 +67,18 @@ describe("addresses", () => {
     expect(spelled).toEqual([])
   })
 
-  it("shows no email address: the site has no contact form and names none", () => {
-    const text = scanned()
-      .map((file) => readFileSync(file, "utf8"))
-      .join("\n")
-    expect(text.match(/[\w.-]+@[\w-]+\.[a-z]{2,}/g) ?? []).toEqual([])
+  it("spells out one email address, the contact of every Efolusi product site, and only in lib/addresses.ts", () => {
+    const found = scanned().flatMap((file) => (readFileSync(file, "utf8").match(/[\w.-]+@[\w-]+\.[a-z]{2,}/g) ?? []).map((m) => `${file}: ${m}`))
+    expect(found.map((f) => f.replace(/^.*\/(lib\/addresses\.ts)/, "$1"))).toEqual(["lib/addresses.ts: hi@efolusi.com"])
+    expect(addresses.CONTACT_EMAIL).toBe("hi@efolusi.com")
+  })
+
+  it("names the contact address and an Open an issue link on every page, in the footer", () => {
+    for (const p of SITE) {
+      const help = /<div class="foot-col" id="contact">([\s\S]*?)<\/div>/.exec(p.html)?.[1] ?? ""
+      expect(attrs(help, "href"), p.path).toEqual([`mailto:${addresses.CONTACT_EMAIL}`, addresses.ISSUES_URL])
+      expect(help, p.path).toContain(p.lang === "en" ? "Open an issue" : "Buka issue")
+    }
   })
 
   it("links the Efolusi terms and privacy policy in the language of the page, on every page", () => {

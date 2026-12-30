@@ -71,7 +71,11 @@ Indonesian) are made from `lib/docs/catalogue.json`, the output of `zoyya schema
 
 - `tools/docs-gen.mjs` writes `lib/docs/reference.json` from the catalogue and the Indonesian words in
   `lib/docs/words.id.json`. It stops on a text with no Indonesian words and on words the catalogue no longer has.
-- `lib/docs/guides.ts` holds the guides, `lib/docs/errors.ts` what each error code means and what to do.
+  It writes the examples of a command that needs admin rights with `sudo` in front, and marks the flags the release
+  answers `NOT_BUILT` for (`FLAGS_SOON`, held to the source of the pinned commit by `test/cli-source.test.ts`); an
+  example that gives such a flag is left out. At a new release, read `FLAGS_SOON` again.
+- `lib/docs/guides.ts` holds the guides, `lib/docs/errors.ts` what each error code means and what to do. A sample
+  output in a guide is quoted word for word from the README, a test or the code of the command line that prints it.
 - `test/docs.test.ts` fails when `reference.json` differs from what the script makes now, when the catalogue is not of
   the release in `lib/addresses.ts`, when a guide names a command that is not built or a flag it does not take, and
   when a page links to an anchor that is not there.

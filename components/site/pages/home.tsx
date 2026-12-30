@@ -5,7 +5,7 @@ import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { homeHelp, OUTPUT } from "@/lib/cli/table"
 import { IMPORT_FORMATS_URL, REPO_URL } from "@/lib/addresses"
-import { linesOf } from "@/lib/install"
+import { ATTEST_NOTE, linesOf, TESTED_ON } from "@/lib/install"
 import { BrandMark } from "@/components/shared/brand-mark"
 
 /**
@@ -103,16 +103,15 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="agents" id="agents">
         <div className="wrap grid">
           <div className="agents-copy" data-soon-block="">
-            <h2 className="t-h2">{t("Zoyya knows the AI agent behind each call", "Zoyya mengenali agen AI di balik setiap panggilan")}</h2>
+            <h2 className="t-h2">
+              {t("Zoyya knows the AI agent behind each call", "Zoyya mengenali agen AI di balik setiap panggilan")} <Soon lang={lang} />
+            </h2>
             <p className="t-lead">
               {t(
                 "It reads the caller's account and process from the kernel, never from the request. A request can say it comes from an agent; it cannot say it is a person.",
                 "Zoyya membaca akun dan proses pemanggil dari kernel, tidak pernah dari permintaannya. Permintaan bisa menyebut dirinya dari agen; permintaan tidak bisa menyebut dirinya manusia.",
               )}
             </p>
-            <div className="badges">
-              <Soon lang={lang} text={t(`Telling each agent apart: ${SOON.en}`, `Mengenali tiap agen: ${SOON.id}`)} />
-            </div>
           </div>
           <div className="agent-panel" data-ui="">
             {(
@@ -348,7 +347,9 @@ export function HomePage({ lang }: { lang: Lang }) {
       <section className="sec run" id="run" data-moment="iris-opens" data-moment-opts='{"from": "base"}' data-soon-block="">
         <div className="wrap grid split">
           <div className="copy-col">
-            <h2 className="t-h2">{t("zoyya run lets a command reach only the hosts you name", "zoyya run membuat perintah hanya bisa menjangkau host yang Anda sebut")}</h2>
+            <h2 className="t-h2">
+              {t("zoyya run lets a command reach only the hosts you name", "zoyya run membuat perintah hanya bisa menjangkau host yang Anda sebut")} <Soon lang={lang} />
+            </h2>
             <p className="t-lead">
               {t(
                 "Run an AI agent, a build or an install script with a way out to the hosts you list, and to nothing else.",
@@ -380,9 +381,6 @@ export function HomePage({ lang }: { lang: Lang }) {
                 </div>
               </li>
             </ul>
-            <div className="badges">
-              <Soon lang={lang} />
-            </div>
           </div>
           <div className="vis-col stack">
             <div className="pic flow" id="run-pic">
@@ -659,8 +657,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               </summary>
               <p>
                 {t(
-                  "The sensor runs on Linux 5.9 and later with kernel BTF and cgroup v2. macOS and Windows: Coming soon.",
-                  "Sensornya berjalan di Linux 5.9 dan yang lebih baru dengan BTF kernel dan cgroup v2. macOS dan Windows: Segera hadir.",
+                  `The sensor runs on Linux 5.9 and later with kernel BTF and cgroup v2. ${TESTED_ON.en} macOS and Windows: Coming soon.`,
+                  `Sensornya berjalan di Linux 5.9 dan yang lebih baru dengan BTF kernel dan cgroup v2. ${TESTED_ON.id} macOS dan Windows: Segera hadir.`,
                 )}
               </p>
             </details>
@@ -671,8 +669,8 @@ export function HomePage({ lang }: { lang: Lang }) {
               </summary>
               <p>
                 {t(
-                  "Zoyya works from a terminal and keeps its rules in one file. zoyya run: Coming soon.",
-                  "Zoyya bekerja dari terminal dan menyimpan aturannya dalam satu file. zoyya run: Segera hadir.",
+                  "Zoyya works from a terminal, keeps its rules in one file you can read and keep in git, and gives an AI agent JSON with fixed error codes.",
+                  "Zoyya bekerja dari terminal, menyimpan aturannya dalam satu file yang bisa dibaca dan disimpan di git, dan memberi agen AI JSON dengan kode error yang tetap.",
                 )}{" "}
                 <a className="link" href={pathOf(lang, "compare")}>
                   {t("See the comparison", "Lihat perbandingannya")}
@@ -713,16 +711,19 @@ export function HomePage({ lang }: { lang: Lang }) {
             </Btn>
           </div>
           <div className="close-vis">
-            <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
-              <pre id="build-cmd" className="nowrap" tabIndex={0}>
-                {linesOf("deb", "amd64").map((line, n, all) => (
-                  <span key={n}>
-                    <span className="p">$</span> {line}
-                    {n < all.length - 1 ? "\n" : null}
-                  </span>
-                ))}
-              </pre>
-            </Win>
+            <div className="close-cmd">
+              <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="build-cmd">
+                <pre id="build-cmd" className="nowrap" tabIndex={0}>
+                  {linesOf("deb", "amd64").map((line, n, all) => (
+                    <span key={n}>
+                      <span className="p">$</span> {line}
+                      {n < all.length - 1 ? "\n" : null}
+                    </span>
+                  ))}
+                </pre>
+              </Win>
+              <p className="t-small install-note">{ATTEST_NOTE[lang]}</p>
+            </div>
             <div className="pic">
               <Art
                 name="download"
