@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { LANGS, otherLang, pathOf } from "../../lib/site/i18n"
 import { Chrome, type Tab } from "./chrome"
 
-// The header is Meridian's SiteHeader (2.21.0), which tests its own order, sizes, tooltips and phone menu. This
+// The header is Meridian's SiteHeader (2.22.2), which tests its own order, sizes, tooltips and phone menu. This
 // reads what the site gives it, and what a keyboard meets on it: the links, the tools and their names, the phone
 // menu by keyboard, and one whole focus ring on every header control, at 1440 and 390, both languages and themes.
 
@@ -11,8 +11,8 @@ if (!SITE) throw new Error("SITE_URL is not set: start the built site (next star
 
 const THEMES = ["light", "dark"] as const
 const NAMES = {
-  en: { nav: ["Product", "Pricing", "Compare", "Docs"], skip: "Skip to content", lang: "Bahasa Indonesia (ID)", dl: "Download", open: "Open menu", close: "Close menu", home: "Zoyya home" },
-  id: { nav: ["Produk", "Harga", "Perbandingan", "Dokumentasi"], skip: "Lewati ke konten", lang: "English (EN)", dl: "Unduh", open: "Buka menu", close: "Tutup menu", home: "Beranda Zoyya" },
+  en: { nav: ["Product", "Pricing", "Compare", "Docs"], skip: "Skip to content", lang: "ID, Bahasa Indonesia", dl: "Download", open: "Open menu", close: "Close menu", home: "Zoyya home" },
+  id: { nav: ["Produk", "Harga", "Perbandingan", "Dokumentasi"], skip: "Lewati ke konten", lang: "EN, English", dl: "Unduh", open: "Buka menu", close: "Tutup menu", home: "Beranda Zoyya" },
 }
 
 let chrome: Chrome

@@ -108,7 +108,9 @@ describe("every page", () => {
 
   it("has Meridian's header: the skip link first, the theme button with both faces, the menu tied to its panel", () => {
     for (const p of SITE) {
-      expect(p.html.indexOf('class="ef-skip"'), p.path).toBeLessThan(p.html.indexOf('data-slot="site-header"'))
+      const skip = p.html.search(/<a href="#main" class="ef-skip[ "]/)
+      expect(skip, p.path).toBeGreaterThan(-1)
+      expect(skip, p.path).toBeLessThan(p.html.indexOf('data-slot="site-header"'))
       // both faces, so the first frame is right before hydration (Meridian's sheet shows one)
       expect(p.html, p.path).toMatch(/data-slot="theme-toggle"[\s\S]*?data-theme-for="light"[\s\S]*?data-theme-for="dark"/)
       const menu = /<button type="button" class="ef-site-header__menu" aria-expanded="false" aria-controls="([^"]+)" aria-label="([^"]+)"/.exec(p.html)
