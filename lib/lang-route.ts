@@ -39,10 +39,10 @@ export function missingPath(path: string): string | null {
 /**
  * A 404 under /en or /id, in the language of its path. Next has one 404 for a path no route matches
  * (app/global-not-found.tsx, in both languages, English first, as it cannot know the path); a path under a language
- * gets that language's own, prerendered at /en/missing and /id/missing (app/(en)/en/not-found.tsx,
- * app/(id)/id/not-found.tsx), answered with status 404. Next 16 records a 404 in the build only for its own
- * /_not-found (build/index.ts); a page that calls notFound() is prerendered with no status of its own, so it
- * would leave as a 200: the Worker gives those two pages their 404 here. Only a page is swapped or marked: the
+ * gets that language's own, prerendered as an ordinary page at /en/missing and /id/missing
+ * (app/(en)/en/missing/page.tsx, app/(id)/id/missing/page.tsx), answered with status 404. Next records a 404 in
+ * the build only for its own /_not-found, so the two pages leave the build as a 200: the Worker gives them, and
+ * every path under their language that is not a page, their 404 here. Only a page is swapped or marked: the
  * payload a link prefetches (text/x-component), any other method and any other answer pass as they are.
  * `fetchPage` asks the site itself.
  */

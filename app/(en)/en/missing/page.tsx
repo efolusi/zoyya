@@ -1,16 +1,16 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { NotFoundPage } from "@/components/site/notice"
 import { NOT_FOUND_TITLE } from "@/lib/seo/not-found"
 
-// /en/missing: the English 404 at an address of its own, prerendered with status 404 through
-// app/(en)/en/not-found.tsx. Next has one 404 for a path no route matches (app/global-not-found.tsx, in both
-// languages, as it cannot know the path); the Worker answers a path under /en that is not a page with this one
-// instead (lib/lang-route.ts, notFoundInLanguage).
+// /en/missing: the English 404, a page of the English layout (lang="en"), prerendered like every other page. The
+// Worker answers it, and every path under /en that is not a page, with status 404 (lib/lang-route.ts,
+// notFoundInLanguage). It calls no notFound(): Next renders a notFound() of a prerendered page as its own error
+// document, not in the layout. Next's one 404 for every other path stays app/global-not-found.tsx.
 export const metadata: Metadata = {
   title: { absolute: NOT_FOUND_TITLE.en },
   robots: { index: false },
 }
 
-export default function Missing(): never {
-  notFound()
+export default function Missing() {
+  return <NotFoundPage lang="en" />
 }

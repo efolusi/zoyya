@@ -24,8 +24,8 @@ function Bar({ lang }: { lang: Lang }) {
 }
 
 /**
- * The 404 of a path under /en or /id, in the language of the path (app/(en)/en/not-found.tsx and
- * app/(id)/id/not-found.tsx; the Worker answers such a path with it, lib/lang-route.ts). A plain anchor home.
+ * The 404 of a path under /en or /id, in the language of the path (app/(en)/en/missing/page.tsx and
+ * app/(id)/id/missing/page.tsx; the Worker answers such a path with it, lib/lang-route.ts). A plain anchor home.
  */
 export function NotFoundPage({ lang }: { lang: Lang }) {
   const t = NOTICE[lang].notFound

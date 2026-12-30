@@ -25,8 +25,8 @@ to the same page in the other language. Each page's own script stores its langua
 loads (Meridian's `languageCookie`, in `components/shared/remember-language.tsx`), so a reader who opened `/en` on
 purpose gets `/en` from `/` next time. No page answer carries `Set-Cookie`, so a cache may keep a page. The theme choice is kept by Meridian's theme
 button (localStorage `efolusi-theme` and the cookie `efolusi_theme`). A path under `/en` or `/id` that is not a page gets
-the 404 of its language, prerendered at `/en/missing` and `/id/missing` (`app/(en)/en/not-found.tsx`,
-`app/(id)/id/not-found.tsx`); any other path gets the one 404 of both languages (`app/global-not-found.tsx`).
+the 404 of its language, an ordinary page prerendered at `/en/missing` and `/id/missing`, which `worker.ts` answers
+with status 404 (`lib/lang-route.ts`); any other path gets the one 404 of both languages (`app/global-not-found.tsx`).
 
 - `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
 - `components/site/`: the pages (`pages/`), the header (Meridian's `SiteHeader`, its tools as data) and the footer

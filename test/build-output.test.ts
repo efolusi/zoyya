@@ -100,9 +100,8 @@ describe.skipIf(!DIR)("the build output", () => {
     for (const route of Object.values(dynamic)) expect(route.fallback).toBe(false)
     const appRoutes = Object.values(json("app-path-routes-manifest.json")) as string[]
     expect(appRoutes.filter((route) => !(route in prerender.routes) && !(route in dynamic)).sort()).toEqual(["/healthz"])
-    // Next 16 records initialStatus 404 for /_not-found only (build/index.ts); a page that calls notFound() is
-    // prerendered with no status of its own. The Worker answers the 404 of each language with 404
-    // (lib/lang-route.ts, test/lang-route.test.ts); here the build must hold it as a prerendered page.
+    // Next records initialStatus 404 for /_not-found only (build/index.ts). The 404 of each language is an ordinary
+    // prerendered page, which the Worker answers with 404 (lib/lang-route.ts, test/lang-route.test.ts).
     expect(prerender.routes["/_not-found"]?.initialStatus).toBe(404)
     for (const route of NOT_FOUND) expect(prerender.routes[route], route).toBeDefined()
   })
@@ -186,6 +185,7 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(html).toMatch(new RegExp(`<html lang="${lang}"[ >]`))
     expect(html).toContain(NOTICE[lang].notFound.title)
     expect(html).not.toContain(NOTICE[lang === "en" ? "id" : "en"].notFound.title)
+    expect(html).toMatch(/<meta name="robots" content="noindex"/)
   })
 
   it.each(ALL_PATHS)("%s names the commit it was built from, for the check after a deploy", (route) => {

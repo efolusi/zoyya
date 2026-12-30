@@ -100,9 +100,8 @@ describe("the command index at 1440 px", () => {
 })
 
 describe("the 404 of each language", () => {
-  // `next start` serves these pages as Next built them, with no status of their own (Next 16 records a 404 only for
-  // /_not-found); the Worker answers them, and every path under /en or /id that is not a page, with 404
-  // (test/lang-route.test.ts). Here: the page itself, in its language.
+  // `next start` serves these ordinary pages with 200; the Worker answers them, and every path under /en or /id
+  // that is not a page, with 404 (test/lang-route.test.ts). Here: the page itself, in its language, not indexed.
   it("is a page in that language only, in its own layout", async () => {
     for (const lang of LANGS) {
       const other = lang === "en" ? "id" : "en"
@@ -112,6 +111,7 @@ describe("the 404 of each language", () => {
       expect(html, lang).toContain(NOTICE[lang].notFound.title)
       expect(html, lang).not.toContain(NOTICE[other].notFound.title)
       expect(html, lang).toContain(`<title>${NOT_FOUND_TITLE[lang]}</title>`)
+      expect(html, lang).toMatch(/<meta name="robots" content="noindex"/)
     }
   })
 })
