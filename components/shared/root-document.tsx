@@ -3,6 +3,7 @@ import "@/app/globals.css"
 import "@/components/site/site.css"
 import "@/components/site/art.css"
 import "@/components/site/docs.css"
+import { RememberLanguage } from "./remember-language"
 import type { Lang } from "@/lib/site/i18n"
 import { THEME_SCRIPT } from "@/lib/theme"
 
@@ -27,6 +28,7 @@ export function RootDocument({ lang, children }: { lang: Lang; children: ReactNo
         {/* First in <body>, so it runs before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {children}
+        <RememberLanguage lang={lang} />
       </body>
     </html>
   )

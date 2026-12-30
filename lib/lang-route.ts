@@ -1,5 +1,5 @@
-import { chooseLanguage, guessRedirectHeaders, languageCookie } from "@efolusi/meridian/lang"
-import { SLUGS, type Lang } from "./site/i18n"
+import { chooseLanguage, guessRedirectHeaders } from "@efolusi/meridian/lang"
+import { SLUGS } from "./site/i18n"
 
 /**
  * The language rule of every Efolusi site (Meridian's @efolusi/meridian/lang), on this site's fixed addresses:
@@ -11,8 +11,9 @@ import { SLUGS, type Lang } from "./site/i18n"
  * - The English addresses from before /en (/pricing, /docs/<page> and the other page names) are a permanent
  *   308 to the same page under /en, because links from outside point there. Only those page names move, so
  *   every Location starts with /en/ and stays on this site.
- * - Reading a page stores its language when the cookie says another one, on a response kept out of shared
- *   caches. An English page read with no cookie stores nothing: English is what the picker gives anyway.
+ * - The choice is kept on the reader's side: a page's own script writes the cookie `lang` when it loads
+ *   (components/shared/remember-language.tsx). No page answer carries Set-Cookie, so a page stays one answer
+ *   for everyone and a cache may keep it. Only the picker reads the cookie.
  */
 
 /** A redirect to answer instead of the page, or null to let the page answer. */
@@ -27,35 +28,4 @@ export function languageRedirect(request: Request): Response | null {
     return new Response(null, { status: 308, headers: { Location: `/en${path}${url.search}` } })
   }
   return null
-}
-
-/** The language of a page address. */
-export function langOfPath(path: string): Lang {
-  return path === "/id" || path.startsWith("/id/") ? "id" : "en"
-}
-
-/** The language cookie a request carries, if it is one of ours. */
-function storedLang(request: Request): string {
-  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
-    const [name, value] = part.split("=").map((s) => s.trim())
-    if (name === "lang") return value ?? ""
-  }
-  return ""
-}
-
-/**
- * A page (HTML) read in a language its cookie does not name gets the cookie, and leaves private: it is no
- * longer the same answer for everyone.
- */
-export function withLanguage(request: Request, response: Response): Response {
-  if (response.status !== 200 || !(response.headers.get("content-type") ?? "").startsWith("text/html")) return response
-  const path = new URL(request.url).pathname
-  const lang = langOfPath(path)
-  const stored = storedLang(request)
-  const store = stored !== lang && !(stored === "" && lang === "en")
-  if (!store) return response
-  const headers = new Headers(response.headers)
-  headers.append("Set-Cookie", languageCookie(lang))
-  headers.set("Cache-Control", "private, no-store")
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }

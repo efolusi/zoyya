@@ -35,6 +35,27 @@ export const EXAMPLE_FIXES = {
 }
 
 /**
+ * The flags of a command that the command line takes but answers NOT_BUILT for in the release the site offers,
+ * so their row on the command page carries a Coming soon mark. A key with "" is the whole flag; any other text
+ * names the values that are not built. From v0.4.3: internal/cli/rules.go refuses --connection of rule create, and
+ * comingSoon in internal/daemon/rules.go refuses --profile, --group, --direction incoming and --expires quit,
+ * logout or restart of rule create and rule edit (test/cli-source.test.ts finds those refusals at the pinned
+ * commit). An example that gives a whole flag of this list is left out: it would answer NOT_BUILT.
+ */
+const RULE_FIELDS_SOON = { profile: "", group: "", direction: "incoming", expires: "quit, logout, restart" }
+export const FLAGS_SOON = {
+  "zoyya rule create": { connection: "", ...RULE_FIELDS_SOON },
+  "zoyya rule edit": RULE_FIELDS_SOON,
+}
+const usesSoonFlag = (path, example) => Object.entries(FLAGS_SOON[path] ?? {}).some(([name, values]) => values === "" && new RegExp(`--${name}\\b`).test(example))
+
+/**
+ * A command that needs admin rights is shown in its examples as it must be typed: with sudo in front, as the
+ * page says ("Needs admin rights: put sudo in front.") and as the guides write it.
+ */
+const typed = (c, example) => (c.admin ? `sudo ${example}` : example)
+
+/**
  * The site names other firewall products on the compare page only; the command line's README lists the import
  * formats by name, and the docs and home pages link there. So the reference shows the import --format text as
  * FORMAT_TEXT, and keeps an import example only when its --format word is one of SHOWN_FORMATS.
@@ -64,7 +85,11 @@ export function generate(catalogue, words) {
     else if (DASHES.test(id)) throw new Error(`a dash in the Indonesian text: ${id}`)
     return { en, id: id ?? "" }
   }
-  const flag = (f, path) => ({ name: f.name, shorthand: f.shorthand ?? "", type: f.type, usage: both(path === "zoyya import" && f.name === "format" ? FORMAT_TEXT : f.usage) })
+  const flag = (f, path) => {
+    const row = { name: f.name, shorthand: f.shorthand ?? "", type: f.type, usage: both(path === "zoyya import" && f.name === "format" ? FORMAT_TEXT : f.usage) }
+    const soon = FLAGS_SOON[path]?.[f.name]
+    return soon === undefined ? row : { ...row, soon }
+  }
   const codes = new Set(data.error_codes.map((e) => e.code))
   const commands = data.commands
     .filter((c) => c.runnable)
@@ -84,7 +109,14 @@ export function generate(catalogue, words) {
         group: words[0],
         usage: c.usage,
         short: both(c.short),
-        examples: c.example ? c.example.split("\n").filter(Boolean).filter(showsExample).map((e) => EXAMPLE_FIXES[e] ?? e) : [],
+        examples: c.example
+          ? c.example
+              .split("\n")
+              .filter(Boolean)
+              .filter(showsExample)
+              .filter((e) => !usesSoonFlag(c.path, e))
+              .map((e) => typed(c, EXAMPLE_FIXES[e] ?? e))
+          : [],
         flags: c.flags.map((f) => flag(f, c.path)),
         tier: c.tier,
         admin: c.admin,
@@ -94,6 +126,10 @@ export function generate(catalogue, words) {
         errors: unique,
       }
     })
+  for (const [path, flags] of Object.entries(FLAGS_SOON)) {
+    const c = commands.find((x) => x.path === path)
+    for (const name of Object.keys(flags)) if (!c?.flags.some((f) => f.name === name)) throw new Error(`FLAGS_SOON names --${name} of ${path}, which the catalogue does not have`)
+  }
   const reference = {
     name: data.name,
     release,

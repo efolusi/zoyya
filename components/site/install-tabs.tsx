@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { Win } from "./parts"
-import { ARCHES, KINDS, linesOf, type Arch, type Kind } from "@/lib/install"
+import { ARCHES, ATTEST_NOTE, KINDS, linesOf, type Arch, type Kind } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
 
 /** The choice lives in the address (#linux-rpm-arm64), so a link keeps it and nothing is stored on the device. */
@@ -107,6 +107,7 @@ export function InstallTabs({ lang }: { lang: Lang }) {
             ))}
           </pre>
         </Win>
+        <p className="t-small install-note">{ATTEST_NOTE[lang]}</p>
       </div>
     </div>
   )

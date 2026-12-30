@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 // The answer "What does this site store on my device?" says: no form, no sign-in, and only two choices are
 // kept: the light or dark theme (Meridian's theme button: localStorage `efolusi-theme` and the cookie
-// `efolusi_theme`) and the language (the cookie `lang`, written by the Worker). These tests read the source of
+// `efolusi_theme`) and the language (the cookie `lang`, written by the page's own script). These tests read the source of
 // the site, so the answer cannot stay once the code does something else.
 
 const ROOTS = ["app", "components", "lib"]
@@ -36,18 +36,20 @@ describe("what the site stores on a device", () => {
   it("reads the source files it means to read", () => {
     const names = files.map(([path]) => path)
     expect(names).toContain("lib/lang-route.ts")
+    expect(names).toContain("components/shared/remember-language.tsx")
     expect(names).toContain("lib/theme.ts")
     expect(names).toContain("next.config.ts")
   })
 
-  it("sets one cookie of its own, the language, and only through Meridian's languageCookie", () => {
+  it("sets one cookie of its own, the language, on the reader's side and only through Meridian's languageCookie", () => {
+    const writes: string[] = []
     for (const [path, code] of files) {
-      expect(code, path).not.toMatch(/document\.cookie|\bcookies\s*\(|cookieStore/i)
-      if (path !== "lib/lang-route.ts") expect(code, path).not.toMatch(/set-cookie/i)
+      expect(code, path).not.toMatch(/set-cookie|\bcookies\s*\(|cookieStore/i)
+      for (const m of code.matchAll(/document\.cookie\s*=\s*([^\n;]+)/g)) writes.push(`${path}: ${m[1].trim()}`)
+      if (path !== "components/shared/remember-language.tsx") expect(code, path).not.toMatch(/document\.cookie/)
     }
-    const route = files.find(([path]) => path === "lib/lang-route.ts")?.[1] ?? ""
-    const writes = [...route.matchAll(/"Set-Cookie"[,:]\s*([^,}]+?\))/g)].map((m) => m[1].trim())
-    expect(writes).toEqual(["languageCookie(lang)"])
+    expect(writes).toEqual(["components/shared/remember-language.tsx: languageCookie(lang)"])
+    expect(readFileSync("worker.ts", "utf8")).not.toMatch(/set-cookie/i)
   })
 
   it("keeps nothing in the browser from its own code: the theme choice is kept by Meridian's theme button", () => {

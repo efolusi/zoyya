@@ -419,9 +419,9 @@
         "id": "Mengubah satu pengaturan"
       },
       "examples": [
-        "zoyya config set agent-read off",
-        "zoyya config set retention 30d --dry-run",
-        "zoyya config set mode  # print the choices"
+        "sudo zoyya config set agent-read off",
+        "sudo zoyya config set retention 30d --dry-run",
+        "sudo zoyya config set mode  # print the choices"
       ],
       "flags": [
         {
@@ -568,8 +568,8 @@
         "id": "Menambahkan aturan dari sebuah file (hanya manusia)"
       },
       "examples": [
-        "zoyya import rules-backup.toml",
-        "zoyya import list.lsrules --format lsrules --dry-run"
+        "sudo zoyya import rules-backup.toml",
+        "sudo zoyya import list.lsrules --format lsrules --dry-run"
       ],
       "flags": [
         {
@@ -621,8 +621,8 @@
         "id": "Memperbarui Zoyya ke versi terbaru"
       },
       "examples": [
-        "zoyya update",
-        "zoyya update --dry-run"
+        "sudo zoyya update",
+        "sudo zoyya update --dry-run"
       ],
       "flags": [
         {
@@ -735,8 +735,8 @@
         "id": "Memasang layanan dan sensornya"
       },
       "examples": [
-        "zoyya service install",
-        "zoyya service install --dry-run"
+        "sudo zoyya service install",
+        "sudo zoyya service install --dry-run"
       ],
       "flags": [
         {
@@ -769,8 +769,8 @@
         "id": "Menghapus layanan dan datanya (hanya manusia)"
       },
       "examples": [
-        "zoyya service uninstall --keep-data",
-        "zoyya service uninstall --dry-run"
+        "sudo zoyya service uninstall --keep-data",
+        "sudo zoyya service uninstall --dry-run"
       ],
       "flags": [
         {
@@ -813,8 +813,8 @@
         "id": "Menjalankan layanan"
       },
       "examples": [
-        "zoyya service start",
-        "zoyya service start --dry-run"
+        "sudo zoyya service start",
+        "sudo zoyya service start --dry-run"
       ],
       "flags": [
         {
@@ -847,8 +847,8 @@
         "id": "Menghentikan layanan (hanya manusia)"
       },
       "examples": [
-        "zoyya service stop",
-        "zoyya service stop --dry-run"
+        "sudo zoyya service stop",
+        "sudo zoyya service stop --dry-run"
       ],
       "flags": [
         {
@@ -1142,8 +1142,8 @@
         "id": "Merekam lalu lintas satu program ke file"
       },
       "examples": [
-        "zoyya connection capture start Spotify",
-        "zoyya connection capture start curl --via /opt/google/chrome/chrome --dry-run"
+        "sudo zoyya connection capture start Spotify",
+        "sudo zoyya connection capture start curl --via /opt/google/chrome/chrome --dry-run"
       ],
       "flags": [
         {
@@ -1186,8 +1186,8 @@
         "id": "Menghentikan rekaman"
       },
       "examples": [
-        "zoyya connection capture stop Spotify",
-        "zoyya connection capture stop Spotify --dry-run"
+        "sudo zoyya connection capture stop Spotify",
+        "sudo zoyya connection capture stop Spotify --dry-run"
       ],
       "flags": [
         {
@@ -1255,8 +1255,8 @@
         "id": "Menghapus file rekaman"
       },
       "examples": [
-        "zoyya connection capture remove Spotify",
-        "zoyya connection capture remove Spotify --dry-run"
+        "sudo zoyya connection capture remove Spotify",
+        "sudo zoyya connection capture remove Spotify --dry-run"
       ],
       "flags": [
         {
@@ -1324,8 +1324,8 @@
         "id": "Mengizinkan pertanyaan yang menunggu (hanya manusia)"
       },
       "examples": [
-        "zoyya request allow 1 --scope domain",
-        "zoyya request allow 2 --expires 5m --dry-run"
+        "sudo zoyya request allow 1 --scope domain",
+        "sudo zoyya request allow 2 --expires 5m --dry-run"
       ],
       "flags": [
         {
@@ -1396,8 +1396,8 @@
         "id": "Menolak pertanyaan yang menunggu (hanya manusia)"
       },
       "examples": [
-        "zoyya request deny 1 --scope host",
-        "zoyya request deny 2 --expires 1h --dry-run"
+        "sudo zoyya request deny 1 --scope host",
+        "sudo zoyya request deny 2 --expires 1h --dry-run"
       ],
       "flags": [
         {
@@ -1468,8 +1468,8 @@
         "id": "Menjawab pertanyaan yang menunggu di layar interaktif (hanya manusia)"
       },
       "examples": [
-        "zoyya request shell",
-        "zoyya request shell -o text"
+        "sudo zoyya request shell",
+        "sudo zoyya request shell -o text"
       ],
       "flags": [],
       "tier": "person",
@@ -1494,9 +1494,8 @@
         "id": "Membuat aturan untuk program, host, atau port"
       },
       "examples": [
-        "zoyya rule create --program /usr/bin/curl --action deny",
-        "zoyya rule create --program /usr/bin/curl --host example.com --action deny --dry-run",
-        "zoyya rule create --connection 12 --action deny"
+        "sudo zoyya rule create --program /usr/bin/curl --action deny",
+        "sudo zoyya rule create --program /usr/bin/curl --host example.com --action deny --dry-run"
       ],
       "flags": [
         {
@@ -1506,7 +1505,8 @@
           "usage": {
             "en": "fill the fields from this connection of connection list",
             "id": "isi kolomnya dari sambungan ini di connection list"
-          }
+          },
+          "soon": ""
         },
         {
           "name": "program",
@@ -1569,7 +1569,8 @@
           "usage": {
             "en": "outgoing, incoming or any",
             "id": "outgoing, incoming, atau any"
-          }
+          },
+          "soon": "incoming"
         },
         {
           "name": "host",
@@ -1641,7 +1642,8 @@
           "usage": {
             "en": "how long it lasts: a span such as 5m, or quit, logout, restart, never",
             "id": "berapa lama berlaku: rentang seperti 5m, atau quit, logout, restart, never"
-          }
+          },
+          "soon": "quit, logout, restart"
         },
         {
           "name": "priority",
@@ -1668,7 +1670,8 @@
           "usage": {
             "en": "the profile the rule or answer belongs to",
             "id": "profil pemilik aturan atau jawaban itu"
-          }
+          },
+          "soon": ""
         },
         {
           "name": "group",
@@ -1677,7 +1680,8 @@
           "usage": {
             "en": "the grouping of a read, or the rule group of a rule",
             "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
-          }
+          },
+          "soon": ""
         },
         {
           "name": "note",
@@ -1728,8 +1732,8 @@
         "id": "Mengubah aturan, atau mematikan dan menyalakannya"
       },
       "examples": [
-        "zoyya rule edit 12 --port 443",
-        "zoyya rule edit 12 --off --dry-run"
+        "sudo zoyya rule edit 12 --port 443",
+        "sudo zoyya rule edit 12 --off --dry-run"
       ],
       "flags": [
         {
@@ -1802,7 +1806,8 @@
           "usage": {
             "en": "outgoing, incoming or any",
             "id": "outgoing, incoming, atau any"
-          }
+          },
+          "soon": "incoming"
         },
         {
           "name": "host",
@@ -1874,7 +1879,8 @@
           "usage": {
             "en": "how long it lasts: a span such as 5m, or quit, logout, restart, never",
             "id": "berapa lama berlaku: rentang seperti 5m, atau quit, logout, restart, never"
-          }
+          },
+          "soon": "quit, logout, restart"
         },
         {
           "name": "priority",
@@ -1901,7 +1907,8 @@
           "usage": {
             "en": "the profile the rule or answer belongs to",
             "id": "profil pemilik aturan atau jawaban itu"
-          }
+          },
+          "soon": ""
         },
         {
           "name": "group",
@@ -1910,7 +1917,8 @@
           "usage": {
             "en": "the grouping of a read, or the rule group of a rule",
             "id": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan"
-          }
+          },
+          "soon": ""
         },
         {
           "name": "note",
@@ -2053,9 +2061,9 @@
         "id": "Menghapus satu aturan atau lebih"
       },
       "examples": [
-        "zoyya rule remove 12",
-        "zoyya rule remove 12 --dry-run",
-        "zoyya rule remove 3 4 5 6 --yes  # after a person's yes"
+        "sudo zoyya rule remove 12",
+        "sudo zoyya rule remove 12 --dry-run",
+        "sudo zoyya rule remove 3 4 5 6 --yes  # after a person's yes"
       ],
       "flags": [
         {
@@ -2139,8 +2147,8 @@
         "id": "Membuat grup aturan"
       },
       "examples": [
-        "zoyya rule group create streaming",
-        "zoyya rule group create streaming --dry-run"
+        "sudo zoyya rule group create streaming",
+        "sudo zoyya rule group create streaming --dry-run"
       ],
       "flags": [
         {
@@ -2174,8 +2182,8 @@
         "id": "Berlangganan grup aturan di sebuah URL (hanya manusia)"
       },
       "examples": [
-        "zoyya rule group add https://example.com/streaming.toml",
-        "zoyya rule group add https://example.com/streaming.toml --dry-run"
+        "sudo zoyya rule group add https://example.com/streaming.toml",
+        "sudo zoyya rule group add https://example.com/streaming.toml --dry-run"
       ],
       "flags": [
         {
@@ -2210,8 +2218,8 @@
         "id": "Mengubah grup, atau mematikan dan menyalakannya"
       },
       "examples": [
-        "zoyya rule group edit streaming --off",
-        "zoyya rule group edit streaming --add-profile office --dry-run"
+        "sudo zoyya rule group edit streaming --off",
+        "sudo zoyya rule group edit streaming --add-profile office --dry-run"
       ],
       "flags": [
         {
@@ -2364,8 +2372,8 @@
         "id": "Mengganti nama grup aturan"
       },
       "examples": [
-        "zoyya rule group rename streaming video",
-        "zoyya rule group rename streaming video --dry-run"
+        "sudo zoyya rule group rename streaming video",
+        "sudo zoyya rule group rename streaming video --dry-run"
       ],
       "flags": [
         {
@@ -2399,8 +2407,8 @@
         "id": "Menghapus grup aturan (hanya manusia)"
       },
       "examples": [
-        "zoyya rule group remove streaming",
-        "zoyya rule group remove streaming --dry-run"
+        "sudo zoyya rule group remove streaming",
+        "sudo zoyya rule group remove streaming --dry-run"
       ],
       "flags": [
         {
@@ -2435,8 +2443,8 @@
         "id": "Mengambil versi terbaru grup yang dilanggan"
       },
       "examples": [
-        "zoyya rule group update streaming",
-        "zoyya rule group update --dry-run"
+        "sudo zoyya rule group update streaming",
+        "sudo zoyya rule group update --dry-run"
       ],
       "flags": [
         {
@@ -2470,8 +2478,8 @@
         "id": "Membuat profil"
       },
       "examples": [
-        "zoyya profile create office",
-        "zoyya profile create public-wifi --dry-run"
+        "sudo zoyya profile create office",
+        "sudo zoyya profile create public-wifi --dry-run"
       ],
       "flags": [
         {
@@ -2505,8 +2513,8 @@
         "id": "Mengubah profil"
       },
       "examples": [
-        "zoyya profile edit office --add-group streaming",
-        "zoyya profile edit public-wifi --protected --dry-run"
+        "sudo zoyya profile edit office --add-group streaming",
+        "sudo zoyya profile edit public-wifi --protected --dry-run"
       ],
       "flags": [
         {
@@ -2644,8 +2652,8 @@
         "id": "Mengganti nama profil"
       },
       "examples": [
-        "zoyya profile rename office work",
-        "zoyya profile rename office work --dry-run"
+        "sudo zoyya profile rename office work",
+        "sudo zoyya profile rename office work --dry-run"
       ],
       "flags": [
         {
@@ -2689,8 +2697,8 @@
         "id": "Menghapus profil (hanya manusia)"
       },
       "examples": [
-        "zoyya profile remove office",
-        "zoyya profile remove office --dry-run"
+        "sudo zoyya profile remove office",
+        "sudo zoyya profile remove office --dry-run"
       ],
       "flags": [
         {
@@ -2783,8 +2791,8 @@
         "id": "Memilih profil yang dipakai sebuah jaringan"
       },
       "examples": [
-        "zoyya profile network edit cafe-wifi --profile public-wifi",
-        "zoyya profile network edit cafe-wifi --profile public-wifi --dry-run"
+        "sudo zoyya profile network edit cafe-wifi --profile public-wifi",
+        "sudo zoyya profile network edit cafe-wifi --profile public-wifi --dry-run"
       ],
       "flags": [
         {
@@ -2837,8 +2845,8 @@
         "id": "Melupakan jaringan (hanya manusia)"
       },
       "examples": [
-        "zoyya profile network remove cafe-wifi",
-        "zoyya profile network remove cafe-wifi --dry-run"
+        "sudo zoyya profile network remove cafe-wifi",
+        "sudo zoyya profile network remove cafe-wifi --dry-run"
       ],
       "flags": [
         {
@@ -2873,8 +2881,8 @@
         "id": "Menambahkan daftar host untuk diblokir atau diizinkan"
       },
       "examples": [
-        "zoyya hostlist add ads",
-        "zoyya hostlist add trackers --kind block --dry-run"
+        "sudo zoyya hostlist add ads",
+        "sudo zoyya hostlist add trackers --kind block --dry-run"
       ],
       "flags": [
         {
@@ -3003,8 +3011,8 @@
         "id": "Menghapus daftar host"
       },
       "examples": [
-        "zoyya hostlist remove ads",
-        "zoyya hostlist remove ads --dry-run"
+        "sudo zoyya hostlist remove ads",
+        "sudo zoyya hostlist remove ads --dry-run"
       ],
       "flags": [
         {
@@ -3048,8 +3056,8 @@
         "id": "Mengambil versi terbaru daftar host"
       },
       "examples": [
-        "zoyya hostlist update ads",
-        "zoyya hostlist update --dry-run"
+        "sudo zoyya hostlist update ads",
+        "sudo zoyya hostlist update --dry-run"
       ],
       "flags": [
         {

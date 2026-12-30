@@ -1,5 +1,6 @@
 /** The Linux install commands of the release the site pins, for the download page. */
 import { RELEASE_DOWNLOAD, RELEASE_TAG } from "@/lib/addresses"
+import type { Lang } from "@/lib/site/i18n"
 
 const VERSION = RELEASE_TAG.replace(/^v/, "")
 
@@ -17,6 +18,29 @@ export function fileOf(kind: Kind, arch: Arch): string {
 
 /** The release workflow that attests each package (sgnd/zoyya, .github/workflows/verify-release.yml checks the same). */
 export const SIGNER_WORKFLOW = "sgnd/zoyya/.github/workflows/release.yml"
+
+/**
+ * The line beside every install block: the attestation check needs a tool the install does not bring, and the
+ * sum check before it stands without it.
+ */
+export const ATTEST_NOTE: Record<Lang, string> = {
+  en: "gh attestation verify needs the GitHub CLI (gh). Without it, skip that line: sha256sum has already compared the file with SHA256SUMS.",
+  id: "gh attestation verify butuh GitHub CLI (gh). Tanpa gh, lewati baris itu: sha256sum sudah membandingkan file dengan SHA256SUMS.",
+}
+
+/**
+ * The kernel series the sensor's tests run on in the CI of the command line (kernel-matrix in
+ * .github/workflows/ci.yml), as the README of the release says (test/cli-source.test.ts holds both to these).
+ */
+export const TESTED_KERNELS = ["5.15", "6.1", "6.6", "6.12", "6.18"] as const
+
+const kernels = (and: string, comma: string) => `${TESTED_KERNELS.slice(0, -1).join(", ")}${comma} ${and} ${TESTED_KERNELS.at(-1)}`
+
+/** The sentence that says which kernels the sensor's tests run on, where the site names what the sensor needs. */
+export const TESTED_ON: Record<Lang, string> = {
+  en: `The sensor is tested on Linux ${kernels("and", "")}.`,
+  id: `Sensornya diuji di Linux ${kernels("dan", ",")}.`,
+}
 
 /** The check of where a file was built: its attestation by the release workflow. Two rows, joined by a backslash. */
 export function attestOf(file: string): string {

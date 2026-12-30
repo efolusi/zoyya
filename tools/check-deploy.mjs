@@ -43,10 +43,7 @@ async function readUntil({ site, path, tries, intervalMs, sleep, log, failure, j
   for (let i = 1; ; i++) {
     let problem
     try {
-      // The page's own language as the stored choice: no page has a choice to store, so each keeps the page
-      // cache rule wherever the check runs (lib/lang-route.ts).
-      const lang = path === "/id" || path.startsWith("/id/") ? "id" : "en"
-      const response = await fetch(`${site}${path}`, { headers: { cookie: `lang=${lang}` }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+      const response = await fetch(`${site}${path}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
       const body = await response.text()
       problem = judge(response, body)
       if (!problem) return response
@@ -91,6 +88,9 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
     })
     const rule = response.headers.get("cache-control") ?? ""
     if (!PAGE_CACHE_RULE.test(rule)) throw new Error(`${path} lacks the page cache rule: cache-control: ${rule}`)
+    // A page is one answer for everyone: the reader's language is stored by the page's own script (lib/lang-route.ts).
+    const cookie = response.headers.get("set-cookie")
+    if (cookie) throw new Error(`${path} carries Set-Cookie: ${cookie}`)
     log(`${path} is the page of ${sha}`)
   }
 }

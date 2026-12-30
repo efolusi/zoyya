@@ -3,7 +3,7 @@ import { tr } from "../chrome"
 import { I } from "../icon"
 import { Brand, Btn, Ready, Soon, Win } from "../parts"
 import { InstallTabs } from "../install-tabs"
-import { fileOf, SIGNER_WORKFLOW } from "@/lib/install"
+import { ATTEST_NOTE, fileOf, SIGNER_WORKFLOW, TESTED_ON } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
 import { RELEASE_DOWNLOAD as RELEASE, RELEASE_URL, REPO_URL } from "@/lib/addresses"
 
@@ -140,6 +140,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                 </span>
               </pre>
             </Win>
+            <p className="t-small install-note">{ATTEST_NOTE[lang]}</p>
           </div>
         </div>
       </section>
@@ -154,7 +155,11 @@ export function DownloadPage({ lang }: { lang: Lang }) {
             <div className="card">
               {(
                 [
-                  ["cpu", ["Linux 5.9 or later", "Linux 5.9 atau yang lebih baru"], ["With kernel BTF and cgroup v2.", "Dengan BTF kernel dan cgroup v2."]],
+                  [
+                    "cpu",
+                    ["Linux 5.9 or later", "Linux 5.9 atau yang lebih baru"],
+                    [`With kernel BTF and cgroup v2. ${TESTED_ON.en}`, `Dengan BTF kernel dan cgroup v2. ${TESTED_ON.id}`],
+                  ],
                   [
                     "user",
                     ["systemd, and polkit 125 or newer", "systemd, dan polkit 125 atau yang lebih baru"],

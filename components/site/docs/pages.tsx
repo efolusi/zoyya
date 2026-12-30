@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
 import { SitePage, tr } from "../chrome"
 import { I } from "../icon"
-import { Ready, Soon, Win } from "../parts"
+import { Ready, SOON, Soon, Win } from "../parts"
 import { DocsSearch, type SearchItem } from "./search"
+import { CONTACT_EMAIL, ISSUES_URL } from "@/lib/addresses"
 import { ERROR_HELP } from "@/lib/docs/errors"
 import { GUIDES, type Block } from "@/lib/docs/guides"
 import {
@@ -117,6 +118,15 @@ export function DocsFrame({ lang, page, children }: { lang: Lang; page: DocPage;
   )
 }
 
+/** The mark of a flag the command line answers NOT_BUILT for: the whole flag, or only the values named. */
+function FlagSoon({ lang, values }: { lang: Lang; values: string }) {
+  return (
+    <span className="flag-soon">
+      <Soon lang={lang} text={values ? `${values}: ${SOON[lang]}` : undefined} />
+    </span>
+  )
+}
+
 function FlagTable({ lang, flags, caption }: { lang: Lang; flags: Command["flags"]; caption: string }) {
   const t = tr(lang)
   return (
@@ -141,7 +151,10 @@ function FlagTable({ lang, flags, caption }: { lang: Lang; flags: Command["flags
               <td>
                 <code>{f.type}</code>
               </td>
-              <td>{f.usage[lang]}</td>
+              <td>
+                {f.usage[lang]}
+                {"soon" in f && f.soon !== undefined ? <FlagSoon lang={lang} values={f.soon} /> : null}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -160,10 +173,9 @@ export function CommandPage({ lang, slug }: { lang: Lang; slug: string }) {
     <DocsFrame lang={lang} page={page}>
       <header className="docs-head">
         <h1 className="docs-title">
-          <code>{c.path}</code>
+          <code>{c.path}</code> {c.soon ? <Soon lang={lang} /> : <Ready>{t("Available", "Tersedia")}</Ready>}
         </h1>
         <p className="t-lead">{c.short[lang]}.</p>
-        <div className="badges">{c.soon ? <Soon lang={lang} /> : <Ready>{t("Available", "Tersedia")}</Ready>}</div>
       </header>
 
       <section aria-labelledby="usage" data-soon-block={c.soon ? "" : undefined}>
@@ -409,6 +421,18 @@ function GuideBlock({ lang, block, n }: { lang: Lang; block: Block; n: number })
       <Win lang={lang} icon="file-text" name={tr(lang)("Output", "Keluaran")} className="docs-cmd docs-out">
         <pre tabIndex={0} aria-label={tr(lang)("Output", "Keluaran")} data-output-source={block.source}>{block.lines.join("\n")}</pre>
       </Win>
+    )
+  if (block.kind === "help")
+    return lang === "en" ? (
+      <p>
+        <a href={ISSUES_URL}>Open an issue on GitHub</a> with the output of zoyya doctor, or write to{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+    ) : (
+      <p>
+        <a href={ISSUES_URL}>Buka issue di GitHub</a> dengan keluaran zoyya doctor, atau kirim email ke{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
     )
   return <CmdBlock lang={lang} lines={block.lines} id={`cmd-${n}`} />
 }

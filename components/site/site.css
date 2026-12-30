@@ -311,6 +311,14 @@ h2 + .t-lead,
   color: var(--ok);
   background: var(--ok-bg);
 }
+/* A heading that names a part not built yet carries its mark right after its own words, so the label stands
+   at the claim, not in a row below it */
+:is(h1, h2, h3) > .badge.ef-badge {
+  margin-inline-start: 8px;
+  vertical-align: middle;
+  position: relative;
+  top: -0.1em;
+}
 
 /* verdict words: a glyph and a word, never colour alone */
 .v {
@@ -410,9 +418,10 @@ h2 + .t-lead,
   border-top: 1px solid var(--border-default);
   padding-block: 64px 32px;
 }
+/* 14 tracks: the brand takes 4, each of the five link columns 2 */
 .foot-top {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(14, minmax(0, 1fr));
   column-gap: 24px;
   row-gap: 40px;
 }
@@ -438,6 +447,7 @@ h2 + .t-lead,
   font-size: var(--text-md);
   color: var(--text-secondary);
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .foot-bottom {
   display: flex;
@@ -1221,13 +1231,19 @@ h2 + .t-lead,
   column-gap: 24px;
   align-items: center;
 }
-.close-vis .win {
+.close-vis .close-cmd {
   grid-column: 1 / span 7;
   min-width: 0;
 }
 .close-vis .pic {
   grid-column: 8 / span 5;
   height: 280px;
+}
+
+/* the line under an install block that says what its attestation check needs */
+.install-note {
+  margin-top: 12px;
+  color: var(--text-secondary);
 }
 
 /* ===== pricing ===== */
@@ -1802,7 +1818,7 @@ h2 + .t-lead,
     grid-column: 1 / -1;
   }
   .foot-col {
-    grid-column: span 6;
+    grid-column: span 7;
     gap: 0;
   }
   .foot-col a,
@@ -1945,7 +1961,7 @@ h2 + .t-lead,
     grid-template-columns: minmax(0, 1fr);
     row-gap: 16px;
   }
-  .close-vis .win,
+  .close-vis .close-cmd,
   .close-vis .pic {
     grid-column: 1 / -1;
   }

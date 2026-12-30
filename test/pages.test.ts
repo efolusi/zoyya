@@ -36,6 +36,8 @@ describe("every page", () => {
   it.each(SITE.map((p) => [p.path, p] as const))("links only to pages and sections that exist (%s)", (_path, p) => {
     for (const href of attrs(p.html, "href")) {
       if (/^https?:\/\//.test(href)) continue
+      // The contact address (lib/addresses.ts): test/addresses.test.ts holds it.
+      if (href.startsWith("mailto:")) continue
       // A file of public/ (the logo files React preloads, the icons): it is served as it is.
       if (existsSync(`public${href.split("?")[0]}`) && href !== "/") continue
       const [address, hash] = href.split("#")
@@ -182,7 +184,6 @@ describe("the copy", () => {
       "iPhone and iPad: blocklists on the device", // ditto
       "Blocklists and your own rules on the device; answer a question of your Mac.", // ditto
       "Rules, profiles and blocklists in the app", // a fact of another firewall, on the compare page
-      "Read how Zoyya keeps devices safe", // the link to the security page from the Office plan, Coming soon
       "What Zoyya does not protect against, so you can plan around it.", // the limits
       "Report a flaw", // the link to SECURITY.md
       "The docs and the security page hold the long ones.", // the name of the page
@@ -258,6 +259,37 @@ describe("what the pages say zoyya does", () => {
     expect(soon("run")).toBe(true)
     expect(home).toMatch(/<div class="agents-copy" data-soon-block="">/)
     expect(elementsWith(home, "data-mode").filter((m) => m.open.includes("data-soon-block")).map((m) => m.value)).toEqual(["ask"])
+  })
+
+  it.each(LANGS)("puts the Coming soon mark of zoyya run and of the agents in the heading, not in a row below it (%s)", (lang) => {
+    const home = page(lang, "home").html
+    for (const id of ["run", "agents"]) {
+      const section = elementsWith(home, "id").find((e) => e.value === id)?.inner ?? ""
+      const heading = /<h2 class="t-h2">([\s\S]*?)<\/h2>/.exec(section)?.[1] ?? ""
+      expect(heading, id).toContain("data-soon")
+      expect(textOf(heading), id).toContain(SOON[lang])
+      // the copy column holds one mark, the heading's (the picture keeps its own label)
+      const copy = section.slice(0, section.indexOf('class="agent-panel"') >= 0 ? section.indexOf('class="agent-panel"') : section.indexOf('class="vis-col'))
+      expect(copy.match(/data-soon=""/g)?.length, id).toBe(1)
+    }
+  })
+
+  it.each(LANGS)("answers how Zoyya differs from what works today, with no Coming soon part (%s)", (lang) => {
+    const faq = elementsWith(page(lang, "home").html, "id").find((e) => e.value === "faq")?.inner ?? ""
+    const answer = [...faq.matchAll(/<details[\s\S]*?<\/details>/g)].map((m) => textOf(m[0])).find((t) => /firewall lain|other firewalls/.test(t)) ?? ""
+    expect(answer).toMatch(lang === "en" ? /one file/ : /satu file/)
+    expect(answer).not.toContain(SOON[lang])
+    expect(answer).not.toContain("zoyya run")
+  })
+
+  it.each(LANGS)("leads the paid plans nowhere until there is something to open, and says prices come with the apps (%s)", (lang) => {
+    const plans = elementsWith(page(lang, "pricing").html, "id").find((e) => e.value === "plans")?.inner ?? ""
+    // each card runs from its opening to the next card, or to the note under the cards
+    const cards = plans.split(/(?=<div class="card plan)/).slice(1).map((c) => c.split('<p class="note">')[0])
+    const paid = cards.filter((c) => c.includes("data-soon-block"))
+    expect(paid).toHaveLength(2)
+    for (const card of paid) expect(attrs(card, "href")).toEqual([])
+    expect(textOf(plans)).toContain(lang === "en" ? "Its prices come with the apps." : "Harganya hadir bersama aplikasinya.")
   })
 })
 
