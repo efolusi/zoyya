@@ -1,11 +1,11 @@
 import { Art } from "../art"
 import { tr } from "../chrome"
 import { I } from "../icon"
-import { Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
+import { AttestNote, Brand, Btn, Ready, SOON, Soon, Win } from "../parts"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { homeHelp, OUTPUT } from "@/lib/cli/table"
 import { IMPORT_FORMATS_URL, REPO_URL } from "@/lib/addresses"
-import { ATTEST_NOTE, linesOf, TESTED_ON } from "@/lib/install"
+import { linesOf, TESTED_ON } from "@/lib/install"
 import { BrandMark } from "@/components/shared/brand-mark"
 
 /**
@@ -722,7 +722,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   ))}
                 </pre>
               </Win>
-              <p className="t-small install-note">{ATTEST_NOTE[lang]}</p>
+              <AttestNote lang={lang} className="t-small install-note" />
             </div>
             <div className="pic">
               <Art

@@ -70,17 +70,13 @@ describe("robots.txt and the sitemap", () => {
     vi.resetModules()
     const route = await import("../app/robots.txt/route")
     const robots = route.robotsTxt()
-    expect(robots.split("\n")).toEqual([
-      "User-Agent: *",
-      "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
-      "Allow: /",
-      "Disallow: /healthz",
-      "Disallow: /_global-error",
-      "",
-      "Host: https://zoyya.efolusi.com",
-      "Sitemap: https://zoyya.efolusi.com/sitemap.xml",
-      "",
-    ])
+    // The shared file of every Efolusi site: `*` and the 16 named crawlers, each with the same five lines.
+    const groups = robots.trimEnd().split("\n\n")
+    expect(groups.pop()).toBe("Sitemap: https://zoyya.efolusi.com/sitemap.xml")
+    expect(groups).toHaveLength(17)
+    expect(groups[0]).toBe("User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /healthz\nDisallow: /_global-error")
+    for (const group of groups) expect(group.split("\n").slice(1)).toEqual(groups[0].split("\n").slice(1))
+    for (const crawler of ["GPTBot", "ClaudeBot", "Claude-User", "OAI-SearchBot", "PerplexityBot", "Google-Extended"]) expect(robots).toContain(`User-agent: ${crawler}\n`)
     const response = route.GET()
     expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8")
     expect(await response.text()).toBe(robots)
@@ -119,7 +115,7 @@ describe("robots.txt and the sitemap", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://preview.example.test")
     vi.resetModules()
     const { robotsTxt } = await import("../app/robots.txt/route")
-    expect(robotsTxt()).toBe("User-Agent: *\nDisallow: /\n")
+    expect(robotsTxt()).toBe("User-agent: *\nDisallow: /\n")
     expect((await import("../app/sitemap")).default()).toEqual([])
   })
 })

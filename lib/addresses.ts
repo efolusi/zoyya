@@ -34,5 +34,7 @@ export const RELEASE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`
 /** The release history: every release with its notes, and the changelog of the release the site offers. */
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const CHANGELOG_URL = `${REPO_URL}/blob/${RELEASE_TAG}/CHANGELOG.md`
+/** How to install the GitHub CLI on Linux: the optional check of where a package was built needs it. */
+export const GH_CLI_URL = "https://github.com/cli/cli/blob/trunk/docs/install_linux.md"
 /** Where the files of that release download from. */
 export const RELEASE_DOWNLOAD = `${REPO_URL}/releases/download/${RELEASE_TAG}`

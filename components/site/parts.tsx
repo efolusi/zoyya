@@ -3,6 +3,8 @@ import { Button } from "@efolusi/meridian/forms/Button.js"
 import type { ReactNode } from "react"
 import { CopyButton } from "./controls"
 import { I } from "./icon"
+import { GH_CLI_URL } from "@/lib/addresses"
+import { ATTEST_LINK, ATTEST_NOTE } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
 
 /** The label of a part that is not built yet, in the language of the page. */
@@ -82,6 +84,18 @@ export function Win({
       </div>
       {children}
     </div>
+  )
+}
+
+/** The note beside an install block: the attestation check is optional, and where its tool comes from. */
+export function AttestNote({ lang, className }: { lang: Lang; className?: string }) {
+  return (
+    <p className={className}>
+      {ATTEST_NOTE[lang]}{" "}
+      <a className="link" href={GH_CLI_URL}>
+        {ATTEST_LINK[lang]}
+      </a>
+    </p>
   )
 }
 

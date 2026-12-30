@@ -28,7 +28,7 @@ button (localStorage `efolusi-theme` and the cookie `efolusi_theme`). A path und
 the 404 of its language, an ordinary page prerendered at `/en/missing` and `/id/missing`, which `worker.ts` answers
 with status 404 (`lib/lang-route.ts`); any other path gets the one 404 of both languages (`app/global-not-found.tsx`).
 
-- `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
+- `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (Meridian's, with the named AI crawlers and the Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
 - `components/site/`: the pages (`pages/`), the header (Meridian's `SiteHeader`, its tools as data) and the footer
   (`chrome.tsx`), the controls that need a script (`controls.tsx`: copy, replay of the flow, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
   one stylesheet (`site.css`).
@@ -44,7 +44,27 @@ with status 404 (`lib/lang-route.ts`); any other path gets the one 404 of both l
   keeps each link on a host that answers.
 - `lib/site/`: the languages and paths (`i18n.ts`), the titles, descriptions and social card (`meta.ts`).
 - `lib/cache.ts`, `lib/lang-route.ts` and `worker.ts`: the cache rule of a page (see Deploy) and the language rule.
+- `lib/agent-answer.ts` and `tools/markdown.mjs`: what an AI agent gets (see below).
 - `next.config.ts`: the security headers, with the one Content-Security-Policy and the reasons for each directive.
+
+## What an AI agent gets
+
+The site follows the agent readiness standard of every Efolusi site, with the shared code of Meridian
+(`@efolusi/meridian/agent`).
+
+- Every page answers its Markdown to `Accept: text/markdown`, and the same file at its address with `.md`
+  (`/en/pricing.md`). `tools/markdown.mjs` makes the copies from the prerendered pages in the Worker build
+  (`buildCommand` in `open-next.config.ts`), into `public/`, which git ignores there. `pnpm dev` and `next start` have none.
+- Every HTML page carries a `Link` header to `/llms.txt` and to its Markdown copy, and `Vary: Accept`
+  (`lib/agent-answer.ts`, in `worker.ts`). The picker at `/` names the copy of the page it leads to.
+- `/llms.txt` links the Markdown copy of every page; `/llms-full.txt` holds the whole docs in one file. The JSON-LD of the
+  home page names the release of `lib/addresses.ts`, and CI checks that it is the newest.
+
+CI starts the built Worker and asks it all of this (`tools/check-agents.mjs`). The same check reads the live site:
+
+```bash
+node tools/check-agents.mjs https://zoyya.efolusi.com
+```
 
 ## The site and the command line
 

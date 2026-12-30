@@ -50,6 +50,9 @@ export const FLAGS_SOON = {
   "zoyya rule edit": RULE_FIELDS_SOON,
 }
 
+/** The key of the global flags in FLAG_NOTES, beside the paths of the commands. */
+const GLOBAL = "global"
+
 /**
  * A line under the catalogue's words for a flag whose words leave out what a person needs: the values it takes,
  * or what it does on Linux. From v0.4.3 (test/cli-source.test.ts finds each fact at the pinned commit):
@@ -57,7 +60,10 @@ export const FLAGS_SOON = {
  *   per group instead, the largest first";
  * - --identity: the two forms internal/rules/validate.go takes, and the note of internal/rules/check.go
  *   (NoteSignerNoMatch), which `zoyya rule check` and `zoyya rule show` print;
- * - --signed: internal/daemon/build.go, "Linux knows no program identifier and reads no code signature".
+ * - --signed: internal/daemon/build.go, "Linux knows no program identifier and reads no code signature";
+ * - the global --yes and --allow-dangerous (GLOBAL): what they do not do. internal/daemon/identity.go refuses a change
+ *   that is for a person only when an AI agent may be the caller ("no flag lifts this stop"), and asks the person at
+ *   the person check otherwise.
  */
 const RULE_NOTES = {
   group: "The name of a rule group.",
@@ -66,6 +72,10 @@ const RULE_NOTES = {
   signed: "Zoyya reads only what the system can tell about a program. On Linux it reads no code signature, so there no program counts as signed.",
 }
 export const FLAG_NOTES = {
+  [GLOBAL]: {
+    yes: "It passes on a yes that a person has already given. It does not open a change that is for a person only: for that, Zoyya asks the person for an admin's password or a typed code, whatever flags the command has.",
+    "allow-dangerous": "Like --yes, it passes on a yes that a person has already given, and it does not open a change that is for a person only.",
+  },
   "zoyya connection list": { group: "One of program, domain, server or country: it counts the rows per group instead, the largest first." },
   "zoyya rule create": RULE_NOTES,
   "zoyya rule edit": RULE_NOTES,
@@ -152,15 +162,15 @@ export function generate(catalogue, words) {
     })
   for (const [list, table] of [["FLAGS_SOON", FLAGS_SOON], ["FLAG_NOTES", FLAG_NOTES]]) {
     for (const [path, flags] of Object.entries(table)) {
-      const c = commands.find((x) => x.path === path)
-      for (const name of Object.keys(flags)) if (!c?.flags.some((f) => f.name === name)) throw new Error(`${list} names --${name} of ${path}, which the catalogue does not have`)
+      const known = path === GLOBAL ? data.global_flags : commands.find((x) => x.path === path)?.flags
+      for (const name of Object.keys(flags)) if (!known?.some((f) => f.name === name)) throw new Error(`${list} names --${name} of ${path}, which the catalogue does not have`)
     }
   }
   const reference = {
     name: data.name,
     release,
     contract: data.contract,
-    globalFlags: data.global_flags.map(flag),
+    globalFlags: data.global_flags.map((f) => flag(f, GLOBAL)),
     envelope: Object.entries(data.envelope).map(([key, meaning]) => ({ key, meaning: both(meaning) })),
     exits: Object.entries(data.exit_codes).map(([code, meaning]) => ({ code: Number(code), meaning: both(meaning) })),
     errors: data.error_codes.map((e) => ({ code: e.code, exit: e.exit })),

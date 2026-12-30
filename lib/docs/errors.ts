@@ -112,20 +112,20 @@ export const ERROR_HELP: Record<string, Record<Lang, { means: string; fix: strin
     id: { means: "Perubahan ini butuh persetujuan manusia, dan belum ada.", fix: "Jalankan sendiri dengan sudo di terminal, lalu jawab kata sandi atau kodenya. Agen AI tidak bisa memberi persetujuan ini." },
   },
   PROTECTED_TARGET: {
-    en: { means: "The rule or profile is protected.", fix: "Add --yes if you mean it." },
-    id: { means: "Aturan atau profilnya dilindungi.", fix: "Tambahkan --yes jika Anda yakin." },
+    en: { means: "The rule or profile is protected.", fix: "It takes a person's yes first. An AI agent stops here and asks; after the yes, run the command again with --yes." },
+    id: { means: "Aturan atau profilnya dilindungi.", fix: "Perubahan ini butuh persetujuan manusia dulu. Agen AI berhenti di sini dan bertanya; setelah disetujui, jalankan lagi perintahnya dengan --yes." },
   },
   POLICY_BLOCKED: {
     en: { means: "A managed policy does not allow this change.", fix: "Ask the person who manages the computer." },
     id: { means: "Kebijakan terkelola tidak mengizinkan perubahan ini.", fix: "Tanyakan kepada orang yang mengelola komputer itu." },
   },
   SAFETY_SETTING: {
-    en: { means: "The value is below a safe minimum.", fix: "Add --yes if you mean it." },
-    id: { means: "Nilainya di bawah batas aman.", fix: "Tambahkan --yes jika Anda yakin." },
+    en: { means: "The value is below a safe minimum.", fix: "Choose a value at the minimum or above it." },
+    id: { means: "Nilainya di bawah batas aman.", fix: "Pilih nilai yang sama dengan batas itu atau di atasnya." },
   },
   CONFIRM_REQUIRED: {
-    en: { means: "The change is large, such as removing more than 3 rules at once.", fix: "Add --yes if you mean it." },
-    id: { means: "Perubahannya besar, misalnya menghapus lebih dari 3 aturan sekaligus.", fix: "Tambahkan --yes jika Anda yakin." },
+    en: { means: "The change is large, such as removing more than 3 rules at once.", fix: "It takes a person's yes first. An AI agent stops here and asks; after the yes, run the command again with --yes." },
+    id: { means: "Perubahannya besar, misalnya menghapus lebih dari 3 aturan sekaligus.", fix: "Perubahan ini butuh persetujuan manusia dulu. Agen AI berhenti di sini dan bertanya; setelah disetujui, jalankan lagi perintahnya dengan --yes." },
   },
   SERVICE_TIMEOUT: {
     en: { means: "zoyyad did not answer in time.", fix: "Run zoyya status, then try again." },

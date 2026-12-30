@@ -108,8 +108,8 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   "user",
                   ["A person's yes, from the system", "Persetujuan manusia, dari sistem"],
                   [
-                    "Stopping or removing the service, or a setting that loosens, needs an admin's password through polkit, or a code typed at the terminal where polkit cannot ask. A caller with an AI agent above it is refused before any check runs.",
-                    "Menghentikan atau menghapus layanan, atau pengaturan yang melonggarkan, butuh kata sandi admin lewat polkit, atau kode yang diketik di terminal bila polkit tidak bisa bertanya. Pemanggil dengan agen AI di atasnya ditolak sebelum pemeriksaan apa pun berjalan.",
+                    "Stopping or removing the service, or a setting that loosens, needs an admin's password through polkit, or a code typed at the terminal where polkit cannot ask. No flag stands in for either. A caller with an AI agent above it is refused before any check runs.",
+                    "Menghentikan atau menghapus layanan, atau pengaturan yang melonggarkan, butuh kata sandi admin lewat polkit, atau kode yang diketik di terminal bila polkit tidak bisa bertanya. Tidak ada flag yang menggantikan keduanya. Pemanggil dengan agen AI di atasnya ditolak sebelum pemeriksaan apa pun berjalan.",
                   ],
                 ],
                 [
@@ -188,10 +188,10 @@ export function SecurityPage({ lang }: { lang: Lang }) {
                   ],
                 ],
                 [
-                  ["btrfs needs a kernel that describes it", "btrfs butuh kernel yang menjelaskannya"],
+                  ["btrfs needs a kernel that describes it", "btrfs butuh kernel yang mengenal tipenya"],
                   [
                     "On a kernel that does not describe btrfs's types, no program on btrfs is proven, and zoyya doctor shows it as a fault with its fix.",
-                    "Di kernel yang tidak menjelaskan tipe btrfs, tidak ada program di btrfs yang terbukti, dan zoyya doctor menampilkannya sebagai gangguan beserta perbaikannya.",
+                    "Di kernel yang tidak mengenal tipe btrfs, tidak ada program di btrfs yang terbukti, dan zoyya doctor menampilkannya sebagai gangguan beserta perbaikannya.",
                   ],
                 ],
               ] as const

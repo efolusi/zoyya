@@ -68,6 +68,10 @@ describe("the site's stylesheets", () => {
     expect(css).not.toMatch(/btn-primary[^{]*\{[^}]*box-shadow:(?!\s*none)/)
   })
 
+  it("draw the edge of an outline button at 3:1 against the page: Meridian's edge for a control", () => {
+    expect(rule(".btn.btn-secondary")).toContain("border-color: var(--border-control)")
+  })
+
   it("give the FAQ more room, lighter questions, no shadow, and a disclosure of about 180 ms", () => {
     expect(rule(".faq-list")).toMatch(/--dur-disclosure: 180ms;[\s\S]*gap: var\(--space-4\)/)
     expect(rule(".faq-list details")).toContain("box-shadow: none")

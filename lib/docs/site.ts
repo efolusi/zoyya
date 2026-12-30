@@ -33,11 +33,12 @@ export const TIER: Record<string, Record<Lang, string>> = {
   person: { en: "A person only. An AI agent is refused.", id: "Hanya manusia. Agen AI ditolak." },
 }
 
+/** When a command needs more, in the words of its own help: "needs `--yes` after a person's yes" (internal/cli/help.go). */
 export const APPROVAL: Record<string, Record<Lang, string>> = {
   person: { en: "Needs a person's yes when", id: "Butuh persetujuan manusia saat" },
-  protected: { en: "Needs --yes when", id: "Butuh --yes saat" },
-  dangerous: { en: "Needs --yes when", id: "Butuh --yes saat" },
-  safety: { en: "Needs --yes when", id: "Butuh --yes saat" },
+  protected: { en: "Needs --yes, after a person's yes, when", id: "Butuh --yes, setelah manusia setuju, saat" },
+  dangerous: { en: "Needs --yes, after a person's yes, when", id: "Butuh --yes, setelah manusia setuju, saat" },
+  safety: { en: "Needs --yes, after a person's yes, when", id: "Butuh --yes, setelah manusia setuju, saat" },
 }
 
 export const ADMIN_NOTE: Record<Lang, string> = { en: "Needs admin rights: put sudo in front.", id: "Butuh hak admin: tambahkan sudo di depannya." }

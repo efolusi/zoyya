@@ -1,3 +1,4 @@
+import { linkHeader } from "@efolusi/meridian/agent"
 import { chooseLanguage, guessRedirectHeaders } from "@efolusi/meridian/lang"
 import { SLUGS } from "./site/i18n"
 
@@ -7,6 +8,7 @@ import { SLUGS } from "./site/i18n"
  *
  * - `/` is not a page, only the picker: a 307 to /en or /id by the stored choice (cookie `lang`), then the
  *   browser's Accept-Language, then the country, then English, with `Cache-Control: private, no-store`.
+ *   Its Link header names /llms.txt and the Markdown copy of the page it leads to, for an agent that asks the root.
  * - `/en/*` and `/id/*` are the pages. They never redirect by visitor.
  * - The English addresses from before /en (/pricing, /docs/<page> and the other page names) are a permanent
  *   308 to the same page under /en, because links from outside point there. Only those page names move, so
@@ -21,7 +23,8 @@ export function languageRedirect(request: Request): Response | null {
   const url = new URL(request.url)
   const path = url.pathname
   if (path === "/") {
-    return new Response(null, { status: 307, headers: { Location: `/${chooseLanguage(request).lang}${url.search}`, ...guessRedirectHeaders() } })
+    const home = `/${chooseLanguage(request).lang}`
+    return new Response(null, { status: 307, headers: { Location: `${home}${url.search}`, Link: linkHeader(home), ...guessRedirectHeaders() } })
   }
   const first = path.split("/")[1]
   if (SLUGS.includes(first)) {

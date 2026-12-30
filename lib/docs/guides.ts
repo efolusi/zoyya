@@ -1,4 +1,4 @@
-import { ATTEST_NOTE, linesOf } from "../install"
+import { linesOf } from "../install"
 import type { Lang } from "../site/i18n"
 
 /**
@@ -20,6 +20,8 @@ export type Block =
   | { kind: "out"; lines: string[]; source: string; fills?: Fill[] }
   /** Where to ask: an issue on GitHub and the mail address of lib/addresses.ts, as links. */
   | { kind: "help" }
+  /** The note on the optional attestation check, with the link to its tool (lib/install.ts). */
+  | { kind: "attest" }
 
 export type Fill = { text: string; source: string }
 export type Guide = { slug: string; title: Words; description: Words; blocks: Block[] }
@@ -36,8 +38,8 @@ const outFilled = (source: string, fills: Fill[], ...lines: string[]): Block => 
  * ("The person check") and the prompt cmd/zoyya/daemon.go prints; test/docs.test.ts finds that line in the source.
  */
 const PERSON_CHECK = p(
-  'With polkit 125 or newer, polkit asks for an admin\'s password: on a desktop in a window of its own, at a plain terminal on that terminal. Without polkit, or with an older one, zoyya prints the change and a code of six characters, with the line "Type this code on this terminal and press Enter". Type the code on the terminal where you ran the command.',
-  'Dengan polkit 125 atau yang lebih baru, polkit meminta kata sandi admin: di desktop lewat jendelanya sendiri, di terminal biasa lewat terminal itu. Tanpa polkit, atau dengan versi yang lebih lama, zoyya mencetak perubahannya dan kode enam karakter, dengan baris "Type this code on this terminal and press Enter". Ketik kode itu di terminal tempat Anda menjalankan perintahnya.',
+  'With polkit 125 or newer, polkit asks for an admin\'s password: on a desktop in a window of its own, at a plain terminal on that terminal. Without polkit, or with an older one, zoyya prints the change and a code of six characters, with the line "Type this code on this terminal and press Enter". Ubuntu 24.04, with polkit 124, gives the code. Type it on the terminal where you ran the command.',
+  'Dengan polkit 125 atau yang lebih baru, polkit meminta kata sandi admin: di desktop lewat jendelanya sendiri, di terminal biasa lewat terminal itu. Tanpa polkit, atau dengan versi yang lebih lama, zoyya mencetak perubahannya dan kode enam karakter, dengan baris "Type this code on this terminal and press Enter". Ubuntu 24.04, dengan polkit 124, memberi kode ini. Ketik kode itu di terminal tempat Anda menjalankan perintahnya.',
 )
 
 export const GUIDES: Guide[] = [
@@ -72,7 +74,7 @@ export const GUIDES: Guide[] = [
         "uname -r prints the kernel version. ls finds the file when the kernel has BTF. stat prints cgroup2fs on cgroup v2. The last two print the versions of systemd and polkit. After the install, zoyya doctor names what the sensor lacks, down to each part of the kernel it needs.",
         "uname -r mencetak versi kernel. ls menemukan file itu jika kernel punya BTF. stat mencetak cgroup2fs pada cgroup v2. Dua baris terakhir mencetak versi systemd dan polkit. Setelah pemasangan, zoyya doctor menyebut yang kurang bagi sensor, sampai tiap bagian kernel yang dibutuhkannya.",
       ),
-      p(ATTEST_NOTE.en, ATTEST_NOTE.id),
+      { kind: "attest" },
       h("deb", "Debian and Ubuntu (deb)", "Debian dan Ubuntu (deb)"),
       p("For an amd64 computer:", "Untuk komputer amd64:"),
       cmd(...linesOf("deb", "amd64")),
@@ -150,16 +152,19 @@ export const GUIDES: Guide[] = [
     },
     blocks: [
       p(
-        "You need a Linux computer and a terminal. This guide uses Debian or Ubuntu on amd64. The install guide has the other packages.",
-        "Anda butuh komputer Linux dan terminal. Panduan ini memakai Debian atau Ubuntu di amd64. Panduan pemasangan memuat paket lainnya.",
+        "You need a Linux computer and a terminal. This guide uses Debian or Ubuntu. The install guide has the other packages.",
+        "Anda butuh komputer Linux dan terminal. Panduan ini memakai Debian atau Ubuntu. Panduan pemasangan memuat paket lainnya.",
       ),
       h("start", "1. Install Zoyya and start it", "1. Pasang Zoyya dan jalankan"),
       p(
         "These lines download the package, check it, install it and start zoyyad. zoyyad is the part that watches the network.",
         "Baris-baris ini mengunduh paket, memeriksanya, memasangnya, lalu menjalankan zoyyad. zoyyad adalah bagian yang mengawasi jaringan.",
       ),
+      p("For an amd64 computer:", "Untuk komputer amd64:"),
       cmd(...linesOf("deb", "amd64")),
-      p(ATTEST_NOTE.en, ATTEST_NOTE.id),
+      p("For an arm64 computer:", "Untuk komputer arm64:"),
+      cmd(...linesOf("deb", "arm64")),
+      { kind: "attest" },
       p("When the last line has worked, it prints:", "Jika baris terakhir berhasil, keluarannya:"),
       outFilled(
         "internal/cli/service.go",
@@ -211,8 +216,8 @@ export const GUIDES: Guide[] = [
       p("Watch new ones live. Press Ctrl-C to stop:", "Lihat sambungan baru secara langsung. Tekan Ctrl-C untuk berhenti:"),
       cmd("zoyya connection list --follow"),
       h("block", "4. Block one program", "4. Blokir satu program"),
-      p("A rule says what to do with a program or a host. This one stops curl from reaching one host:", "Aturan menyebut apa yang dilakukan pada program atau host. Aturan ini mencegah curl menjangkau satu host:"),
-      cmd("sudo zoyya rule create --program /usr/bin/curl --host tracker.example --action deny"),
+      p("A rule says what to do with a program or a host. This one stops curl from reaching example.com:", "Aturan menyebut apa yang dilakukan pada program atau host. Aturan ini mencegah curl menjangkau example.com:"),
+      cmd("sudo zoyya rule create --program /usr/bin/curl --host example.com --action deny"),
       p(
         "Give the program by its real path, with links followed. Find it with readlink:",
         "Sebut program dengan path aslinya, dengan tautan diikuti. Temukan path itu dengan readlink:",
@@ -220,6 +225,15 @@ export const GUIDES: Guide[] = [
       cmd('readlink -f "$(command -v curl)"'),
       p("Zoyya prints the rule and the command that removes it again. The last line looks like this:", "Zoyya mencetak aturannya dan perintah yang menghapusnya lagi. Baris terakhirnya seperti ini:"),
       out("internal/cli/transfer_test.go", "to undo it: sudo zoyya rule remove r-00000003"),
+      p("Now see the rule at work. Ask for the page, and give up after 5 seconds:", "Sekarang lihat aturannya bekerja. Minta halamannya, dan menyerah setelah 5 detik:"),
+      cmd("curl --max-time 5 https://example.com"),
+      p(
+        "No page comes: Zoyya drops the connection, and curl ends with a timeout. The log has the row, and names the rule that denied it:",
+        "Halamannya tidak datang: Zoyya membuang sambungannya, dan curl berhenti karena waktunya habis. Log memuat barisnya, dan menyebut aturan yang menolaknya:",
+      ),
+      cmd("zoyya connection list --focus example.com"),
+      p("The end of that row looks like this, with the number of your rule:", "Akhir baris itu seperti ini, dengan nomor aturan Anda:"),
+      out("internal/cli/connection_test.go", "/usr/bin/curl  [denied by rule 3]"),
       h("undo", "5. Undo it", "5. Batalkan"),
       p(
         "Run the command after to undo it. r-00000003 is the ID of the rule; use the ID of yours. The number of the rule works too:",
@@ -236,6 +250,8 @@ export const GUIDES: Guide[] = [
         "Menghapus aturan deny melonggarkan firewall, jadi Zoyya meminta kata sandi atau kode Anda dulu.",
       ),
       PERSON_CHECK,
+      p("With the rule gone, the same request gets its page:", "Setelah aturannya hilang, permintaan yang sama mendapat halamannya:"),
+      cmd("curl --max-time 5 https://example.com"),
       h("fails", "When something fails", "Saat ada yang gagal"),
       p("Run the check. It names each fault and how to fix it:", "Jalankan pemeriksaan. Perintah ini menyebut setiap gangguan dan cara memperbaikinya:"),
       cmd("zoyya doctor"),

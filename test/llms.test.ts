@@ -25,11 +25,11 @@ describe("/llms.txt", () => {
     expect(text).toContain("- The site, the apps and Zoyya Cloud: by PT Efolusi Dunia Teknologi (https://efolusi.com)")
   })
 
-  it("links every page in both languages, with its own title and description", () => {
+  it("links the Markdown copy of every page in both languages, with its own title and description", () => {
     for (const lang of LANGS) {
       for (const page of PAGES) {
         const { title, description } = PAGE_META[page][lang]
-        expect(text).toContain(`- [${title}](https://zoyya.efolusi.com${pathOf(lang, page)}): ${description}`)
+        expect(text).toContain(`- [${title}](https://zoyya.efolusi.com${pathOf(lang, page)}.md): ${description}`)
       }
     }
   })
@@ -46,7 +46,7 @@ describe("/llms.txt and the docs", () => {
   it("links every docs page in both languages, as the sitemap does", () => {
     const text = llmsTxt()
     for (const lang of LANGS) {
-      for (const page of DOC_PAGES) expect(text).toContain(`(https://zoyya.efolusi.com${docPath(lang, restOf(page))})`)
+      for (const page of DOC_PAGES) expect(text).toContain(`(https://zoyya.efolusi.com${docPath(lang, restOf(page))}.md)`)
     }
   })
 })
@@ -82,7 +82,11 @@ describe("/llms-full.txt", () => {
   })
 
   it("holds the global flags and the fields of the JSON envelope", () => {
-    for (const flag of REF.globalFlags) expect(full).toMatch(new RegExp(`\n- \`--${flag.name}\`[^\n]*: ${flag.usage.en}\n`))
+    for (const flag of REF.globalFlags) expect(full).toMatch(new RegExp(`\n- \`--${flag.name}\`[^\n]*: ${flag.usage.en}(\n|\\. )`))
+    // A line under a flag on its page is in the file too: an agent reads it here.
+    const noted = [...REF.globalFlags, ...REF.commands.flatMap((c) => c.flags)].flatMap((f) => ("note" in f && f.note ? [f.note.en] : []))
+    expect(noted.length).toBeGreaterThan(4)
+    for (const note of noted) expect(full).toContain(note)
     expect(full).toContain(`Contract version ${REF.contract}.`)
     for (const field of REF.envelope) expect(full).toContain(`- \`${field.key}\`: ${field.meaning.en}\n`)
   })

@@ -20,8 +20,11 @@ import { pathToFileURL } from "node:url"
 
 export const PAGES = ["/en", "/id", "/en/pricing", "/en/docs"]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate/i
-/** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
-export const CACHED = ["HIT", "STALE", "UPDATING", "REVALIDATED"]
+/**
+ * Cf-Cache-Status values that mean a Cloudflare cache stands in front of the Worker: it answered, or it looked for a
+ * copy, found none (MISS) or an old one (EXPIRED), and may keep this answer for the next reader.
+ */
+export const CACHED = ["HIT", "STALE", "UPDATING", "REVALIDATED", "MISS", "EXPIRED"]
 /** 30 tries, 5 s apart: about 2.5 minutes per address, far more than the few seconds a deployment takes. */
 export const TRIES = 30
 export const INTERVAL_MS = 5000
@@ -81,7 +84,7 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
       failure: `${path} is not the page of ${sha}`,
       judge: (response, html) => {
         const cached = (response.headers.get("cf-cache-status") ?? "").toUpperCase()
-        if (CACHED.includes(cached)) throw new FinalError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
+        if (CACHED.includes(cached)) throw new FinalError(`${path} passed through a Cloudflare cache: cf-cache-status: ${cached}`)
         if (!response.ok) return `answered ${response.status}`
         if (!html.includes(`<meta name="release" content="${sha}"`)) return "is still the page of the version before"
       },

@@ -95,6 +95,12 @@ describe("the check after a deploy", () => {
     )
   })
 
+  it("waits for /healthz to answer well, not only to name the commit", async () => {
+    await expect(run((path) => (path === "/healthz" ? { sha: NEW, status: 503 } : newPage))).rejects.toThrow(
+      `/healthz never named ${NEW} after 5 tries; last try: /healthz answered 503`,
+    )
+  })
+
   it("tries an error answer again, and fails a page that keeps answering one", async () => {
     // The version before may not have a page that is new in this release (404), or answer 5xx for a moment.
     const lines = await run((path, n) => (path === "/en/pricing" && n <= 2 ? { sha: OLD, status: n === 1 ? 404 : 503 } : newPage))
@@ -119,21 +125,21 @@ describe("the check after a deploy", () => {
     expect(seenCookies.every((cookie) => cookie === "")).toBe(true)
   })
 
-  it("fails at once when a Cloudflare cache answered a page, old or new", async () => {
+  it("fails at once when a page passed through a Cloudflare cache, old or new", async () => {
     for (const status of CACHED) {
       for (const sha of [OLD, NEW]) {
         const lines: string[] = []
         const route: Route = (path) => (path === "/id" ? { sha, cfCacheStatus: status.toLowerCase() } : newPage)
         await expect(checkDeploy({ site: await site(route), sha: NEW, tries: 5, sleep: noWait, log: (line) => lines.push(line) })).rejects.toThrow(
-          `/id was answered by a Cloudflare cache: cf-cache-status: ${status}`,
+          `/id passed through a Cloudflare cache: cf-cache-status: ${status}`,
         )
         expect(lines).toEqual([`/en is the page of ${NEW}`])
         server?.close()
       }
     }
-    expect(CACHED).toEqual(["HIT", "STALE", "UPDATING", "REVALIDATED"])
+    expect(CACHED).toEqual(["HIT", "STALE", "UPDATING", "REVALIDATED", "MISS", "EXPIRED"])
     // An answer the Worker made (no cache, or one that passed it by) is fine.
-    for (const status of ["MISS", "DYNAMIC", "BYPASS"]) {
+    for (const status of ["DYNAMIC", "BYPASS"]) {
       await expect(run((path) => (path === "/id" ? { sha: NEW, cfCacheStatus: status } : newPage))).resolves.toHaveLength(PAGES.length)
       server?.close()
     }

@@ -79,6 +79,12 @@ run("the command table of the site, against the source of the pinned commit", ()
     expect(source("internal/daemon/rules.go")).toContain("rules.Check(rules.Set{Rules: []rules.Rule{ref.Rule}}")
     // --signed: what the platform layer tells on Linux
     expect(words("internal/daemon/build.go")).toContain("Linux knows no program identifier and reads no code signature, so every program and parent has NoID and SignatureNone")
+    // --yes and --allow-dangerous: a change for a person only asks the person, whatever flags the request has
+    const identity = source("internal/daemon/identity.go")
+    expect(identity).toContain("case t == tier.TierPerson && !mayAskPerson(id.Caller):")
+    expect(identity).toContain("in their own terminal; no flag lifts this stop")
+    expect(identity).toMatch(/case t == tier\.TierPerson:\n\s*return s\.confirmPerson\(/)
+    expect(source("internal/cli/help.go")).toContain('b.WriteString("needs `" + c.Flag + "` after a person\'s yes.")')
     expect(FLAG_NOTES["zoyya rule create"]).toBe(FLAG_NOTES["zoyya rule edit"])
   })
 

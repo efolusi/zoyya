@@ -13,5 +13,11 @@ logs
 # The command line, checked out by CI (and by hand) for the tests that read its files
 zoyya-cli/
 
+# The Markdown copies of the pages, written by the Worker build (tools/markdown.mjs)
+/public/en.md
+/public/en/
+/public/id.md
+/public/id/
+
 # Scratch: screenshots and helper scripts, never committed
 .scratch/

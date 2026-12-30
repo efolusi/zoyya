@@ -28,6 +28,10 @@
       "usage": {
         "en": "a person said yes",
         "id": "manusia sudah setuju"
+      },
+      "note": {
+        "en": "It passes on a yes that a person has already given. It does not open a change that is for a person only: for that, Zoyya asks the person for an admin's password or a typed code, whatever flags the command has.",
+        "id": "Flag ini meneruskan persetujuan yang sudah diberikan manusia. Flag ini tidak membuka perubahan yang hanya untuk manusia: untuk itu Zoyya meminta kata sandi admin atau kode yang diketik, apa pun flag pada perintahnya."
       }
     },
     {
@@ -37,6 +41,10 @@
       "usage": {
         "en": "a person said yes to a change that cannot be undone",
         "id": "manusia sudah setuju pada perubahan yang tidak bisa dibatalkan"
+      },
+      "note": {
+        "en": "Like --yes, it passes on a yes that a person has already given, and it does not open a change that is for a person only.",
+        "id": "Seperti --yes, flag ini meneruskan persetujuan yang sudah diberikan manusia, dan tidak membuka perubahan yang hanya untuk manusia."
       }
     },
     {
