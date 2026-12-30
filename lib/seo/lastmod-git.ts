@@ -8,9 +8,9 @@ import type { Dated } from "./lastmod"
  */
 export function pageSources(page: Dated): string[] {
   // The pages below /docs: the catalogue, the words and guides, and the components that render them.
-  if (page === "reference") return ["lib/docs", "components/site/docs", "app/(en)/docs/commands", "app/(en)/docs/errors", "app/(en)/docs/guides", "app/(id)/id/docs/commands", "app/(id)/id/docs/errors", "app/(id)/id/docs/guides"]
+  if (page === "reference") return ["lib/docs", "components/site/docs", "app/(en)/en/docs/commands", "app/(en)/en/docs/errors", "app/(en)/en/docs/guides", "app/(id)/id/docs/commands", "app/(id)/id/docs/errors", "app/(id)/id/docs/guides"]
   const route = page === "home" ? "" : `${page}/`
-  return [`components/site/pages/${page}.tsx`, `app/(en)/${route}page.tsx`, `app/(id)/id/${route}page.tsx`]
+  return [`components/site/pages/${page}.tsx`, `app/(en)/en/${route}page.tsx`, `app/(id)/id/${route}page.tsx`]
 }
 
 function git(args: string[], cwd: string): string {

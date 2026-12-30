@@ -15,7 +15,7 @@ afterEach(() => {
 describe("the date a page last changed", () => {
   it("is read from the files that hold the page's words, each of which exists", () => {
     for (const page of PAGES) for (const file of pageSources(page)) expect(existsSync(file), file).toBe(true)
-    expect(pageSources("home")).toEqual(["components/site/pages/home.tsx", "app/(en)/page.tsx", "app/(id)/id/page.tsx"])
+    expect(pageSources("home")).toEqual(["components/site/pages/home.tsx", "app/(en)/en/page.tsx", "app/(id)/id/page.tsx"])
   })
 
   it("is the committer date of the last commit that changed them, in a full clone", () => {
@@ -51,8 +51,8 @@ describe("the date a page last changed", () => {
     vi.resetModules()
     const sitemap = (await import("../app/sitemap")).default()
     const at = (url: string) => sitemap.find((e) => e.url === url)
-    expect(at("https://zoyya.efolusi.com/")?.lastModified).toBe("2026-12-20")
+    expect(at("https://zoyya.efolusi.com/en")?.lastModified).toBe("2026-12-20")
     expect(at("https://zoyya.efolusi.com/id/docs")?.lastModified).toBe("2026-12-23")
-    expect(at("https://zoyya.efolusi.com/pricing")).not.toHaveProperty("lastModified")
+    expect(at("https://zoyya.efolusi.com/en/pricing")).not.toHaveProperty("lastModified")
   })
 })

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { LANGS, PAGES, otherLang, pathOf, switchPath } from "../../lib/site/i18n"
+import { LANGS, PAGES, otherLang, pathOf } from "../../lib/site/i18n"
 import { Chrome, type Tab } from "./chrome"
 
 // The download page in a browser: the terminals, the cards around them, the Linux tabs; and the language link
@@ -141,7 +141,7 @@ describe("the language link of the header", () => {
     for (const lang of LANGS)
       for (const page of PAGES)
         await at(SITE + pathOf(lang, page), 1440, async (tab) => {
-          const want = switchPath(otherLang(lang), pathOf(otherLang(lang), page))
+          const want = pathOf(otherLang(lang), page)
           const href = await tab.ev<string>("document.querySelector('.ef-site-header__inner a[hreflang]').getAttribute('href')")
           expect(href, pathOf(lang, page)).toBe(want)
           const menu = await tab.ev<string[]>("[...document.querySelectorAll('.ef-site-header__panel a[hreflang]')].map((a) => a.getAttribute('href'))")

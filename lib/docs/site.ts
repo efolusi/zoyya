@@ -6,7 +6,7 @@ import { GUIDES } from "./guides"
 
 /**
  * The pages of the docs below /docs: the guides, the command index, a page per command and the error
- * index, in both languages, with the same slugs under /id. Every list of docs pages (the routes, the side
+ * index, in both languages, with the same slugs under /en and /id. Every list of docs pages (the routes, the side
  * list, the search, the sitemap, llms.txt) reads DOC_PAGES, so a page cannot be in one and not the other.
  */
 export type Reference = typeof REFERENCE
@@ -16,9 +16,9 @@ export const REF: Reference = REFERENCE
 export type DocKind = "guide" | "commands" | "command" | "errors"
 export type DocPage = { kind: DocKind; slug: string; title: Record<Lang, string>; description: Record<Lang, string> }
 
-/** The path of a docs page: /docs/commands/rule-create, /id/docs/commands/rule-create. */
+/** The path of a docs page: /en/docs/commands/rule-create, /id/docs/commands/rule-create. */
 export function docPath(lang: Lang, rest: string): string {
-  return `${lang === "en" ? "" : "/id"}/docs/${rest}`
+  return `/${lang}/docs/${rest}`
 }
 
 export const restOf = (page: DocPage) =>
@@ -106,7 +106,7 @@ export function docMetadata(lang: Lang, page: DocPage): Metadata {
   return {
     title: { absolute: `${title} | Zoyya` },
     description,
-    alternates: { canonical: docPath(lang, rest), languages: { en: docPath("en", rest), id: docPath("id", rest), "x-default": docPath("en", rest) } },
+    alternates: { canonical: docPath(lang, rest), languages: { en: docPath("en", rest), id: docPath("id", rest), "x-default": "/" } },
     openGraph: { type: "article", locale: lang === "en" ? "en_US" : "id_ID", url: docPath(lang, rest), siteName: "Zoyya", title, description, images: [card] },
     twitter: { card: "summary_large_image", title, description, images: [OG_PATHS[lang]] },
   }

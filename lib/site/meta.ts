@@ -146,7 +146,7 @@ export function siteMetadata(lang: Lang): Metadata {
  */
 export function pageMetadata(lang: Lang, page: Page): Metadata {
   const { title, description } = PAGE_META[page][lang]
-  const languages = Object.fromEntries([...LANGS.map((l) => [l, pathOf(l, page)]), ["x-default", pathOf("en", page)]])
+  const languages = Object.fromEntries([...LANGS.map((l) => [l, pathOf(l, page)]), ["x-default", "/"]])
   return {
     title: { absolute: title },
     description,

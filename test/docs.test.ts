@@ -164,7 +164,8 @@ describe("the docs pages", () => {
   it("are the same pages in both languages, each once", () => {
     expect(new Set(DOC_PATHS).size).toBe(DOC_PATHS.length)
     expect(DOC_PATHS).toHaveLength(2 * (GUIDES.length + COMMAND_PAGES.length + 2))
-    for (const path of DOC_PATHS.filter((p) => !p.startsWith("/id"))) expect(DOC_PATHS).toContain(`/id${path}`)
+    for (const path of DOC_PATHS.filter((p) => p.startsWith("/en/"))) expect(DOC_PATHS).toContain(`/id${path.slice(3)}`)
+    for (const path of DOC_PATHS) expect(path).toMatch(/^\/(en|id)\/docs\//)
   })
 
   it.each(ALL.map((p) => [p.path, p] as const))("%s has one h1, unique ids, no dash, and a copy button for each code block", (_path, { html }) => {
@@ -199,12 +200,11 @@ describe("the docs pages", () => {
   })
 
   it("link only to pages that exist", () => {
-    const known = new Set([...DOC_PATHS, "/", "/id", "/docs", "/id/docs", "/pricing", "/id/pricing", "/compare", "/id/compare", "/security", "/id/security", "/download", "/id/download"])
+    const known = new Set([...DOC_PATHS, "/en", "/id", "/en/docs", "/id/docs", "/en/pricing", "/id/pricing", "/en/compare", "/id/compare", "/en/security", "/id/security", "/en/download", "/id/download"])
     for (const { path, html } of ALL)
       for (const href of attrs(html, "href").filter((h) => h.startsWith("/") && !/\.[a-z]+$/.test(h.split("#")[0]))) {
         const [address, hash] = href.split("#")
-        // the switch to English goes through /en/<page>, the Worker's 308 to /<page> (lib/lang-route.ts)
-        const route = address === "/en" ? "/" : address.startsWith("/en/") ? address.slice(3) : address
+        const route = address
         expect(known.has(route), `${path} links to ${href}`).toBe(true)
         if (hash && DOC_PATHS.includes(route)) {
           const target = ALL.find((p) => p.path === route)!.html
@@ -214,8 +214,10 @@ describe("the docs pages", () => {
   })
 
   it("name the language switch for the same page in the other language", () => {
-    const page = ALL.find((p) => p.path === "/docs/commands/rule-create")!
-    expect(page.html).toContain('href="/id/docs/commands/rule-create" hrefLang="id"')
+    const en = ALL.find((p) => p.path === "/en/docs/commands/rule-create")!
+    expect(en.html).toContain('href="/id/docs/commands/rule-create" hrefLang="id"')
+    const id = ALL.find((p) => p.path === "/id/docs/commands/rule-create")!
+    expect(id.html).toContain('href="/en/docs/commands/rule-create" hrefLang="en"')
   })
 })
 

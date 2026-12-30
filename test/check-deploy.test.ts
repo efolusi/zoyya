@@ -58,9 +58,9 @@ const newPage = { sha: NEW }
 describe("the check after a deploy", () => {
   it("passes when the first request of a page still reaches the version before, and the next one the new", async () => {
     // As on 2026-12-22: /healthz is new at once, the first request of / is answered by the old version.
-    const lines = await run((path, n) => (path === "/" && n === 1 ? { sha: OLD } : newPage))
+    const lines = await run((path, n) => (path === "/en" && n === 1 ? { sha: OLD } : newPage))
     expect(lines).toEqual([
-      "/ is still the page of the version before (try 1 of 5)",
+      "/en is still the page of the version before (try 1 of 5)",
       ...PAGES.map((path) => `${path} is the page of ${NEW}`),
     ])
   })
@@ -91,18 +91,18 @@ describe("the check after a deploy", () => {
 
   it("tries an error answer again, and fails a page that keeps answering one", async () => {
     // The version before may not have a page that is new in this release (404), or answer 5xx for a moment.
-    const lines = await run((path, n) => (path === "/pricing" && n <= 2 ? { sha: OLD, status: n === 1 ? 404 : 503 } : newPage))
-    expect(lines.slice(0, 4)).toEqual([`/ is the page of ${NEW}`, `/id is the page of ${NEW}`, "/pricing answered 404 (try 1 of 5)", "/pricing answered 503 (try 2 of 5)"])
-    await expect(run((path) => (path === "/docs" ? { sha: NEW, status: 500 } : newPage))).rejects.toThrow(
-      `/docs is not the page of ${NEW} after 5 tries; last try: /docs answered 500`,
+    const lines = await run((path, n) => (path === "/en/pricing" && n <= 2 ? { sha: OLD, status: n === 1 ? 404 : 503 } : newPage))
+    expect(lines.slice(0, 4)).toEqual([`/en is the page of ${NEW}`, `/id is the page of ${NEW}`, "/en/pricing answered 404 (try 1 of 5)", "/en/pricing answered 503 (try 2 of 5)"])
+    await expect(run((path) => (path === "/en/docs" ? { sha: NEW, status: 500 } : newPage))).rejects.toThrow(
+      `/en/docs is not the page of ${NEW} after 5 tries; last try: /en/docs answered 500`,
     )
   })
 
   it("fails when a page stays the old one", async () => {
-    await expect(run((path) => (path === "/docs" ? { sha: OLD } : newPage))).rejects.toThrow(
-      `/docs is not the page of ${NEW} after 5 tries; last try: /docs is still the page of the version before`,
+    await expect(run((path) => (path === "/en/docs" ? { sha: OLD } : newPage))).rejects.toThrow(
+      `/en/docs is not the page of ${NEW} after 5 tries; last try: /en/docs is still the page of the version before`,
     )
-    await expect(run((path) => (path === "/" ? { sha: OLD } : newPage))).rejects.toThrow(`/ is not the page of ${NEW}`)
+    await expect(run((path) => (path === "/en" ? { sha: OLD } : newPage))).rejects.toThrow(`/en is not the page of ${NEW}`)
   })
 
   it("fails at once when a Cloudflare cache answered a page, old or new", async () => {
@@ -113,7 +113,7 @@ describe("the check after a deploy", () => {
         await expect(checkDeploy({ site: await site(route), sha: NEW, tries: 5, sleep: noWait, log: (line) => lines.push(line) })).rejects.toThrow(
           `/id was answered by a Cloudflare cache: cf-cache-status: ${status}`,
         )
-        expect(lines).toEqual([`/ is the page of ${NEW}`])
+        expect(lines).toEqual([`/en is the page of ${NEW}`])
         server?.close()
       }
     }
@@ -142,7 +142,7 @@ describe("the check after a deploy", () => {
     expect(sleeps).toEqual(Array(29).fill(5000))
   })
 
-  it("checks the four pages the workflow always checked", () => {
-    expect(PAGES).toEqual(["/", "/id", "/pricing", "/docs"])
+  it("checks the home page in both languages, pricing and the docs, at their fixed addresses", () => {
+    expect(PAGES).toEqual(["/en", "/id", "/en/pricing", "/en/docs"])
   })
 })

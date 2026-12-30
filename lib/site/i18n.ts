@@ -1,7 +1,8 @@
 /**
- * The two languages of the site and the six pages each one has. English lives at the root, Indonesian
- * under /id, with the same page names (/pricing and /id/pricing), so the switch between them only adds
- * or drops the /id in front.
+ * The two languages of the site and the six pages each one has. Each page has one fixed address per
+ * language, English under /en and Indonesian under /id, with the same page names (/en/pricing and
+ * /id/pricing), so the switch between them only swaps the prefix. The root `/` is not a page: it only picks
+ * a language (lib/lang-route.ts).
  */
 
 export type Lang = "en" | "id"
@@ -21,21 +22,14 @@ const SLUG: Record<Page, string> = {
   download: "download",
 }
 
-/** The path of a page in a language: `/`, `/pricing`, `/id`, `/id/pricing`. A hash is kept as given. */
+/** The path of a page in a language: `/en`, `/en/pricing`, `/id`, `/id/pricing`. A hash is kept as given. */
 export function pathOf(lang: Lang, page: Page, hash = ""): string {
   const slug = SLUG[page]
-  const base = lang === "en" ? `/${slug}` : slug ? `/id/${slug}` : "/id"
-  return `${base}${hash ? `#${hash}` : ""}`
+  return `/${lang}${slug ? `/${slug}` : ""}${hash ? `#${hash}` : ""}`
 }
 
-/**
- * Where the language switch leads: the same page in the other language. A switch to English goes through
- * /en/<page>, whose 308 to /<page> also stores lang=en (lib/lang-route.ts); a plain link to /<page> would send
- * a reader who chose Indonesian back to /id from the home page.
- */
-export function switchPath(to: Lang, path: string): string {
-  return to === "en" ? `/en${path === "/" ? "" : path}` : path
-}
+/** The slugs of the pages, for the 308 from the old English addresses without /en (lib/lang-route.ts). */
+export const SLUGS: readonly string[] = PAGES.map((page) => SLUG[page]).filter(Boolean)
 
 /** The other language, for the switch in the header and the footer. */
 export function otherLang(lang: Lang): Lang {

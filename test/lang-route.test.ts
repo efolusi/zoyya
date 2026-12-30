@@ -1,67 +1,90 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { languageRedirect, withLanguage } from "../lib/lang-route"
-import { switchPath } from "../lib/site/i18n"
 
 // The language rule of every Efolusi site: the stored choice, then the browser language, then the country,
-// then English. English lives at `/`, Indonesian under /id, so only an Indonesian guess at `/` redirects.
+// then English. Every page has a fixed address under /en or /id; only the root `/` picks between them.
 const at = (path: string, headers: Record<string, string> = {}) => new Request(`https://zoyya.efolusi.com${path}`, { headers })
 const page = (cache = "public, max-age=0, must-revalidate") =>
   new Response("<html></html>", { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": cache } })
+const pick = (headers: Record<string, string> = {}) => languageRedirect(at("/", headers))?.headers.get("location")
 
-describe("the language of the home page", () => {
+describe("the root, the picker", () => {
   it("1. follows the stored choice over the browser and the country", () => {
-    const id = languageRedirect(at("/", { cookie: "lang=id", "accept-language": "en-US,en;q=0.9", "cf-ipcountry": "US" }))
-    expect(id?.status).toBe(307)
-    expect(id?.headers.get("location")).toBe("/id")
-    expect(languageRedirect(at("/", { cookie: "theme=x; lang=en", "accept-language": "id-ID", "cf-ipcountry": "ID" }))).toBeNull()
+    expect(pick({ cookie: "lang=id", "accept-language": "en-US,en;q=0.9", "cf-ipcountry": "US" })).toBe("/id")
+    expect(pick({ cookie: "theme=x; lang=en", "accept-language": "id-ID", "cf-ipcountry": "ID" })).toBe("/en")
   })
 
-  it("2. follows the browser language when nothing is stored, over the country", () => {
-    expect(languageRedirect(at("/", { "accept-language": "id-ID,id;q=0.9,en;q=0.8", "cf-ipcountry": "US" }))?.headers.get("location")).toBe("/id")
-    // an English browser from Indonesia lands on English
-    expect(languageRedirect(at("/", { "accept-language": "en-US,en;q=0.9", "cf-ipcountry": "ID" }))).toBeNull()
+  it("2. follows the browser language when nothing is stored, in and out of Indonesia", () => {
+    expect(pick({ "accept-language": "id-ID,id;q=0.9,en;q=0.8", "cf-ipcountry": "US" })).toBe("/id")
+    expect(pick({ "accept-language": "id-ID,id;q=0.9", "cf-ipcountry": "ID" })).toBe("/id")
+    expect(pick({ "accept-language": "en-US,en;q=0.9", "cf-ipcountry": "ID" })).toBe("/en")
+    expect(pick({ "accept-language": "en-US,en;q=0.9", "cf-ipcountry": "US" })).toBe("/en")
   })
 
-  it("3. follows the country when the browser names no language of the site", () => {
-    expect(languageRedirect(at("/", { "accept-language": "fr-FR,de;q=0.8", "cf-ipcountry": "ID" }))?.headers.get("location")).toBe("/id")
-    expect(languageRedirect(at("/", { "cf-ipcountry": "ID" }))?.status).toBe(307)
+  it("3. follows the country when no browser language of the site is named", () => {
+    expect(pick({ "accept-language": "fr-FR,de;q=0.8", "cf-ipcountry": "ID" })).toBe("/id")
+    expect(pick({ "cf-ipcountry": "ID" })).toBe("/id")
+    expect(pick({ "cf-ipcountry": "US" })).toBe("/en")
   })
 
   it("4. is English when nothing names a language", () => {
-    expect(languageRedirect(at("/"))).toBeNull()
-    expect(languageRedirect(at("/", { "accept-language": "*", "cf-ipcountry": "US" }))).toBeNull()
+    expect(pick()).toBe("/en")
+    expect(pick({ "accept-language": "*", "cf-ipcountry": "US" })).toBe("/en")
   })
 
-  it("keeps a guessed redirect out of every shared cache, and keeps the query", () => {
-    const r = languageRedirect(at("/?ref=a", { "cf-ipcountry": "ID" }))
-    expect(r?.status).toBe(307)
-    expect(r?.headers.get("location")).toBe("/id?ref=a")
-    expect(r?.headers.get("cache-control")).toBe("private, no-store")
-    expect(r?.headers.get("vary")).toBe("Cookie, Accept-Language")
-    expect(r?.headers.get("set-cookie")).toBeNull()
-  })
-
-  it("guesses only at the root: every other address names its own language", () => {
-    for (const path of ["/pricing", "/docs/rules", "/id", "/id/pricing", "/healthz", "/english"]) expect(languageRedirect(at(path, { cookie: "lang=id", "cf-ipcountry": "ID" })), path).toBeNull()
+  it("is always a 307 kept out of every shared cache, with the query kept", () => {
+    for (const headers of [{}, { "cf-ipcountry": "ID" }] as Record<string, string>[]) {
+      const r = languageRedirect(at("/?ref=a", headers))
+      expect(r?.status).toBe(307)
+      expect(r?.headers.get("location")).toMatch(/^\/(en|id)\?ref=a$/)
+      expect(r?.headers.get("cache-control")).toBe("private, no-store")
+      expect(r?.headers.get("vary")).toBe("Cookie, Accept-Language")
+      expect(r?.headers.get("set-cookie")).toBeNull()
+    }
   })
 })
 
-describe("the English addresses under /en", () => {
-  it("lead to the page at the root with a 308 that stores English", () => {
-    for (const [from, to] of [["/en", "/"], ["/en/", "/"], ["/en/pricing", "/pricing"], ["/en/docs/rules?x=1", "/docs/rules?x=1"], ["/en//example.com", "/example.com"], ["/en/\\example.com", "/example.com"], ["/en///x", "/x"]]) {
-      const r = languageRedirect(at(from, { cookie: "lang=id" }))
-      expect(r?.status, from).toBe(308)
-      expect(r?.headers.get("location"), from).toBe(to)
-      expect(r?.headers.get("set-cookie"), from).toBe("lang=en; Path=/; Max-Age=31536000; SameSite=Lax; Secure")
-      expect(r?.headers.get("cache-control"), from).toBe("private, no-store")
+describe("the fixed addresses", () => {
+  it("/en, /id and every page below them answer the page, whatever the visitor", () => {
+    const visitor = { cookie: "lang=id", "accept-language": "id-ID", "cf-ipcountry": "ID" }
+    for (const path of ["/en", "/en/", "/en/pricing", "/en/docs/commands/rule-create", "/id", "/id/", "/id/pricing", "/id/docs/guides/rules"]) {
+      expect(languageRedirect(at(path, visitor)), path).toBeNull()
+      expect(languageRedirect(at(path)), path).toBeNull()
     }
   })
 
-  it("are where the switch to English goes; the switch to Indonesian is the page itself", () => {
-    expect(switchPath("en", "/")).toBe("/en")
-    expect(switchPath("en", "/pricing")).toBe("/en/pricing")
-    expect(switchPath("id", "/id/pricing")).toBe("/id/pricing")
+  it("leave files and other addresses alone", () => {
+    for (const path of ["/healthz", "/sitemap.xml", "/robots.txt", "/llms.txt", "/og/en.png", "/_next/static/x.js", "/english", "/pricingx", "/nope"]) expect(languageRedirect(at(path, { cookie: "lang=id" })), path).toBeNull()
+  })
+})
+
+describe("the old English addresses", () => {
+  it("answer a permanent 308 to the same page under /en, with the query, and store nothing", () => {
+    for (const [from, to] of [
+      ["/pricing", "/en/pricing"],
+      ["/compare", "/en/compare"],
+      ["/security", "/en/security"],
+      ["/download", "/en/download"],
+      ["/docs", "/en/docs"],
+      ["/docs/commands/rule-create?x=1", "/en/docs/commands/rule-create?x=1"],
+      ["/docs/guides/rules", "/en/docs/guides/rules"],
+    ]) {
+      const r = languageRedirect(at(from, { cookie: "lang=id", "cf-ipcountry": "ID" }))
+      expect(r?.status, from).toBe(308)
+      expect(r?.headers.get("location"), from).toBe(to)
+      expect(r?.headers.get("set-cookie"), from).toBeNull()
+    }
+  })
+
+  it("never lead off the site: a path that looks like another host is not moved, and a moved one starts with /en/", () => {
+    for (const path of ["//example.com", "/\\example.com", "//example.com/pricing", "///pricing"]) {
+      const r = languageRedirect(at(path))
+      expect(r?.headers.get("location") ?? "/en/", path).toMatch(/^\/en\//)
+    }
+    expect(languageRedirect(at("//example.com"))).toBeNull()
+    expect(languageRedirect(new Request("https://zoyya.efolusi.com/\\example.com"))).toBeNull()
+    expect(languageRedirect(at("/docs//example.com"))?.headers.get("location")).toBe("/en/docs//example.com")
   })
 })
 
@@ -70,19 +93,18 @@ describe("the stored choice", () => {
     const r = withLanguage(at("/id/pricing"), page())
     expect(r.headers.get("set-cookie")).toBe("lang=id; Path=/; Max-Age=31536000; SameSite=Lax; Secure")
     expect(r.headers.get("cache-control")).toBe("private, no-store")
-    expect(withLanguage(at("/pricing", { cookie: "lang=id" }), page()).headers.get("set-cookie")).toContain("lang=en")
+    expect(withLanguage(at("/en/pricing", { cookie: "lang=id" }), page()).headers.get("set-cookie")).toContain("lang=en")
   })
 
   it("is not written when it already names the page's language, or when an English page is read with none", () => {
-    for (const [path, cookie] of [["/id", "lang=id"], ["/pricing", "lang=en"], ["/pricing", ""]]) {
+    for (const [path, cookie] of [["/id", "lang=id"], ["/en/pricing", "lang=en"], ["/en/pricing", ""]]) {
       const r = withLanguage(at(path, cookie ? { cookie } : {}), page())
       expect(r.headers.get("set-cookie"), path).toBeNull()
       expect(r.headers.get("cache-control"), path).toBe("public, max-age=0, must-revalidate")
     }
   })
 
-  it("makes the root vary by cookie and browser language, and leaves files and errors alone", () => {
-    expect(withLanguage(at("/"), page()).headers.get("vary")).toBe("Cookie, Accept-Language")
+  it("leaves files and errors alone", () => {
     const css = new Response("x", { headers: { "content-type": "text/css" } })
     expect(withLanguage(at("/id/x.css"), css)).toBe(css)
     const missing = new Response("x", { status: 404, headers: { "content-type": "text/html" } })

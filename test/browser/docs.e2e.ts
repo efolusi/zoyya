@@ -15,7 +15,7 @@ afterAll(async () => {
   await chrome?.stop()
 })
 
-const PAGES = ["/docs", "/id/docs", "/docs/guides/first-use", "/id/docs/guides/first-use", "/docs/commands/rule-create", "/id/docs/commands/rule-create", "/id/docs/guides/install"]
+const PAGES = ["/en/docs", "/id/docs", "/en/docs/guides/first-use", "/id/docs/guides/first-use", "/en/docs/commands/rule-create", "/id/docs/commands/rule-create", "/id/docs/guides/install"]
 
 describe("the docs pages at 390", () => {
   it.each(PAGES)("%s is no wider than the screen; type names and commands never break inside a word", async (path) => {

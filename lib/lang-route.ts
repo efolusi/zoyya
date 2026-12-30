@@ -1,33 +1,30 @@
 import { chooseLanguage, guessRedirectHeaders, languageCookie } from "@efolusi/meridian/lang"
-import type { Lang } from "./site/i18n"
+import { SLUGS, type Lang } from "./site/i18n"
 
 /**
- * The language rule of every Efolusi site (Meridian's @efolusi/meridian/lang), on this site's addresses:
- * English at the root, Indonesian under /id.
+ * The language rule of every Efolusi site (Meridian's @efolusi/meridian/lang), on this site's fixed addresses:
+ * English under /en, Indonesian under /id.
  *
- * - `/` picks the language: the stored choice (cookie `lang`), then the browser's Accept-Language, then the
- *   country, then English. Indonesian is a 307 to /id with `Cache-Control: private, no-store`; English is the
- *   page itself.
- * - `/en` and `/en/<page>` are a 308 to `/` and `/<page>` that also stores lang=en: the language switch to
- *   English goes there, so a reader who chose Indonesian can switch back.
+ * - `/` is not a page, only the picker: a 307 to /en or /id by the stored choice (cookie `lang`), then the
+ *   browser's Accept-Language, then the country, then English, with `Cache-Control: private, no-store`.
+ * - `/en/*` and `/id/*` are the pages. They never redirect by visitor.
+ * - The English addresses from before /en (/pricing, /docs/<page> and the other page names) are a permanent
+ *   308 to the same page under /en, because links from outside point there. Only those page names move, so
+ *   every Location starts with /en/ and stays on this site.
  * - Reading a page stores its language when the cookie says another one, on a response kept out of shared
- *   caches. An English page read with no cookie stores nothing: English is what the reader gets anyway.
+ *   caches. An English page read with no cookie stores nothing: English is what the picker gives anyway.
  */
 
 /** A redirect to answer instead of the page, or null to let the page answer. */
 export function languageRedirect(request: Request): Response | null {
   const url = new URL(request.url)
   const path = url.pathname
-  if (path === "/en" || path.startsWith("/en/")) {
-    // One leading slash only, so the Location always stays on this site.
-    const rest = `/${path.slice(3).replace(/^[/\\]+/, "")}`
-    return new Response(null, {
-      status: 308,
-      headers: { Location: `${rest}${url.search}`, "Set-Cookie": languageCookie("en"), "Cache-Control": "private, no-store" },
-    })
+  if (path === "/") {
+    return new Response(null, { status: 307, headers: { Location: `/${chooseLanguage(request).lang}${url.search}`, ...guessRedirectHeaders() } })
   }
-  if (path === "/" && chooseLanguage(request).lang === "id") {
-    return new Response(null, { status: 307, headers: { Location: `/id${url.search}`, ...guessRedirectHeaders() } })
+  const first = path.split("/")[1]
+  if (SLUGS.includes(first)) {
+    return new Response(null, { status: 308, headers: { Location: `/en${path}${url.search}` } })
   }
   return null
 }
@@ -48,8 +45,7 @@ function storedLang(request: Request): string {
 
 /**
  * A page (HTML) read in a language its cookie does not name gets the cookie, and leaves private: it is no
- * longer the same answer for everyone. The root, which the guess decides, varies by cookie and browser
- * language either way.
+ * longer the same answer for everyone.
  */
 export function withLanguage(request: Request, response: Response): Response {
   if (response.status !== 200 || !(response.headers.get("content-type") ?? "").startsWith("text/html")) return response
@@ -57,12 +53,9 @@ export function withLanguage(request: Request, response: Response): Response {
   const lang = langOfPath(path)
   const stored = storedLang(request)
   const store = stored !== lang && !(stored === "" && lang === "en")
-  if (!store && path !== "/") return response
+  if (!store) return response
   const headers = new Headers(response.headers)
-  if (path === "/") headers.set("Vary", "Cookie, Accept-Language")
-  if (store) {
-    headers.append("Set-Cookie", languageCookie(lang))
-    headers.set("Cache-Control", "private, no-store")
-  }
+  headers.append("Set-Cookie", languageCookie(lang))
+  headers.set("Cache-Control", "private, no-store")
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
