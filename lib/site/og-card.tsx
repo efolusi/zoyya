@@ -5,8 +5,8 @@ import { MARK_COLOURS, MARK_PATH, MARK_VIEWBOX } from "@/components/shared/brand
 
 /**
  * The social card of one language: the mark, the name and the tagline of the
- * page (COPY[lang].meta.card). The mark is the one of components/shared/brand-mark.tsx, in its dark
- * form (#C3C88A, public/brand/zoyya-dark.svg) because the card is dark.
+ * page (COPY[lang].meta.card). The mark is the one of components/shared/brand-mark.tsx, in its
+ * full form, dark (#C3C88A, public/brand/zoyya-dark.svg), because the card is dark.
  */
 export function OgCard({ lang }: { lang: Lang }) {
   return (
