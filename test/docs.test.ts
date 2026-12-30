@@ -202,7 +202,7 @@ describe("the docs pages", () => {
   it("link only to pages that exist", () => {
     const known = new Set([...DOC_PATHS, "/en", "/id", "/en/docs", "/id/docs", "/en/pricing", "/id/pricing", "/en/compare", "/id/compare", "/en/security", "/id/security", "/en/download", "/id/download"])
     for (const { path, html } of ALL)
-      for (const href of attrs(html, "href").filter((h) => h.startsWith("/") && !/\.[a-z]+$/.test(h.split("#")[0]))) {
+      for (const href of attrs(html, "href").filter((h) => h.startsWith("/") && !/\.[a-z]+$/.test(h.split("#")[0].split("?")[0]))) {
         const [address, hash] = href.split("#")
         const route = address
         expect(known.has(route), `${path} links to ${href}`).toBe(true)
