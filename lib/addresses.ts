@@ -23,6 +23,8 @@ export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const SECURITY_URL = `${REPO_URL}/blob/main/SECURITY.md`
 export const COMMERCIAL_LICENSE_URL = `${REPO_URL}/blob/main/COMMERCIAL_LICENSE.md`
 export const README_URL = `${REPO_URL}#readme`
+/** The formats zoyya import reads, in the README of the command line. */
+export const IMPORT_FORMATS_URL = `${REPO_URL}#export-and-import`
 /** The release the site describes: the tag of the commit cli-version.json pins. */
 export const RELEASE_TAG = "v0.4.3"
 export const RELEASE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`

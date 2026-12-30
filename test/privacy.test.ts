@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { THEME_STORAGE_KEY } from "../lib/theme"
 
-// The answer "What does this site store on my device?" says: no form, no sign-in, no cookies, and
-// the only thing stored is the light or dark choice. These tests read the source of the site, so the
-// answer cannot stay once the code does something else.
+// The answer "What does this site store on my device?" says: no form, no sign-in, and only two choices are
+// kept: the light or dark theme (Meridian's theme button: localStorage `efolusi-theme` and the cookie
+// `efolusi_theme`) and the language (the cookie `lang`, written by the Worker). These tests read the source of
+// the site, so the answer cannot stay once the code does something else.
 
 const ROOTS = ["app", "components", "lib"]
 const EXTRA = ["next.config.ts", "open-next.config.ts"]
@@ -35,38 +35,26 @@ const files = sources().filter(([path]) => !path.endsWith("csp-test-support.ts")
 describe("what the site stores on a device", () => {
   it("reads the source files it means to read", () => {
     const names = files.map(([path]) => path)
-    expect(names).toContain("components/shared/theme-provider.tsx")
+    expect(names).toContain("lib/lang-route.ts")
     expect(names).toContain("lib/theme.ts")
     expect(names).toContain("next.config.ts")
   })
 
-  it("sets and reads no cookie", () => {
+  it("sets one cookie of its own, the language, and only through Meridian's languageCookie", () => {
     for (const [path, code] of files) {
-      expect(code, path).not.toMatch(/document\.cookie|\bcookies\s*\(|set-cookie|cookieStore/i)
+      expect(code, path).not.toMatch(/document\.cookie|\bcookies\s*\(|cookieStore/i)
+      if (path !== "lib/lang-route.ts") expect(code, path).not.toMatch(/set-cookie/i)
     }
+    const route = files.find(([path]) => path === "lib/lang-route.ts")?.[1] ?? ""
+    const writes = [...route.matchAll(/"Set-Cookie"[,:]\s*([^,}]+?\))/g)].map((m) => m[1].trim())
+    expect(writes).toEqual(['languageCookie("en")', "languageCookie(lang)"])
   })
 
-  it("keeps nothing in the browser but the theme choice", () => {
-    let calls = 0
+  it("keeps nothing in the browser from its own code: the theme choice is kept by Meridian's theme button", () => {
     for (const [path, code] of files) {
-      expect(code, path).not.toMatch(/sessionStorage|indexedDB|caches\.open|navigator\.serviceWorker|openDatabase/)
-      for (const m of code.matchAll(/localStorage\s*\.\s*(getItem|setItem|removeItem|clear|key)\s*\(([^)]*)/g)) {
-        calls++
-        expect(["getItem", "setItem"], `${path}: ${m[0]}`).toContain(m[1])
-        // The key is the constant of lib/theme.ts, or the same name once it is bound in the provider.
-        const key = m[2].split(",")[0].trim()
-        expect(key, `${path}: ${m[0]}`).toMatch(/^(STORAGE_KEY|THEME_STORAGE_KEY|\$\{JSON\.stringify\(\s*THEME_STORAGE_KEY)$/)
-      }
+      expect(code, path).not.toMatch(/localStorage|sessionStorage|indexedDB|caches\.open|navigator\.serviceWorker|openDatabase/)
     }
-    // The provider reads and writes it, and the script of the <head> reads it: nothing is missed by a changed pattern.
-    expect(calls).toBeGreaterThanOrEqual(3)
-    expect(THEME_STORAGE_KEY).toBe("zoyya_theme")
-  })
-
-  it("stores only the two values of the theme", () => {
-    const provider = files.find(([path]) => path === "components/shared/theme-provider.tsx")?.[1] ?? ""
-    for (const m of provider.matchAll(/setItem\s*\(\s*STORAGE_KEY\s*,\s*([^)]*)\)/g)) expect(m[1].trim()).toBe("newTheme")
-    expect(readFileSync("lib/theme.ts", "utf8")).toContain('v==="light"||v==="dark"')
+    expect(readFileSync("lib/theme.ts", "utf8")).toContain('import { themeInitScript } from "@efolusi/meridian/theme"')
   })
 
   it("has no form and no sign-in in the source", () => {

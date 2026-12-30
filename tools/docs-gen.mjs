@@ -34,6 +34,16 @@ export const EXAMPLE_FIXES = {
   "zoyya connection capture start curl --via Chrome --dry-run": "zoyya connection capture start curl --via /opt/google/chrome/chrome --dry-run",
 }
 
+/**
+ * The site names other firewall products on the compare page only; the command line's README lists the import
+ * formats by name, and the docs and home pages link there. So the reference shows the import --format text as
+ * FORMAT_TEXT, and keeps an import example only when its --format word is one of SHOWN_FORMATS.
+ */
+export const FORMAT_TEXT = "zoyya, or a format of rules exported from other firewalls"
+export const SHOWN_FORMATS = ["zoyya", "lsrules"]
+const formatWord = (example) => /--format (\S+)/.exec(example)?.[1]
+export const showsExample = (example) => !example.startsWith("zoyya import ") || SHOWN_FORMATS.includes(formatWord(example) ?? "zoyya")
+
 const APPROVAL = { person: "NEEDS_PERSON", protected: "PROTECTED_TARGET", dangerous: "CONFIRM_REQUIRED", safety: "SAFETY_SETTING" }
 
 /**
@@ -46,14 +56,15 @@ export function generate(catalogue, words) {
   const release = `v${catalogue.meta.version}`
   if (!/^v\d+\.\d+\.\d+$/.test(release)) throw new Error(`the catalogue names no release version: ${catalogue.meta.version}`)
   const missing = []
-  const both = (en) => {
+  const both = (text) => {
+    const en = text
     if (DASHES.test(en)) throw new Error(`a dash in the catalogue text: ${en}`)
     const id = words[en]
     if (id === undefined) missing.push(en)
     else if (DASHES.test(id)) throw new Error(`a dash in the Indonesian text: ${id}`)
     return { en, id: id ?? "" }
   }
-  const flag = (f) => ({ name: f.name, shorthand: f.shorthand ?? "", type: f.type, usage: both(f.usage) })
+  const flag = (f, path) => ({ name: f.name, shorthand: f.shorthand ?? "", type: f.type, usage: both(path === "zoyya import" && f.name === "format" ? FORMAT_TEXT : f.usage) })
   const codes = new Set(data.error_codes.map((e) => e.code))
   const commands = data.commands
     .filter((c) => c.runnable)
@@ -73,8 +84,8 @@ export function generate(catalogue, words) {
         group: words[0],
         usage: c.usage,
         short: both(c.short),
-        examples: c.example ? c.example.split("\n").filter(Boolean).map((e) => EXAMPLE_FIXES[e] ?? e) : [],
-        flags: c.flags.map(flag),
+        examples: c.example ? c.example.split("\n").filter(Boolean).filter(showsExample).map((e) => EXAMPLE_FIXES[e] ?? e) : [],
+        flags: c.flags.map((f) => flag(f, c.path)),
         tier: c.tier,
         admin: c.admin,
         release: c.release,

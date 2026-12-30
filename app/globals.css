@@ -1,9 +1,10 @@
 /* Meridian owns the tokens (colour, radius, type, motion), the three font faces and the element
-   defaults (body, headings, paragraphs, links, box sizing): base.css. The site loads no Meridian
-   component stylesheet: the parts it uses (Button, Badge, Icon, SkipLink) are drawn as the approved
-   design in the site's own sheet (components/site/site.css), loaded after this one. There is no
-   Tailwind here. */
+   defaults (body, headings, paragraphs, links, box sizing): base.css. It also draws the header:
+   SiteHeader.css brings SiteHeaderTools, ThemeToggle, Button and SkipLink. The other parts the site
+   uses (Button, Badge, Icon) are drawn as the approved design in the site's own sheet
+   (components/site/site.css), loaded after this one. There is no Tailwind here. */
 @import "@efolusi/meridian/base.css";
+@import "@efolusi/meridian/marketing/SiteHeader.css";
 
 html {
   -webkit-text-size-adjust: 100%;

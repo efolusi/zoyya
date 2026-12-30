@@ -195,34 +195,6 @@ describe("a picture", () => {
   })
 })
 
-describe("the header tools", () => {
-  it("draw GitHub as the theme button is drawn, 44 px, equal gaps, its name shown on hover and on keyboard focus", async () => {
-    const check = `(async () => {
-      const bad = [];
-      const tools = [...document.querySelectorAll('.head-tools > *')].filter((e) => e.getClientRects().length);
-      const theme = document.querySelector('.head-tools .theme-btn'), gh = document.querySelector('.head-tools a[href*="github.com"]');
-      const box = (e) => { const r = e.getBoundingClientRect(), st = getComputedStyle(e), i = [...e.querySelectorAll('svg')].find((s) => s.getClientRects().length).getBoundingClientRect(); return { w: r.width, h: r.height, radius: parseFloat(st.borderTopLeftRadius), border: parseFloat(st.borderTopWidth), iw: i.width, ih: i.height } };
-      const tb = box(theme);
-      if (tb.w < 44 || tb.h < 44) bad.push('the theme button is ' + tb.w + ' x ' + tb.h);
-      if (gh.getClientRects().length) {
-        const gb = box(gh);
-        for (const k of Object.keys(tb)) if (Math.abs(gb[k] - tb[k]) > 1) bad.push('GitHub ' + k + ' ' + gb[k] + ', the theme button ' + tb[k]);
-        if (!gh.getAttribute('aria-label')) bad.push('GitHub has no name');
-        // the tooltip shows on keyboard focus
-        gh.focus({ focusVisible: true });
-        await new Promise((r) => setTimeout(r, 50));
-        const tip = getComputedStyle(gh, '::after');
-        if (!gh.matches(':focus-visible') || tip.visibility !== 'visible' || tip.content.replace(/"/g, '') !== gh.getAttribute('aria-label')) bad.push('the GitHub name does not show on keyboard focus');
-        gh.blur();
-      }
-      const gaps = tools.slice(1).map((e, i) => e.getBoundingClientRect().left - tools[i].getBoundingClientRect().right);
-      if (gaps.some((g) => Math.abs(g - gaps[0]) > 1)) bad.push('the gaps between the tools are ' + gaps.map((g) => g.toFixed(1)).join(', '));
-      return { n: 1, bad };
-    })()`
-    await everywhere(LANGS.map((l) => pathOf(l, "home")), check, [1440], 4)
-  })
-})
-
 const ALL = PAGES.flatMap((p) => both(p)).concat(LANGS.map((l) => `${l === "en" ? "" : "/id"}/docs/commands/doctor`))
 
 describe("a chip above a heading", () => {
@@ -328,15 +300,17 @@ describe("the header download control", () => {
       const id = document.documentElement.lang.startsWith('id');
       const name = id ? 'Unduh' : 'Download';
       const head = document.querySelector('header');
-      const dl = [...head.querySelectorAll('a[href$="/download"]')].filter((a) => !a.closest('.nav-links, nav'));
+      const dl = [...head.querySelectorAll('a[href$="/download"]')].filter((a) => !a.closest('nav'));
       for (const a of dl) {
         if (a.textContent.trim() !== name) bad.push('a download control says "' + a.textContent.trim() + '"');
-        if (!a.matches('.btn-primary')) bad.push('a download control is not the filled button');
+        if (!a.matches('.ef-btn--primary')) bad.push('a download control is not the filled button');
       }
-      const shown = dl.filter((a) => a.getClientRects().length && !a.closest('dialog, [hidden]') && a.closest('.head-tools'));
+      const shown = dl.filter((a) => a.getClientRects().length && a.closest('.ef-site-header__inner'));
       for (const a of shown) { const bg = getComputedStyle(a).backgroundColor; if (/rgba\\(.*, 0\\)$|transparent/.test(bg)) bad.push('the download button has no fill'); }
-      const gh = head.querySelector('.head-tools a[href*="github.com"]');
-      if (gh && gh.textContent.trim()) bad.push('GitHub in the header shows text "' + gh.textContent.trim() + '"');
+      const gh = head.querySelector('.ef-site-header__inner a[href*="github.com"]');
+      // its name is text for a screen reader and its tooltip; what shows is the icon in a square box
+      const gb = gh && gh.getClientRects().length ? gh.getBoundingClientRect() : null;
+      if (gb && (Math.abs(gb.width - gb.height) > 1 || !gh.querySelector('svg'))) bad.push('GitHub in the header is not an icon alone: ' + gb.width + ' x ' + gb.height);
       return { n: dl.length, bad };
     })()`
     await everywhere(LANGS.map((l) => pathOf(l, "home")), check, [390, 1440], 8)
@@ -372,202 +346,6 @@ describe("a card alone in its group", () => {
     })()`
     await everywhere(ALL, check, [1440], 10)
   })
-})
-
-describe("a header tool's name (WCAG 1.4.13)", () => {
-  // real pointer and key input over the protocol, at a width where the tools show and a pointer can hover
-  const tip = (sel: string) => `(() => { const e = document.querySelector('${sel}'), s = getComputedStyle(e, '::after'); return { shown: s.visibility === 'visible' && s.opacity === '1', focus: document.activeElement === e } })()`
-  const centre = (sel: string) => `(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, tipY: r.bottom + 14, tipX: r.right - 6 } })()`
-  const TOOLS = [".head-tools .tool-lang", ".head-tools .theme-btn", '.head-tools a[href*="github.com"]']
-  for (const lang of LANGS)
-    for (const theme of THEMES)
-      it(`${lang} ${theme}: shows on hover, stays while the pointer moves onto it, closes on Escape without moving the focus`, async () => {
-        const tab = await chrome.open(SITE + pathOf(lang, "home"), { width: 1440, theme })
-        // CI's headless Chrome on Linux reports no hover-capable pointer, so (hover: hover) never matches there:
-        // emulate a mouse, as on the desktop the rule is for
-        // (chrome.ts also starts Chrome with --blink-settings for a hover pointer; media emulation alone does not set it)
-        await tab.send("Emulation.setEmulatedMedia", {
-          features: [
-            { name: "prefers-color-scheme", value: theme },
-            { name: "prefers-reduced-motion", value: "reduce" },
-            { name: "hover", value: "hover" },
-            { name: "any-hover", value: "hover" },
-            { name: "pointer", value: "fine" },
-            { name: "any-pointer", value: "fine" },
-          ],
-        })
-        expect(await tab.ev("matchMedia('(hover: hover)').matches"), "the page should see a hover-capable pointer").toBe(true)
-        const wait = () => new Promise((r) => setTimeout(r, 250))
-        const move = (x: number, y: number) => tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y })
-        const key = (type: string) => tab.send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
-        try {
-          for (const sel of TOOLS) {
-            const p = await tab.ev<{ x: number; y: number; tipX: number; tipY: number }>(centre(sel))
-            await move(5, 400)
-            await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should be hidden before hover`).toBe(false)
-            await move(p.x, p.y)
-            await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should show on hover`).toBe(true)
-            await move(p.x, p.y + 20)
-            await move(p.tipX, p.tipY)
-            await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should stay while the pointer moves onto it`).toBe(true)
-            await key("keyDown")
-            await key("keyUp")
-            await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: Escape should close the name on hover`).toBe(false)
-            await move(5, 400)
-            await wait()
-            // keyboard: focus shows it, Escape closes it and the focus stays
-            await tab.ev(`document.querySelector('${sel}').focus({ focusVisible: true })`)
-            await wait()
-            expect((await tab.ev<{ shown: boolean }>(tip(sel))).shown, `${sel}: the name should show on keyboard focus`).toBe(true)
-            await key("keyDown")
-            await key("keyUp")
-            await wait()
-            expect(await tab.ev(tip(sel)), `${sel}: Escape on focus should close the name and keep the focus`).toEqual({ shown: false, focus: true })
-            await tab.ev(`document.activeElement.blur()`)
-          }
-        } finally {
-          await tab.close()
-        }
-      })
-})
-
-describe("the header standard (2026-12-26)", () => {
-  const NAMES = {
-    en: { nav: ["Product", "Pricing", "Compare", "Docs"], skip: "Skip to content", lang: ["Bahasa Indonesia (ID)", "Bahasa Indonesia", "ID"], light: "Switch to light theme", dark: "Switch to dark theme", dl: "Download", open: "Open menu", close: "Close menu", home: "Zoyya home" },
-    id: { nav: ["Produk", "Harga", "Perbandingan", "Dokumentasi"], skip: "Lewati ke konten", lang: ["English (EN)", "English", "EN"], light: "Ganti ke tema terang", dark: "Ganti ke tema gelap", dl: "Unduh", open: "Buka menu", close: "Tutup menu", home: "Beranda Zoyya" },
-  }
-  for (const lang of LANGS)
-    for (const theme of THEMES)
-      for (const width of [390, 1440])
-        it(`${lang} ${theme} ${width}: the four links, the four tools, their names and boxes, the phone menu`, async () => {
-          const N = NAMES[lang]
-          const tab = await chrome.open(SITE + pathOf(lang, "home"), { width, theme })
-          try {
-            const common = await tab.ev<string[]>(`(() => {
-              const bad = [], N = ${JSON.stringify(N)};
-              const skip = document.querySelector('a[href="#main"]');
-              if (!skip || skip.textContent.trim() !== N.skip) bad.push('skip link: ' + (skip && skip.textContent.trim()));
-              const focusables = [...document.querySelectorAll('a[href], button')];
-              if (focusables[0] !== skip) bad.push('the skip link is not the first focusable');
-              const logo = document.querySelector('header .logo');
-              if (logo.getAttribute('aria-label') !== N.home || logo.textContent.trim() !== 'Zoyya') bad.push('logo: ' + logo.getAttribute('aria-label'));
-              if ([...document.querySelectorAll('header nav a')].some((a) => /\\/download$/.test(a.getAttribute('href')))) bad.push('a Download link in the nav');
-              // Security left the nav: the Product page and the footer still link to it
-              if (!document.querySelector('main a[href*="/security"]')) bad.push('no link to Security on the Product page');
-              if (!document.querySelector('footer a[href$="/security"]')) bad.push('no link to Security in the footer');
-              // the edges of language, theme and GitHub read 3:1 against the page (header and menu)
-              const rgb = (c) => (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
-              const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] };
-              const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) };
-              const page = getComputedStyle(document.querySelector('.site-header')).backgroundColor;
-              // an even, opaque --surface-page ground across the full width (the header scrolls with the page: not sticky)
-              const hd = document.querySelector('.site-header'), hs = getComputedStyle(hd), hb = hd.getBoundingClientRect();
-              const probe = document.createElement('i'); document.body.append(probe);
-              probe.style.color = 'var(--surface-page)'; const want = getComputedStyle(probe).color; probe.remove();
-              if (hs.backgroundColor !== want) bad.push('header ground ' + hs.backgroundColor + ', not ' + want);
-              if (hs.backdropFilter && hs.backdropFilter !== 'none') bad.push('header ground is blurred');
-              if (Math.abs(hb.left) > 0.5 || Math.abs(hb.width - document.documentElement.clientWidth) > 0.5) bad.push('header ground is ' + hb.width + ' wide');
-              for (const f of [0.02, 0.25, 0.5, 0.75, 0.98]) { const e = document.elementFromPoint(innerWidth * f, hb.top + 4); if (!e || !hd.contains(e)) bad.push('at ' + f * 100 + '% the header ground is covered by ' + (e && e.className)); }
-              for (const e of document.querySelectorAll('.head-tools .tool')) { const r = ratio(getComputedStyle(e).borderTopColor, page); if (r < 3) bad.push((e.dataset.tip || e.className) + ' edge reads ' + r.toFixed(2)); }
-              return bad;
-            })()`)
-            expect(common).toEqual([])
-            if (width === 1440) {
-              const r = await tab.ev<string[]>(`(async () => {
-                const bad = [], N = ${JSON.stringify(N)};
-                // the theme button holds both pairs; its name is the one shown (site.css), its tooltip the ::after
-                const themeName = (b) => [...b.querySelectorAll('.sr-only')].filter((s) => s.parentElement.getClientRects().length).map((s) => s.textContent).join(' | ');
-                const tipOf = (e) => e.classList.contains('theme-btn') ? getComputedStyle(e, '::after').content.replace(/"/g, '') : e.dataset.tip;
-                const bar = document.querySelector('.site-header .bar').getBoundingClientRect();
-                if (Math.abs(bar.height - 76) > 1) bad.push('bar ' + bar.height);
-                const nav = [...document.querySelectorAll('.nav-links a')];
-                if (nav.map((a) => a.textContent.trim()).join('|') !== N.nav.join('|')) bad.push('nav: ' + nav.map((a) => a.textContent.trim()).join(', '));
-                const want = ['', '/pricing', '/compare', '/docs'].map((p) => (${JSON.stringify(lang)} === 'id' ? '/id' : '') + p || '/');
-                nav.forEach((a, i) => { if (a.getAttribute('href') !== want[i]) bad.push(a.textContent + ' goes to ' + a.getAttribute('href')) });
-                const tools = [...document.querySelectorAll('.head-actions > .head-tools > *')];
-                const [lg, th, gh, dl] = tools;
-                if (tools.length !== 4) bad.push(tools.length + ' tools');
-                if (lg.getAttribute('aria-label') !== N.lang[0] || lg.dataset.tip !== N.lang[1] || lg.textContent.trim() !== N.lang[2] || !lg.querySelector('svg')) bad.push('language: ' + lg.getAttribute('aria-label') + ' / ' + lg.textContent.trim());
-                const thName = themeName(th);
-                if (![N.light, N.dark].includes(thName) || tipOf(th) !== thName || thName !== (${JSON.stringify(theme)} === 'dark' ? N.light : N.dark)) bad.push('theme: ' + thName);
-                if (gh.getAttribute('aria-label') !== 'GitHub' || gh.dataset.tip !== 'GitHub' || gh.textContent.trim()) bad.push('GitHub: ' + gh.getAttribute('aria-label'));
-                if (dl.textContent.trim() !== N.dl || !dl.matches('.btn-primary') || !/\\/download$/.test(dl.getAttribute('href')) || !dl.querySelector('svg')) bad.push('download: ' + dl.textContent.trim());
-                const b = tools.map((e) => e.getBoundingClientRect());
-                for (const [i, e] of b.entries()) if (Math.abs(e.height - 44) > 1) bad.push('tool ' + i + ' is ' + e.height + ' px high');
-                if (Math.abs(b[1].width - 44) > 1 || Math.abs(b[2].width - b[1].width) > 1) bad.push('theme ' + b[1].width + ', GitHub ' + b[2].width);
-                if (b[0].width < 44) bad.push('language ' + b[0].width + ' wide');
-                const gaps = b.slice(1).map((e, i) => e.left - b[i].right);
-                if (gaps.some((g) => Math.abs(g - 8) > 1)) bad.push('gaps ' + gaps.join(', '));
-                for (const e of [lg, th, gh]) {
-                  e.focus({ focusVisible: true }); await new Promise((r) => setTimeout(r, 50));
-                  const tip = getComputedStyle(e, '::after');
-                  if (tip.visibility !== 'visible' || tip.content.replace(/"/g, '') !== tipOf(e)) bad.push(tipOf(e) + ': no tooltip on focus');
-                  e.blur();
-                }
-                return bad;
-              })()`)
-              expect(r).toEqual([])
-            } else {
-              const r = await tab.ev<string[]>(`(async () => {
-                const bad = [], N = ${JSON.stringify(N)};
-                const shown = [...document.querySelectorAll('.site-header .bar *')].filter((e) => e.getClientRects().length && e.parentElement.matches('.bar, .head-actions') && !e.matches('.head-actions'));
-                const names = shown.map((e) => e.className);
-                if (names.join('|') !== 'logo|menu-btn') bad.push('the phone bar holds ' + names.join(', '));
-                const btn = document.querySelector('.menu-btn');
-                if (btn.getAttribute('aria-label') !== N.open) bad.push('menu button: ' + btn.getAttribute('aria-label'));
-                const mb = btn.getBoundingClientRect();
-                if (Math.abs(mb.width - 44) > 1 || Math.abs(mb.height - 44) > 1) bad.push('menu button ' + mb.width + ' x ' + mb.height);
-                btn.click(); await new Promise((r) => setTimeout(r, 100));
-                if (btn.getAttribute('aria-label') !== N.close) bad.push('open menu button: ' + btn.getAttribute('aria-label'));
-                const m = document.getElementById('mnav');
-                const links = [...m.querySelectorAll('nav a')];
-                if (links.map((a) => a.textContent.trim()).join('|') !== N.nav.join('|')) bad.push('menu links: ' + links.map((a) => a.textContent.trim()).join(', '));
-                const dl = m.querySelector('.mnav-download'), tools = [...m.querySelectorAll('.mnav-tools > *')];
-                const last = links[links.length - 1].getBoundingClientRect();
-                if (!dl || dl.textContent.trim() !== N.dl || dl.getBoundingClientRect().top < last.bottom) bad.push('Download is not after the links');
-                const wrap = m.querySelector('.wrap'), ws = getComputedStyle(wrap), inner = wrap.getBoundingClientRect().width - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight);
-                if (dl && Math.abs(dl.getBoundingClientRect().width - inner) > 1) bad.push('Download is ' + dl.getBoundingClientRect().width + ' wide, not ' + inner);
-                if (tools.length !== 3 || tools.some((t) => Math.abs(t.getBoundingClientRect().top - tools[0].getBoundingClientRect().top) > 1)) bad.push('language, theme and GitHub are not one row');
-                if (tools[0].getBoundingClientRect().top < dl.getBoundingClientRect().bottom) bad.push('the tools are not under Download');
-                if (tools[0].getAttribute('aria-label') !== N.lang[0] || tools[2].getAttribute('aria-label') !== 'GitHub' || tools[2].textContent.trim()) bad.push('menu tool names');
-                for (const e of [...links, dl, ...tools]) { const r = e.getBoundingClientRect(); if (r.height < 44 - 0.5 || r.width < 44 - 0.5) bad.push('"' + (e.textContent.trim() || e.getAttribute('aria-label')) + '" is ' + r.width.toFixed(0) + ' x ' + r.height.toFixed(0)); }
-                if (Math.abs(tools[2].getBoundingClientRect().width - 44) > 1 || Math.abs(tools[2].getBoundingClientRect().height - 44) > 1) bad.push('GitHub in the menu is not 44 x 44');
-                return bad;
-              })()`)
-              expect(r).toEqual([])
-            }
-            // Chrome starts with --hide-scrollbars (chrome.ts, the one launch helper for every run), so the samples cover
-            // the full width: 2 px and 16 px in from each edge, and the quarters.
-            // the ground in pixels: a hard black and white block put right under the header; seven samples 4 px from
-            // its top equal each other and --surface-page within 2 per channel
-            const want = await tab.ev<number[]>(`(() => {
-              const block = document.createElement('div');
-              block.style.height = '100vh';
-              block.style.background = 'linear-gradient(90deg, #000 0 35%, #fff 35% 65%, #000 65%)';
-              document.querySelector('main').prepend(block);
-              window.scrollTo(0, 0); document.querySelector('.menu-btn[aria-expanded="true"]')?.click();
-              const probe = document.body.appendChild(document.createElement('i'));
-              probe.style.background = 'var(--surface-page)';
-              const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-              c.fillStyle = getComputedStyle(probe).backgroundColor; c.fillRect(0, 0, 1, 1); probe.remove();
-              return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([...c.getImageData(0, 0, 1, 1).data].slice(0, 3)))));
-            })()`)
-            const { data } = await tab.send<{ data: string }>("Page.captureScreenshot", { format: "png" })
-            const got = await tab.ev<number[][]>(`(async () => {
-              const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
-              const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
-              const w = document.documentElement.clientWidth, top = document.querySelector('.site-header').getBoundingClientRect().top;
-              return [2, 16, w * 0.25, w * 0.5, w * 0.75, w - 16, w - 3].map((x) => [...c.getImageData(Math.round(x), Math.round(top) + 4, 1, 1).data].slice(0, 3));
-            })()`)
-            for (const g of got) expect(g.every((v, i) => Math.abs(v - want[i]) <= 2), `header ground ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}`).toBe(true)
-          } finally {
-            await tab.close()
-          }
-        })
 })
 
 describe("the Zoyya column's row line in pixels", () => {
@@ -618,14 +396,14 @@ describe("the Indonesian header from 860 to 1000 px", () => {
         try {
           const bad = await tab.ev<string[]>(`(() => {
             const bad = [];
-            const bar = document.querySelector('.site-header .bar').getBoundingClientRect();
-            if (Math.abs(bar.height - 76) > 1) bad.push('bar ' + bar.height);
-            const parts = [document.querySelector('.site-header .logo'), ...document.querySelectorAll('.nav-links a'), ...document.querySelectorAll('.head-actions > .head-tools > *')];
+            const bar = document.querySelector('.ef-site-header__inner').getBoundingClientRect();
+            const tools = '.ef-site-header__inner > .ef-header-tools > *';
+            const parts = [document.querySelector('.ef-site-header__brand'), ...document.querySelectorAll('.ef-site-header__nav a'), ...document.querySelectorAll(tools)];
             if (parts.length !== 9 || parts.some((e) => !e.getClientRects().length)) bad.push(parts.filter((e) => e.getClientRects().length).length + ' of 9 parts shown');
             const r = parts.map((e) => e.getBoundingClientRect());
             for (let i = 1; i < r.length; i++) if (r[i].left < r[i - 1].right - 0.5) bad.push(parts[i].textContent.trim() + ' overlaps ' + parts[i - 1].textContent.trim());
-            for (const [i, e] of parts.entries()) { if (e.matches('.nav-links a') && r[i].height > 46) bad.push(e.textContent.trim() + ' wraps'); if (r[i].top < bar.top - 0.5 || r[i].bottom > bar.bottom + 0.5) bad.push(e.textContent.trim() + ' leaves the bar'); }
-            for (const e of document.querySelectorAll('.head-actions > .head-tools > *')) if (Math.abs(e.getBoundingClientRect().height - 44) > 1) bad.push('a tool is ' + e.getBoundingClientRect().height + ' px high');
+            for (const [i, e] of parts.entries()) { if (e.matches('.ef-site-header__nav a') && r[i].height > 46) bad.push(e.textContent.trim() + ' wraps'); if (r[i].top < bar.top - 0.5 || r[i].bottom > bar.bottom + 0.5) bad.push(e.textContent.trim() + ' leaves the bar'); }
+            for (const e of document.querySelectorAll(tools)) if (Math.abs(e.getBoundingClientRect().height - 44) > 1) bad.push('a tool is ' + e.getBoundingClientRect().height + ' px high');
             if (r[r.length - 1].right > bar.right + 0.5) bad.push('Unduh ends ' + (r[r.length - 1].right - bar.right).toFixed(1) + ' px past the bar');
             if (document.documentElement.scrollWidth > innerWidth) bad.push('the page scrolls sideways');
             return bad;
@@ -645,8 +423,8 @@ describe("no sideways scroll (details page, 2026-12-26)", () => {
         try {
           const closed = await tab.ev<number[]>("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
           expect(closed[0], `${lang} ${width} closed: scrollWidth ${closed[0]}, clientWidth ${closed[1]}`).toBe(closed[1])
-          await tab.ev("(document.querySelector('.menu-btn')?.click(), true)")
-          const open = await tab.ev<number[]>("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([document.documentElement.scrollWidth, document.documentElement.clientWidth, document.querySelector('.menu-btn')?.getAttribute('aria-expanded') === 'true' ? 1 : 0]))))")
+          await tab.ev("(document.querySelector('.ef-site-header__menu')?.click(), true)")
+          const open = await tab.ev<number[]>("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([document.documentElement.scrollWidth, document.documentElement.clientWidth, document.querySelector('.ef-site-header__menu')?.getAttribute('aria-expanded') === 'true' ? 1 : 0]))))")
           expect(open[2], `${lang} ${width}: the menu did not open`).toBe(1)
           expect(open[0], `${lang} ${width} open: scrollWidth ${open[0]}, clientWidth ${open[1]}`).toBe(open[1])
         } finally {

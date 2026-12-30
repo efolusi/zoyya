@@ -81,7 +81,7 @@
   "search text": "teks yang dicari",
   "only this program or host": "hanya program atau host ini",
   "stream new lines until Ctrl-C": "tampilkan baris baru terus sampai Ctrl-C",
-  "zoyya, lsrules or lulu": "zoyya, lsrules, atau lulu",
+  "zoyya, or a format of rules exported from other firewalls": "zoyya, atau format aturan yang diekspor dari firewall lain",
   "the grouping of a read, or the rule group of a rule": "pengelompokan hasil baca, atau grup aturan dari sebuah aturan",
   "leave out Zoyya's own connections": "lewati sambungan milik Zoyya sendiri",
   "a host name, a domain or a pattern": "nama host, domain, atau pola",

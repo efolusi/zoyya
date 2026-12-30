@@ -4,7 +4,7 @@ The website of Zoyya, the open-source per-program firewall from the command line
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `zoyya` (`wrangler.jsonc`) on `zoyya.efolusi.com`.
 
 Six pages, in English at the root and in Indonesian under `/id`: the product (`/`), pricing, the comparison with
-Little Snitch and LuLu, security, the docs and the download page (`/pricing`, `/id/pricing` and so on). They are built
+other firewalls, security, the docs and the download page (`/pricing`, `/id/pricing` and so on). They are built
 from the approved design of 2026-12-22, on Meridian (pinned exactly in `package.json`).
 
 The site shows Zoyya as the product it will ship. What the command line does today is shown as working; every part that
@@ -14,9 +14,16 @@ checked against the command line itself (see below).
 Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on every page and every page
 is prerendered at build time. The one route that is not is `/healthz` (see below).
 
+The language rule of every Efolusi site (Meridian's `@efolusi/meridian/lang`) runs in `worker.ts`, in front of the
+pages (`lib/lang-route.ts`). `/` picks the language in this order: the stored choice (cookie `lang`), the browser
+language, the country, then English; Indonesian is a `307` to `/id` with `Cache-Control: private, no-store`.
+`/en/<page>` is a `308` to `/<page>` that stores `lang=en`, and the language switch to English links there. Reading
+a page in a language the cookie does not name stores that language. The theme choice is kept by Meridian's theme
+button (localStorage `efolusi-theme` and the cookie `efolusi_theme`).
+
 - `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
-- `components/site/`: the pages (`pages/`), the header and footer (`chrome.tsx`), the controls that need a script
-  (`controls.tsx`: copy, theme, phone menu, replay of the flow, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
+- `components/site/`: the pages (`pages/`), the header (Meridian's `SiteHeader`, its tools as data) and the footer
+  (`chrome.tsx`), the controls that need a script (`controls.tsx`: copy, replay of the flow, the moments), the pictures (`art.tsx`, `art-data.ts`) and the
   one stylesheet (`site.css`).
 - `components/site/art-data.ts`: the isometric pictures, drawn by `tools/art.mjs`, which also writes `art.css` (each
   picture's frame and the place of its labels) and `test/art-scenes.json` (what each picture drew, for the tests).
@@ -27,7 +34,7 @@ is prerendered at build time. The one route that is not is `/healthz` (see below
   named on the pages (`icons-credits.json` names their source and licence; each mark is its owner's trademark).
 - `lib/addresses.ts`: every address the site shows. No other file spells a host out; `test/addresses.test.ts` keeps each link on a host that answers.
 - `lib/site/`: the languages and paths (`i18n.ts`), the titles, descriptions and social card (`meta.ts`).
-- `lib/cache.ts` and `worker.ts`: the cache rule of a page (see Deploy).
+- `lib/cache.ts`, `lib/lang-route.ts` and `worker.ts`: the cache rule of a page (see Deploy) and the language rule.
 - `next.config.ts`: the security headers, with the one Content-Security-Policy and the reasons for each directive.
 
 ## The site and the command line
@@ -134,7 +141,9 @@ serve the old page once more after a deploy. `worker.ts` wraps OpenNext's Worker
 its own rule, and those under `/_next/static` change their names with their content.
 
 After the deploy, `tools/check-deploy.mjs` waits until `/healthz` names the tag's commit, then reads `/`, `/id`,
-`/pricing` and `/docs` until each is the page of that commit, and checks that each has that rule. It tries each
+`/pricing` and `/docs` until each is the page of that commit, and checks that each has that rule. Each read carries
+the page's own language as the cookie `lang`, so the root answers its English page wherever the check runs and no
+page has a choice to store. It tries each
 address 30 times, 5 s apart; an error answer or a failed request is tried again within that wait. A new deployment
 takes up to a few seconds to reach every Cloudflare location, and until then a request may still be answered by the
 version before ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)), so

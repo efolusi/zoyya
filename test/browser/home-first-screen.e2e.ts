@@ -83,14 +83,14 @@ describe("the header", () => {
             const tab = await chrome.open(SITE + pathOf(lang, page), { width, theme })
             try {
               const r = await tab.ev<{ gap: number | null; touch: string[] }>(`(() => {
-                const bar = document.querySelector('.site-header .bar');
-                const parts = [...bar.querySelectorAll('.logo, .nav-links a, .head-actions > *')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0);
+                const bar = document.querySelector('.ef-site-header__inner');
+                const parts = [...bar.querySelectorAll('.ef-site-header__brand, .ef-site-header__link, .ef-site-header__inner > .ef-header-tools > *')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0);
                 const rs = parts.map((e) => e.getBoundingClientRect());
                 const touch = [];
                 rs.forEach((a, i) => rs.forEach((b, j) => { if (j > i && a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom && b.top < a.bottom) touch.push((parts[i].textContent || parts[i].className).trim() + ' / ' + (parts[j].textContent || parts[j].className).trim()) }));
-                const nav = bar.querySelector('.nav-links');
+                const nav = bar.querySelector('.ef-site-header__nav');
                 const shown = nav && getComputedStyle(nav).display !== 'none';
-                return { gap: shown ? Math.round(nav.getBoundingClientRect().left - bar.querySelector('.logo').getBoundingClientRect().right) : null, touch };
+                return { gap: shown ? Math.round(nav.getBoundingClientRect().left - bar.querySelector('.ef-site-header__brand').getBoundingClientRect().right) : null, touch };
               })()`)
               const where = `${pathOf(lang, page)} ${width}px ${theme}`
               expect(r.touch, where).toEqual([])

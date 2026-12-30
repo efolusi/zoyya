@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { generate, serialise } from "../tools/docs-gen.mjs"
+import { FORMAT_TEXT, generate, serialise } from "../tools/docs-gen.mjs"
 import CATALOGUE from "../lib/docs/catalogue.json"
 import WORDS from "../lib/docs/words.id.json"
 import { CommandPage, CommandsIndexPage, ErrorsPage, GuidePage } from "../components/site/docs/pages"
@@ -15,7 +15,8 @@ import { COMMAND_PAGES, DOC_PAGES, DOC_PATHS, GUIDE_PAGES, REF, docPath, restOf,
 import { docPageJsonLd, pageJsonLd } from "../lib/seo/json-ld"
 import { llmsTxt } from "../lib/seo/llms"
 import { LANGS, type Lang } from "../lib/site/i18n"
-import { attrs, decode, elementsWith, textOf } from "./site"
+import { PAGE_META } from "../lib/site/meta"
+import { attrs, decode, elementsWith, SITE, textOf } from "./site"
 
 /**
  * The pages below /docs against the catalogue of the command line (lib/docs/catalogue.json, the output of
@@ -201,7 +202,9 @@ describe("the docs pages", () => {
     const known = new Set([...DOC_PATHS, "/", "/id", "/docs", "/id/docs", "/pricing", "/id/pricing", "/compare", "/id/compare", "/security", "/id/security", "/download", "/id/download"])
     for (const { path, html } of ALL)
       for (const href of attrs(html, "href").filter((h) => h.startsWith("/") && !/\.[a-z]+$/.test(h.split("#")[0]))) {
-        const [route, hash] = href.split("#")
+        const [address, hash] = href.split("#")
+        // the switch to English goes through /en/<page>, the Worker's 308 to /<page> (lib/lang-route.ts)
+        const route = address === "/en" ? "/" : address.startsWith("/en/") ? address.slice(3) : address
         expect(known.has(route), `${path} links to ${href}`).toBe(true)
         if (hash && DOC_PATHS.includes(route)) {
           const target = ALL.find((p) => p.path === route)!.html
@@ -309,5 +312,24 @@ describe("the claims of the guides and the error help", () => {
     }
     for (const help of Object.values(ERROR_HELP)) texts.push(help.en.means, help.en.fix)
     expect([...new Set(texts.filter((t) => CLAIM.test(t)))].filter((t) => !READ.includes(t))).toEqual([])
+  })
+})
+
+describe("other firewall products are named on the compare page only", () => {
+  const NAMES = /little ?snitch|littlesnitch|lulu|objective-see/i
+
+  it("still finds the import --format flag in the catalogue, so its text is replaced", () => {
+    const reference = readFileSync(new URL("../lib/docs/reference.json", import.meta.url), "utf8")
+    expect(reference).toContain(FORMAT_TEXT)
+  })
+
+  it("names none of them in the text of any page but compare, its meta, the reference or the Indonesian words", () => {
+    const hits: string[] = []
+    for (const p of SITE) if (p.page !== "compare" && NAMES.test(p.html)) hits.push(p.path)
+    for (const p of ALL) if (NAMES.test(p.html)) hits.push(p.path)
+    for (const [page, meta] of Object.entries(PAGE_META)) if (page !== "compare" && NAMES.test(JSON.stringify(meta))) hits.push(`meta ${page}`)
+    if (NAMES.test(readFileSync(new URL("../lib/docs/reference.json", import.meta.url), "utf8"))) hits.push("lib/docs/reference.json")
+    if (NAMES.test(JSON.stringify(WORDS))) hits.push("lib/docs/words.id.json")
+    expect(hits).toEqual([])
   })
 })
