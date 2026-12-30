@@ -123,16 +123,17 @@ describe("the stored choice", () => {
 describe("a page that is not there", () => {
   // Seen 2026-12-29: /id/does-not-exist-xyz answered the one 404 of both languages, English first, lang="en".
   const html = (body: string, status: number) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8" } })
-  const site = (pages: Record<string, Response>) => {
+  // Each fetch answers a new Response: a body can be read once.
+  const site = (pages: Record<string, () => Response>) => {
     const asked: string[] = []
     const fetchPage = async (request: Request) => {
       const path = new URL(request.url).pathname
       asked.push(path)
-      return pages[path] ?? html("none", 404)
+      return pages[path]?.() ?? html("none", 404)
     }
     return { asked, fetchPage }
   }
-  const missing = { "/en/missing": html('<html lang="en">This page is not here</html>', 404), "/id/missing": html('<html lang="id">Halaman ini tidak ada</html>', 404) }
+  const missing = { "/en/missing": () => html('<html lang="en">This page is not here</html>', 404), "/id/missing": () => html('<html lang="id">Halaman ini tidak ada</html>', 404) }
 
   it("answers a path under /id with the Indonesian 404, and one under /en with the English one, still as a 404", async () => {
     for (const [path, lang, words] of [

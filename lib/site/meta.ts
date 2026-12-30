@@ -13,7 +13,7 @@ export const PAGE_META: Record<Page, Record<Lang, { title: string; description: 
     id: {
       title: "Zoyya: firewall per program untuk Anda dan agen AI Anda",
       description:
-        "Lihat program mana yang berbicara dengan host mana, lalu izinkan atau tolak lewat aturan Anda. Sumber terbuka, dari command line, untuk komputer Anda sendiri dan agen yang Anda jalankan di dalamnya.",
+        "Lihat program mana yang menghubungi host mana, lalu izinkan atau tolak lewat aturan Anda. Sumber terbuka, dari command line, untuk komputer Anda dan agen di sana.",
     },
   },
   pricing: {

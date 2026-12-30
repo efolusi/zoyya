@@ -368,6 +368,6 @@ describe("the newcomer walk of 2026-12-29", () => {
       const { en, id } = PAGE_META[name]
       expect(/\bagen\b/.test(id.description), name).toBe(/\bagents?\b/.test(en.description))
     }
-    expect(PAGE_META.home.id.description).toContain("dan agen yang Anda jalankan di dalamnya")
+    expect(PAGE_META.home.id.description).toContain("untuk komputer Anda dan agen di sana")
   })
 })

@@ -62,8 +62,8 @@ export const GUIDES: Guide[] = [
         ],
         ["systemd, which runs zoyyad.", "systemd, yang menjalankan zoyyad."],
         [
-          "polkit 125 or newer, for an admin's password before a change that loosens. Without it, or with an older one, Zoyya asks for a typed code instead.",
-          "polkit 125 atau yang lebih baru, untuk kata sandi admin sebelum perubahan yang melonggarkan. Tanpa polkit, atau dengan versi yang lebih lama, Zoyya meminta kode yang diketik.",
+          "polkit 125 or newer, for an admin's password before a change that loosens; after an install from the archive, polkit 126 or newer, the first to read the action the archive puts in /usr/local/share/polkit-1/actions. Without it, or with an older one, Zoyya asks for a typed code instead.",
+          "polkit 125 atau yang lebih baru, untuk kata sandi admin sebelum perubahan yang melonggarkan; setelah pemasangan dari arsip, polkit 126 atau yang lebih baru, versi pertama yang membaca aksi yang ditaruh arsip di /usr/local/share/polkit-1/actions. Tanpa polkit, atau dengan versi yang lebih lama, Zoyya meminta kode yang diketik.",
         ],
       ),
       p("Check them before you install:", "Periksa semuanya sebelum memasang:"),
