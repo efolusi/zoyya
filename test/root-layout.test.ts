@@ -45,7 +45,8 @@ describe("the root layouts", () => {
   it("write the 404 as a whole English document with the same skip link", () => {
     const markup = renderToStaticMarkup(createElement(GlobalNotFound))
     expect(markup).toMatch(/^<html lang="en"[ >]/)
-    expect(markup).toContain(`<a href="#main" class="ef-skip">${SKIP_LABEL.en}</a>`)
+    // ef-skip is one of the classes Meridian gives the link.
+    expect(markup).toMatch(new RegExp(`<a href="#main" class="ef-skip[^"]*">${SKIP_LABEL.en}</a>`))
     expect(markup.indexOf("ef-skip")).toBeLessThan(markup.indexOf('<main id="main"'))
   })
 
