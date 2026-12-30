@@ -16,7 +16,7 @@ describe("the zoyya mark", () => {
       expect(svg).toContain(`fill="${MARK_COLOURS[theme]}"`)
       expect(/ d="([^"]+)"/.exec(svg)?.[1]).toBe(MARK_PATH)
     }
-    expect(MARK_COLOURS).toEqual({ light: "#545A2A", dark: "#C3C88A" })
+    expect(MARK_COLOURS).toEqual({ light: "#3C4110", dark: "#C3C88A" })
     expect(MARK_VIEWBOX).toBe("0 0 64 64")
   })
 

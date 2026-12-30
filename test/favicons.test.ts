@@ -28,19 +28,19 @@ describe("the favicon set", () => {
 
   it("has one SVG icon that switches to the dark box on a dark device", () => {
     const svg = bytes("icon.svg").toString()
-    expect(svg).toContain('fill="#545A2A"')
+    expect(svg).toContain('fill="#3C4110"')
     expect(svg).toContain("@media (prefers-color-scheme:dark){.box{fill:#C3C88A}}")
   })
 
   it("names the icons in the head, with the release of the logo files", () => {
-    expect(ICON_VERSION).toBe("2026-12-24")
+    expect(ICON_VERSION).toBe("2026-12-30")
     const meta = siteMetadata("en")
     expect(meta.icons).toEqual({
       icon: [
-        { url: "/favicon.ico?v=2026-12-24", sizes: "32x32" },
-        { url: "/icon.svg?v=2026-12-24", type: "image/svg+xml" },
+        { url: "/favicon.ico?v=2026-12-30", sizes: "32x32" },
+        { url: "/icon.svg?v=2026-12-30", type: "image/svg+xml" },
       ],
-      apple: "/apple-touch-icon.png?v=2026-12-24",
+      apple: "/apple-touch-icon.png?v=2026-12-30",
     })
     expect(meta.manifest).toBe("/manifest.webmanifest")
   })
@@ -48,9 +48,9 @@ describe("the favicon set", () => {
   it("lists the manifest icons: two for any purpose and one maskable, each a file that exists", () => {
     const icons = manifest().icons ?? []
     expect(icons.map((i) => [i.src, i.sizes, i.purpose])).toEqual([
-      ["/icon-192.png?v=2026-12-24", "192x192", "any"],
-      ["/icon-512.png?v=2026-12-24", "512x512", "any"],
-      ["/icon-maskable-512.png?v=2026-12-24", "512x512", "maskable"],
+      ["/icon-192.png?v=2026-12-30", "192x192", "any"],
+      ["/icon-512.png?v=2026-12-30", "512x512", "any"],
+      ["/icon-maskable-512.png?v=2026-12-30", "512x512", "maskable"],
     ])
     for (const icon of icons) expect(bytes(icon.src.slice(1).split("?")[0]).length).toBeGreaterThan(100)
   })
