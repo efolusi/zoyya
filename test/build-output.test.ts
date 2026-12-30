@@ -93,7 +93,7 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(Object.keys(prerender.routes).sort()).toEqual([...ROUTES].sort())
     // The command and guide pages are two dynamic routes per language whose every slug is prerendered: any other is a 404.
     const dynamic = prerender.dynamicRoutes as Record<string, { fallback: unknown }>
-    expect(Object.keys(dynamic).sort()).toEqual(["/docs/commands/[slug]", "/docs/guides/[slug]", "/id/docs/commands/[slug]", "/id/docs/guides/[slug]"])
+    expect(Object.keys(dynamic).sort()).toEqual(["/en/docs/commands/[slug]", "/en/docs/guides/[slug]", "/id/docs/commands/[slug]", "/id/docs/guides/[slug]"])
     for (const route of Object.values(dynamic)) expect(route.fallback).toBe(false)
     const appRoutes = Object.values(json("app-path-routes-manifest.json")) as string[]
     expect(appRoutes.filter((route) => !(route in prerender.routes) && !(route in dynamic)).sort()).toEqual(["/healthz"])
@@ -111,7 +111,7 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(data["@context"]).toBe("https://schema.org")
     const types = data["@graph"].map((n) => n["@type"])
     const kind =
-      route === "/" || route === "/id"
+      route === "/en" || route === "/id"
         ? ["Organization", "WebSite", "SoftwareApplication", "Person"]
         : route.endsWith("/docs") || route.includes("/docs/")
           ? ["BreadcrumbList", "TechArticle", "Person"]

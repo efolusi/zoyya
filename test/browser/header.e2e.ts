@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { LANGS, otherLang, pathOf, switchPath } from "../../lib/site/i18n"
+import { LANGS, otherLang, pathOf } from "../../lib/site/i18n"
 import { Chrome, type Tab } from "./chrome"
 
 // The header is Meridian's SiteHeader (2.21.0), which tests its own order, sizes, tooltips and phone menu. This
@@ -85,7 +85,7 @@ describe("the header", () => {
           expect(info.hrefs).toEqual((["home", "pricing", "compare", "docs"] as const).map((p) => pathOf(lang, p)))
           expect(info.current).toBe(N.nav[1])
           expect(info.lang).toBe(N.lang)
-          expect(info.langHref).toBe(switchPath(otherLang(lang), pathOf(otherLang(lang), "pricing")))
+          expect(info.langHref).toBe(pathOf(otherLang(lang), "pricing"))
           expect(info.gh).toBe("GitHub")
           expect(info.dl).toBe(N.dl)
           expect(info.brand).toBe(N.home)

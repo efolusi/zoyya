@@ -3,7 +3,7 @@ import { createElement, type ComponentType, type ReactElement, type ReactNode } 
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import EnglishLayout from "../app/(en)/layout"
-import EnglishHome from "../app/(en)/page"
+import EnglishHome from "../app/(en)/en/page"
 import IndonesianLayout from "../app/(id)/layout"
 import IndonesianHome from "../app/(id)/id/page"
 import GlobalError from "../app/global-error"
@@ -20,7 +20,7 @@ const inside = (Layout: ComponentType<{ children: ReactNode }>, Page: () => Reac
   renderToStaticMarkup(createElement(Layout, null, createElement(Page)))
 
 const PAGES: Array<[string, string]> = [
-  ["/", inside(EnglishLayout, EnglishHome)],
+  ["/en", inside(EnglishLayout, EnglishHome)],
   ["/id", inside(IndonesianLayout, IndonesianHome)],
   ["the 404", renderToStaticMarkup(createElement(GlobalNotFound))],
   ["the error screen of the root layout", renderToStaticMarkup(createElement(GlobalError, { error: new Error("x"), reset: () => {} }))],

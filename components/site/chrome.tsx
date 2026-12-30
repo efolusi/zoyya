@@ -4,7 +4,7 @@ import { FlowReplay, Moments } from "./controls"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
 import { CLI_HOLDER, LEGAL_ENTITY } from "@/lib/legal"
-import { otherLang, pathOf, switchPath, type Lang, type Page } from "@/lib/site/i18n"
+import { otherLang, pathOf, type Lang, type Page } from "@/lib/site/i18n"
 import { pageJsonLd, serialiseJsonLd } from "@/lib/seo/json-ld"
 
 /** A text in the language of the page. Both languages are written side by side, so neither can be missing. */
@@ -42,7 +42,7 @@ function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
       brandLabel={t("Zoyya home", "Beranda Zoyya")}
       links={NAV.map(([target, en, id]) => ({ label: t(en, id), href: pathOf(lang, target), current: target === page }))}
       tools={{
-        language: { code: other, href: switchPath(other, alt ? alt[other] : pathOf(other, page)) },
+        language: { code: other, href: alt ? alt[other] : pathOf(other, page) },
         github: REPO_URL,
         primary: { label: t("Download", "Unduh"), href: pathOf(lang, "download") },
       }}
@@ -105,7 +105,7 @@ function Footer({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
           <nav className="foot-links" aria-label={t("Language and legal", "Bahasa dan hukum")}>
             <a href={PLATFORM_TERMS_URL[lang]}>{t("Terms", "Ketentuan")}</a>
             <a href={PLATFORM_PRIVACY_URL[lang]}>{t("Privacy", "Privasi")}</a>
-            <a href={switchPath(other, alt ? alt[other] : pathOf(other, page))} hrefLang={other} lang={other}>
+            <a href={alt ? alt[other] : pathOf(other, page)} hrefLang={other} lang={other}>
               {other === "id" ? "Bahasa Indonesia" : "English"}
             </a>
           </nav>

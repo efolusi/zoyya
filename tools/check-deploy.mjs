@@ -11,14 +11,14 @@
 // to a few seconds to reach every Cloudflare location, and until then a request may still be answered by the
 // version before, also at 100% of traffic (developers.cloudflare.com/workers/versions-and-deployments/version-skew/).
 // So one /healthz that names the commit does not make the next page new: on 2026-12-22 /healthz was new and
-// the next request to / was the old version's page. Every answer of one version is of that version (the
+// the next request to the home page was the old version's page. Every answer of one version is of that version (the
 // commit is inlined at build time and a version reads only its own static assets), so each page is waited
 // for on its own. An error answer or a failed request (reset, DNS, timeout) is tried again within the same
 // wait: the version before may not have a page that is new in this release. A page that stays old for the
 // whole wait still fails, and a page a Cloudflare cache answered fails at once.
 import { pathToFileURL } from "node:url"
 
-export const PAGES = ["/", "/id", "/pricing", "/docs"]
+export const PAGES = ["/en", "/id", "/en/pricing", "/en/docs"]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate/i
 /** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
 export const CACHED = ["HIT", "STALE", "UPDATING", "REVALIDATED"]
@@ -43,8 +43,8 @@ async function readUntil({ site, path, tries, intervalMs, sleep, log, failure, j
   for (let i = 1; ; i++) {
     let problem
     try {
-      // The page's own language as the stored choice: the root then answers its English page wherever the
-      // check runs, and no page has a choice to store, so each keeps the page cache rule (lib/lang-route.ts).
+      // The page's own language as the stored choice: no page has a choice to store, so each keeps the page
+      // cache rule wherever the check runs (lib/lang-route.ts).
       const lang = path === "/id" || path.startsWith("/id/") ? "id" : "en"
       const response = await fetch(`${site}${path}`, { headers: { cookie: `lang=${lang}` }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
       const body = await response.text()

@@ -47,7 +47,7 @@ describe("what the site stores on a device", () => {
     }
     const route = files.find(([path]) => path === "lib/lang-route.ts")?.[1] ?? ""
     const writes = [...route.matchAll(/"Set-Cookie"[,:]\s*([^,}]+?\))/g)].map((m) => m[1].trim())
-    expect(writes).toEqual(['languageCookie("en")', "languageCookie(lang)"])
+    expect(writes).toEqual(["languageCookie(lang)"])
   })
 
   it("keeps nothing in the browser from its own code: the theme choice is kept by Meridian's theme button", () => {

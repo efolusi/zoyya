@@ -1,6 +1,6 @@
 /**
- * The Worker: OpenNext's, with the language rule in front (lib/lang-route.ts: the guess at `/`, `/en/*` to
- * `/*`, the `lang` cookie) and one change on the way out. Every page leaves with the cache rule of
+ * The Worker: OpenNext's, with the language rule in front (lib/lang-route.ts: the picker at `/`, the 308 from the
+ * old English addresses to /en, the `lang` cookie) and one change on the way out. Every page leaves with the cache rule of
  * lib/cache.ts, so no cache keeps an old page (the deploy workflow checks it). wrangler.jsonc names this
  * file as `main`; OpenNext builds .open-next/worker.js before wrangler bundles this one.
  */

@@ -5,7 +5,7 @@ import { SOON } from "../components/site/parts"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
 import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
 import { DOC_PATHS } from "../lib/docs/site"
-import { LANGS, otherLang, PAGES, pathOf, switchPath } from "../lib/site/i18n"
+import { LANGS, otherLang, PAGES, pathOf } from "../lib/site/i18n"
 import { CLAIMS, NOT_CLAIMS } from "./claims"
 import { attrs, elementsWith, SITE, sentencesOf, textOf, withoutSoonBlocks } from "./site"
 
@@ -39,8 +39,7 @@ describe("every page", () => {
       // A file of public/ (the logo files React preloads, the icons): it is served as it is.
       if (existsSync(`public${href.split("?")[0]}`) && href !== "/") continue
       const [address, hash] = href.split("#")
-      // The switch to English goes through /en/<page>, the Worker's 308 to /<page> (lib/lang-route.ts).
-      const path = address === "/en" ? "/" : address.startsWith("/en/") ? address.slice(3) : address
+      const path = address
       // A page below /docs: test/docs.test.ts renders those and checks their links and anchors.
       if (DOC_PATHS.includes(path)) continue
       const target = path === "" ? p : SITE.find((q) => q.path === path)
@@ -89,7 +88,7 @@ describe("every page", () => {
   it("links each page to the same page in the other language, marked with that language", () => {
     for (const p of SITE) {
       const other = otherLang(p.lang)
-      expect(p.html, p.path).toContain(`href="${switchPath(other, pathOf(other, p.page))}" hrefLang="${other}" lang="${other}"`)
+      expect(p.html, p.path).toContain(`href="${pathOf(other, p.page)}" hrefLang="${other}" lang="${other}"`)
     }
     expect(SITE.map((p) => p.path).sort()).toEqual([...ALL_PATHS].sort())
   })

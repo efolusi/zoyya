@@ -3,22 +3,25 @@
 The website of Zoyya, the open-source per-program firewall from the command line ([sgnd/zoyya](https://github.com/sgnd/zoyya)), live at [zoyya.efolusi.com](https://zoyya.efolusi.com).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `zoyya` (`wrangler.jsonc`) on `zoyya.efolusi.com`.
 
-Six pages, in English at the root and in Indonesian under `/id`: the product (`/`), pricing, the comparison with
-other firewalls, security, the docs and the download page (`/pricing`, `/id/pricing` and so on). They are built
+Six pages, in English under `/en` and in Indonesian under `/id`: the product (`/en`, `/id`), pricing, the comparison
+with other firewalls, security, the docs and the download page (`/en/pricing`, `/id/pricing` and so on). They are built
 from the approved design of 2026-12-22, on Meridian (pinned exactly in `package.json`).
 
 The site shows Zoyya as the product it will ship. What the command line does today is shown as working; every part that
 is not built yet keeps its place with a "Coming soon" label. Every command, flag and sample output on the site is
 checked against the command line itself (see below).
 
-Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on every page and every page
+Each language has its own root layout, `app/(en)` (pages in `app/(en)/en`) and `app/(id)` (pages in `app/(id)/id`), so `<html lang>` is right on every page and every page
 is prerendered at build time. The one route that is not is `/healthz` (see below).
 
 The language rule of every Efolusi site (Meridian's `@efolusi/meridian/lang`) runs in `worker.ts`, in front of the
-pages (`lib/lang-route.ts`). `/` picks the language in this order: the stored choice (cookie `lang`), the browser
-language, the country, then English; Indonesian is a `307` to `/id` with `Cache-Control: private, no-store`.
-`/en/<page>` is a `308` to `/<page>` that stores `lang=en`, and the language switch to English links there. Reading
-a page in a language the cookie does not name stores that language. The theme choice is kept by Meridian's theme
+pages (`lib/lang-route.ts`). Every page has one fixed address per language, and those never redirect by visitor.
+`/` is not a page, only the picker: a `307` to `/en` or `/id`, in this order: the stored choice (cookie `lang`), the
+browser language, the country, then English, with `Cache-Control: private, no-store` and `Vary`. The English addresses
+from before `/en` (`/pricing`, `/docs/<page>` and the other page names) are a permanent `308` to the same page under
+`/en`, because links from outside point there. A page's canonical is the page itself; `hreflang` names `/en/...`,
+`/id/...` and `/` as `x-default`. The sitemap and every link use the fixed addresses, and the language switch links
+to the same page in the other language. Reading a page in a language the cookie does not name stores that language. The theme choice is kept by Meridian's theme
 button (localStorage `efolusi-theme` and the cookie `efolusi_theme`).
 
 - `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
@@ -140,10 +143,9 @@ serve the old page once more after a deploy. `worker.ts` wraps OpenNext's Worker
 `Cache-Control: public, max-age=0, must-revalidate` (`lib/cache.ts`); static files come from the asset binding with
 its own rule, and those under `/_next/static` change their names with their content.
 
-After the deploy, `tools/check-deploy.mjs` waits until `/healthz` names the tag's commit, then reads `/`, `/id`,
-`/pricing` and `/docs` until each is the page of that commit, and checks that each has that rule. Each read carries
-the page's own language as the cookie `lang`, so the root answers its English page wherever the check runs and no
-page has a choice to store. It tries each
+After the deploy, `tools/check-deploy.mjs` waits until `/healthz` names the tag's commit, then reads `/en`, `/id`,
+`/en/pricing` and `/en/docs` until each is the page of that commit, and checks that each has that rule. Each read carries
+the page's own language as the cookie `lang`, so no page has a choice to store. It tries each
 address 30 times, 5 s apart; an error answer or a failed request is tried again within that wait. A new deployment
 takes up to a few seconds to reach every Cloudflare location, and until then a request may still be answered by the
 version before ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)), so

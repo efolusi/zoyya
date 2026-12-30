@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { LANGS, PAGES, pathOf } from "../lib/site/i18n"
 import { PAGE_META, pageMetadata, siteMetadata } from "../lib/site/meta"
-import { DOC_PAGES, docPath, restOf } from "../lib/docs/site"
+import { DOC_PAGES, docMetadata, docPath, restOf } from "../lib/docs/site"
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -21,11 +21,24 @@ describe("the metadata of a page", () => {
     }
   })
 
-  it("lists both languages and a default as alternates, the same on both pages", () => {
+  it("names the page itself as canonical, both fixed addresses as alternates, and the picker as the default", () => {
+    expect(pageMetadata("en", "home").alternates?.canonical).toBe("/en")
+    expect(pageMetadata("id", "home").alternates?.canonical).toBe("/id")
+    expect(pageMetadata("en", "pricing").alternates?.canonical).toBe("/en/pricing")
+    expect(pageMetadata("id", "pricing").alternates?.canonical).toBe("/id/pricing")
     for (const lang of LANGS) {
-      expect(pageMetadata(lang, "home").alternates?.languages).toEqual({ en: "/", id: "/id", "x-default": "/" })
-      expect(pageMetadata(lang, "pricing").alternates?.languages).toEqual({ en: "/pricing", id: "/id/pricing", "x-default": "/pricing" })
+      expect(pageMetadata(lang, "home").alternates?.languages).toEqual({ en: "/en", id: "/id", "x-default": "/" })
+      expect(pageMetadata(lang, "pricing").alternates?.languages).toEqual({ en: "/en/pricing", id: "/id/pricing", "x-default": "/" })
     }
+  })
+
+  it("does the same on a docs page", () => {
+    const page = DOC_PAGES.find((p) => p.kind === "command" && p.slug === "rule-create")!
+    expect(docMetadata("en", page).alternates).toEqual({
+      canonical: "/en/docs/commands/rule-create",
+      languages: { en: "/en/docs/commands/rule-create", id: "/id/docs/commands/rule-create", "x-default": "/" },
+    })
+    expect(docMetadata("id", page).alternates?.canonical).toBe("/id/docs/commands/rule-create")
   })
 
   it("is not the same in both languages: each page names itself, not the other", () => {
@@ -78,6 +91,10 @@ describe("robots.txt and the sitemap", () => {
       ...LANGS.flatMap((lang) => PAGES.map((page) => at(pathOf(lang, page)))),
       ...LANGS.flatMap((lang) => DOC_PAGES.map((page) => at(docPath(lang, restOf(page))))),
     ])
+    // Every address is a fixed one, under /en or /id; the picker and the old English addresses are not pages.
+    for (const { url } of sitemap) expect(url, url).toMatch(/^https:\/\/zoyya\.efolusi\.com\/(en|id)(\/|$)/)
+    expect(sitemap[0].url).toBe("https://zoyya.efolusi.com/en")
+    expect(sitemap.map((e) => e.url)).toContain("https://zoyya.efolusi.com/id/docs/commands/rule-create")
     for (const page of DOC_PAGES) {
       const rest = restOf(page)
       for (const entry of sitemap.filter((e) => e.url === at(docPath("en", rest)) || e.url === at(docPath("id", rest)))) {
