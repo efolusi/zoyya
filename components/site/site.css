@@ -140,7 +140,8 @@ body {
   margin: 0;
   padding: 0;
 }
-.zy :where(a) {
+/* The links Meridian draws (the header, its buttons, the skip link) keep the colours of its sheet. */
+.zy :where(a:not(.ef-site-header *, .ef-skip)) {
   color: inherit;
   text-decoration: none;
 }
@@ -161,36 +162,6 @@ body {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
-}
-
-/* the skip link: Meridian's, hidden until it has the focus, placed on the line of the wrap */
-.skip-link.ef-skip {
-  position: absolute;
-  z-index: 1300;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 16px;
-  font: 600 var(--text-md) / 1 var(--font-sans);
-  text-decoration: none;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-.skip-link.ef-skip:focus {
-  clip-path: none;
-}
-.skip-link.ef-skip {
-  inset-inline-start: max(16px, calc((100vw - 1200px) / 2));
-  inset-block-start: 14px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--text-primary);
-  color: var(--surface-page);
-  border-color: transparent;
-}
-.skip-link.ef-skip:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-  box-shadow: var(--shadow-md);
 }
 
 /* type roles */
@@ -280,9 +251,10 @@ h2 + .t-lead,
   transform: scale(0.96);
 }
 /* One focus ring for everything that can take the focus, so no browser ring (blue) shows anywhere, also after
-   ArrowDown. An element that only receives the focus from a script (<main> after the skip link) shows none. */
-.zy :focus-visible,
-.btn.ef-btn:focus-visible {
+   ArrowDown. An element that only receives the focus from a script (<main> after the skip link) shows none.
+   The header and the skip link are Meridian's: its sheet draws their one ring, so this one leaves them out. */
+.zy :focus-visible:not(.ef-site-header *, .ef-skip),
+.btn.ef-btn:focus-visible:not(.ef-site-header *) {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
@@ -424,26 +396,9 @@ h2 + .t-lead,
   margin-top: var(--head-gap);
 }
 
-/* header */
-.site-header {
-  position: relative;
-  border-bottom: 1px solid var(--border-default);
-  background: var(--surface-page);
-}
-/* while the phone menu is open the bar with the logo and the close button stays at the top, and the panel,
-   as tall as its content, scrolls inside the rest of the screen when it is longer */
-.site-header:has(.mnav:not([hidden])) {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-}
-.site-header .bar {
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
+/* header: Meridian's SiteHeader, drawn by its own sheet (globals.css) */
+
+/* footer */
 .logo {
   display: flex;
   align-items: center;
@@ -451,257 +406,6 @@ h2 + .t-lead,
   font: 600 22px / 1 var(--font-display);
   letter-spacing: -0.02em;
 }
-/* the menu stands at the left, 32 px after the wordmark (24 px gap of the bar + 8); the tools stand at the right */
-.nav-links {
-  display: flex;
-  gap: 4px;
-  margin-left: 8px;
-}
-.nav-links a {
-  display: flex;
-  align-items: center;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font: 500 var(--text-md) / 1 var(--font-sans);
-  color: var(--text-secondary);
-  transition:
-    background-color var(--dur-fast),
-    color var(--dur-fast);
-}
-/* the current page: a light rounded ground, no underline (header standard, 2026-12-26) */
-.nav-links a[aria-current] {
-  color: var(--text-primary);
-  background: var(--surface-sunken);
-  border-radius: var(--radius-md);
-}
-.head-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.menu-btn {
-  display: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-card);
-  color: var(--text-primary);
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.mnav {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  z-index: 20;
-  background: var(--surface-page);
-  border-bottom: 1px solid var(--border-default);
-  padding: 8px 0 16px;
-  max-height: calc(100dvh - 100% - 1px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  box-shadow: 0 16px 32px rgba(30, 26, 20, 0.1);
-}
-.mnav nav {
-  display: flex;
-  flex-direction: column;
-}
-/* the phone menu rows of the header standard (form A): plain text, no icon or ground, 52 px or more, a divider
-   under each; the current page is semibold */
-.mnav nav a {
-  min-height: 52px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  padding: 14px 4px;
-  font: 400 17px / 1.4 var(--font-sans);
-  color: var(--text-primary);
-  border-bottom: 1px solid var(--border-default);
-}
-.mnav nav a[aria-current] {
-  font-weight: 600;
-}
-/* The phone menu row: Download across the menu, then language, theme and GitHub in one row */
-.mnav .mnav-download {
-  width: 100%;
-  margin-top: 24px;
-}
-.mnav .mnav-tools {
-  margin-top: 16px;
-}
-/* in the menu a tool's name opens above it, inside the panel: under the last row it made the panel overflow and
-   drew a scroll bar at its right edge */
-.mnav .head-tools .tool[data-tip]::after {
-  top: auto;
-  bottom: calc(100% + var(--space-2));
-}
-.mnav .head-tools .tool[data-tip]::before {
-  top: auto;
-  bottom: 100%;
-}
-/* The header holds the four links and the four tools from 860 px on. Below that the bar is the logo with its
-   word and the menu button; every link and tool is in the menu (header standard, 2026-12-26). */
-@media (min-width: 860px) {
-  .mnav {
-    display: none;
-  }
-}
-@media (max-width: 859px) {
-  .nav-links,
-  .head-actions > .head-tools {
-    display: none;
-  }
-  .menu-btn {
-    display: flex;
-  }
-}
-@media (hover: hover) {
-  .menu-btn:hover {
-    border-color: var(--text-muted);
-  }
-}
-/* the header tools, drawn as Meridian's SiteHeaderTools (2.21.0) draws them, so the move to it changes no pixel:
-   each boxed, 44 px high, 8 px apart; the language button shows the code, GitHub and the theme are square */
-.head-tools {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.head-tools .tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1-5);
-  flex: none;
-  box-sizing: border-box;
-  min-width: var(--tap-min);
-  height: var(--tap-min);
-  padding: 0 var(--space-2-5);
-  /* 3:1 against the page, as a control's edge must be (WCAG 1.4.11) */
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-secondary);
-  font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans);
-  letter-spacing: var(--tracking-wide);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease-enter), color var(--dur-fast) var(--ease-enter);
-}
-.head-tools .tool-icon {
-  width: var(--tap-min);
-  padding: 0;
-}
-/* a tool's name as its tooltip, under it, on hover and on keyboard focus (a native title shows on neither touch
-   nor focus) */
-.head-tools .tool[data-tip] {
-  position: relative;
-}
-.head-tools .tool[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  right: 0;
-  z-index: 30;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--text-primary);
-  color: var(--surface-page);
-  font: var(--weight-medium) var(--text-xs) / 1.4 var(--font-sans);
-  letter-spacing: normal;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity var(--dur-fast) var(--ease-enter), visibility var(--dur-fast);
-}
-.head-tools .tool[data-tip]:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-}
-/* the name stays while the pointer moves onto it: a clear bridge over the gap, and the name takes the pointer */
-.head-tools .tool[data-tip]::before {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: var(--space-2);
-  display: none;
-}
-@media (hover: hover) {
-  .head-tools .tool[data-tip]:hover::after {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-  .head-tools .tool[data-tip]:hover::before {
-    display: block;
-  }
-}
-/* The theme button holds both pairs of icon and name; the one for the page's theme shows (controls.tsx). Without
-   script nothing sets data-theme and the device's theme decides, as for the tokens. */
-.theme-btn .theme-to-dark,
-.theme-btn .theme-to-light {
-  display: inline-flex;
-}
-.theme-btn .theme-to-light,
-:root[data-theme="dark"] .theme-btn .theme-to-dark {
-  display: none;
-}
-:root[data-theme="dark"] .theme-btn .theme-to-light {
-  display: inline-flex;
-}
-:root[data-theme="dark"] .head-tools .theme-btn[data-tip]::after {
-  content: attr(data-tip-light);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-btn .theme-to-dark {
-    display: none;
-  }
-  :root:not([data-theme="light"]) .theme-btn .theme-to-light {
-    display: inline-flex;
-  }
-  :root:not([data-theme="light"]) .head-tools .theme-btn[data-tip]::after {
-    content: attr(data-tip-light);
-  }
-}
-/* Escape closed it (TipDismiss) */
-.head-tools .tool[data-tip][data-tip-closed]::after {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-@media (hover: hover) {
-  .head-tools .tool:hover {
-    background: var(--surface-sunken);
-    color: var(--text-primary);
-  }
-}
-.head-tools .tool:active {
-  background: var(--state-pressed);
-  color: var(--text-primary);
-}
-@media (prefers-reduced-motion: reduce) {
-  .head-tools .tool,
-  .head-tools .tool[data-tip]::after {
-    transition: none;
-  }
-}
-.head-tools .btn.tool-primary,
-.mnav .mnav-download {
-  flex: none;
-  height: var(--tap-min);
-  min-height: var(--tap-min);
-  padding-inline: 18px;
-  border-radius: var(--radius-md);
-}
-
-/* footer */
 .site-footer {
   border-top: 1px solid var(--border-default);
   padding-block: 64px 32px;
@@ -881,9 +585,6 @@ h2 + .t-lead,
   }
 }
 @media (hover: hover) {
-  .nav-links a:hover {
-    color: var(--text-primary);
-  }
   .foot-col a:hover,
   .foot-links a:hover,
   .link:hover {
@@ -2081,9 +1782,6 @@ h2 + .t-lead,
   }
   .t-lead {
     font-size: var(--text-lg);
-  }
-  .site-header .bar {
-    height: 64px;
   }
   .actions {
     flex-direction: column;

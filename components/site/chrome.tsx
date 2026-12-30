@@ -1,11 +1,10 @@
-import { Button } from "@efolusi/meridian/forms/Button.js"
+import { SiteHeader } from "@efolusi/meridian/marketing/SiteHeader.js"
 import type { ReactNode } from "react"
-import { FlowReplay, MobileMenu, Moments, ThemeButton, TipDismiss } from "./controls"
-import { I } from "./icon"
+import { FlowReplay, Moments } from "./controls"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
 import { CLI_HOLDER, LEGAL_ENTITY } from "@/lib/legal"
-import { otherLang, pathOf, type Lang, type Page } from "@/lib/site/i18n"
+import { otherLang, pathOf, switchPath, type Lang, type Page } from "@/lib/site/i18n"
 import { pageJsonLd, serialiseJsonLd } from "@/lib/seo/json-ld"
 
 /** A text in the language of the page. Both languages are written side by side, so neither can be missing. */
@@ -22,87 +21,32 @@ const NAV: readonly [Page, string, string][] = [
   ["docs", "Docs", "Dokumentasi"],
 ]
 
-function NavLinks({ lang, page }: { lang: Lang; page: Page }) {
-  const t = tr(lang)
-  return (
-    <>
-      {NAV.map(([target, en, id]) => (
-        <a key={target} href={pathOf(lang, target)} aria-current={target === page ? "page" : undefined}>
-          {t(en, id)}
-        </a>
-      ))}
-    </>
-  )
-}
-
 /**
- * The same page in the other language, as efolusi.com's header does it: a plain link (Enter follows it), named
- * for the language it leads to: the globe and the code it switches to.
+ * Meridian's SiteHeader: the brand, the four links, and the header tools as data (language, theme, GitHub,
+ * Download), one order and size on every Efolusi site. At 859 px and below they move into its phone menu.
+ * The language button leads to the same page in the other language, a plain link.
  */
-function LangLink({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
-  const other = otherLang(lang)
-  const href = alt ? alt[other] : pathOf(other, page)
-  const name = other === "id" ? "Bahasa Indonesia" : "English"
-  return (
-    <a className="tool tool-lang" href={href} hrefLang={other} lang={other} aria-label={`${name} (${other.toUpperCase()})`} data-tip={name}>
-      <I name="globe" size={20} />
-      <span aria-hidden="true">{other.toUpperCase()}</span>
-    </a>
-  )
-}
-
-/** Language, theme and GitHub, as boxed 44 px tools: in the header bar, and in one row of the phone menu. */
-function Tools({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
-  const t = tr(lang)
-  return (
-    <>
-      <LangLink lang={lang} page={page} alt={alt} />
-      <ThemeButton toLight={t("Switch to light theme", "Ganti ke tema terang")} toDark={t("Switch to dark theme", "Ganti ke tema gelap")} />
-      <a className="tool tool-icon" href={REPO_URL} aria-label="GitHub" data-tip="GitHub">
-        <I name="github" size={20} />
-      </a>
-    </>
-  )
-}
-
 function Header({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
   const t = tr(lang)
+  const other = otherLang(lang)
   return (
-    <header className="site-header nav">
-      <div className="wrap bar">
-        <a className="logo" href={pathOf(lang, "home")} aria-label={t("Zoyya home", "Beranda Zoyya")}>
+    <SiteHeader
+      lang={lang}
+      brand={
+        <>
           <BrandMark size={32} />
           <span>Zoyya</span>
-        </a>
-        <nav className="nav-links" aria-label={t("Main", "Utama")}>
-          <NavLinks lang={lang} page={page} />
-        </nav>
-        <div className="head-actions">
-          <TipDismiss />
-          {/* the header standard of 2026-12-26 (Meridian note "One header for every product site"): language,
-              theme, GitHub, then Download; each boxed and 44 px, its name as the tooltip on hover and on focus */}
-          <div className="head-tools">
-            <Tools lang={lang} page={page} alt={alt} />
-            <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary tool-primary">
-              <I name="download" size={20} />
-              {t("Download", "Unduh")}
-            </Button>
-          </div>
-          <MobileMenu open={t("Open menu", "Buka menu")} close={t("Close menu", "Tutup menu")}>
-            <nav aria-label={t("Main", "Utama")}>
-              <NavLinks lang={lang} page={page} />
-            </nav>
-            <Button href={pathOf(lang, "download")} variant="primary" size="lg" className="btn btn-primary mnav-download">
-              <I name="download" size={20} />
-              {t("Download", "Unduh")}
-            </Button>
-            <div className="head-tools mnav-tools">
-              <Tools lang={lang} page={page} alt={alt} />
-            </div>
-          </MobileMenu>
-        </div>
-      </div>
-    </header>
+        </>
+      }
+      brandHref={pathOf(lang, "home")}
+      brandLabel={t("Zoyya home", "Beranda Zoyya")}
+      links={NAV.map(([target, en, id]) => ({ label: t(en, id), href: pathOf(lang, target), current: target === page }))}
+      tools={{
+        language: { code: other, href: switchPath(other, alt ? alt[other] : pathOf(other, page)) },
+        github: REPO_URL,
+        primary: { label: t("Download", "Unduh"), href: pathOf(lang, "download") },
+      }}
+    />
   )
 }
 
@@ -161,7 +105,7 @@ function Footer({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
           <nav className="foot-links" aria-label={t("Language and legal", "Bahasa dan hukum")}>
             <a href={PLATFORM_TERMS_URL[lang]}>{t("Terms", "Ketentuan")}</a>
             <a href={PLATFORM_PRIVACY_URL[lang]}>{t("Privacy", "Privasi")}</a>
-            <a href={alt ? alt[other] : pathOf(other, page)} hrefLang={other} lang={other}>
+            <a href={switchPath(other, alt ? alt[other] : pathOf(other, page))} hrefLang={other} lang={other}>
               {other === "id" ? "Bahasa Indonesia" : "English"}
             </a>
           </nav>
@@ -198,7 +142,7 @@ export function SitePage({
       {/* The page's structured data (lib/seo/json-ld.ts), in the served HTML. A data block: no script runs. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialiseJsonLd(jsonLd ?? pageJsonLd(lang, page)) }} />
       <Header lang={lang} page={page} alt={alt} />
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <Footer lang={lang} page={page} alt={alt} />
       {moments ? <Moments /> : null}
       {moments ? <FlowReplay /> : null}

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { LANGS, PAGES, otherLang, pathOf } from "../../lib/site/i18n"
+import { LANGS, PAGES, otherLang, pathOf, switchPath } from "../../lib/site/i18n"
 import { Chrome, type Tab } from "./chrome"
 
 // The download page in a browser: the terminals, the cards around them, the Linux tabs; and the language link
@@ -141,10 +141,11 @@ describe("the language link of the header", () => {
     for (const lang of LANGS)
       for (const page of PAGES)
         await at(SITE + pathOf(lang, page), 1440, async (tab) => {
-          const href = await tab.ev<string>("document.querySelector('.head-actions a.tool-lang').getAttribute('href')")
-          expect(href, pathOf(lang, page)).toBe(pathOf(otherLang(lang), page))
-          const menu = await tab.ev<string[]>("[...document.querySelectorAll('.mnav .mnav-tools a[hreflang]')].map((a) => a.getAttribute('href'))")
-          expect(menu, `${pathOf(lang, page)}: menu`).toEqual([pathOf(otherLang(lang), page)])
+          const want = switchPath(otherLang(lang), pathOf(otherLang(lang), page))
+          const href = await tab.ev<string>("document.querySelector('.ef-site-header__inner a[hreflang]').getAttribute('href')")
+          expect(href, pathOf(lang, page)).toBe(want)
+          const menu = await tab.ev<string[]>("[...document.querySelectorAll('.ef-site-header__panel a[hreflang]')].map((a) => a.getAttribute('href'))")
+          expect(menu, `${pathOf(lang, page)}: menu`).toEqual([want])
         })
   })
 
@@ -153,7 +154,7 @@ describe("the language link of the header", () => {
       for (const lang of LANGS)
         await at(SITE + pathOf(lang, "home"), width, async (tab) => {
           const gaps = await tab.ev<number[]>(`(() => {
-            const parts = [document.querySelector('.site-header .logo'), document.querySelector('.site-header .nav-links'), ...document.querySelectorAll('.head-actions > *')]
+            const parts = [document.querySelector('.ef-site-header__brand'), document.querySelector('.ef-site-header__nav'), ...document.querySelectorAll('.ef-site-header__inner > .ef-header-tools > *')]
               .filter((e) => e && e.getBoundingClientRect().width > 0)
               .map((e) => e.getBoundingClientRect());
             return parts.slice(1).map((r, i) => Math.round(r.left - parts[i].right));

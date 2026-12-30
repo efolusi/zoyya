@@ -1,20 +1,25 @@
 "use client"
 
+import { SiteHeader } from "@efolusi/meridian/marketing/SiteHeader.js"
 import { useEffect } from "react"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { pathOf, type Lang } from "@/lib/site/i18n"
 import { NOTICE } from "@/lib/site/meta"
 
+/** Meridian's SiteHeader with the brand only: the skip link, the logo home and the theme button. */
 function Bar({ lang }: { lang: Lang }) {
   return (
-    <header className="site-header">
-      <div className="wrap bar">
-        <a className="logo" href={pathOf(lang, "home")} aria-label={lang === "en" ? "Zoyya home" : "Beranda Zoyya"}>
+    <SiteHeader
+      lang={lang}
+      brand={
+        <>
           <BrandMark size={32} />
           <span>Zoyya</span>
-        </a>
-      </div>
-    </header>
+        </>
+      }
+      brandHref={pathOf(lang, "home")}
+      brandLabel={lang === "en" ? "Zoyya home" : "Beranda Zoyya"}
+    />
   )
 }
 

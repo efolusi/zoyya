@@ -5,7 +5,7 @@ import { SOON } from "../components/site/parts"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
 import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
 import { DOC_PATHS } from "../lib/docs/site"
-import { LANGS, otherLang, PAGES, pathOf } from "../lib/site/i18n"
+import { LANGS, otherLang, PAGES, pathOf, switchPath } from "../lib/site/i18n"
 import { CLAIMS, NOT_CLAIMS } from "./claims"
 import { attrs, elementsWith, SITE, sentencesOf, textOf, withoutSoonBlocks } from "./site"
 
@@ -38,7 +38,9 @@ describe("every page", () => {
       if (/^https?:\/\//.test(href)) continue
       // A file of public/ (the logo files React preloads, the icons): it is served as it is.
       if (existsSync(`public${href.split("?")[0]}`) && href !== "/") continue
-      const [path, hash] = href.split("#")
+      const [address, hash] = href.split("#")
+      // The switch to English goes through /en/<page>, the Worker's 308 to /<page> (lib/lang-route.ts).
+      const path = address === "/en" ? "/" : address.startsWith("/en/") ? address.slice(3) : address
       // A page below /docs: test/docs.test.ts renders those and checks their links and anchors.
       if (DOC_PATHS.includes(path)) continue
       const target = path === "" ? p : SITE.find((q) => q.path === path)
@@ -87,7 +89,7 @@ describe("every page", () => {
   it("links each page to the same page in the other language, marked with that language", () => {
     for (const p of SITE) {
       const other = otherLang(p.lang)
-      expect(p.html, p.path).toContain(`href="${pathOf(other, p.page)}" hrefLang="${other}" lang="${other}"`)
+      expect(p.html, p.path).toContain(`href="${switchPath(other, pathOf(other, p.page))}" hrefLang="${other}" lang="${other}"`)
     }
     expect(SITE.map((p) => p.path).sort()).toEqual([...ALL_PATHS].sort())
   })
@@ -101,12 +103,15 @@ describe("every page", () => {
     }
   })
 
-  it("has the theme switch and the phone menu as buttons with a name, the menu tied to its panel", () => {
+  it("has Meridian's header: the skip link first, the theme button with both faces, the menu tied to its panel", () => {
     for (const p of SITE) {
-      // both pairs of icon and name, so the first frame is right before hydration (site.css shows one)
-      expect(p.html).toMatch(/<button class="tool tool-icon theme-btn" type="button" data-tip="[^"]+" data-tip-light="[^"]+"><span class="theme-to-dark">.*?<span class="sr-only">[^<]+<\/span><\/span><span class="theme-to-light">.*?<span class="sr-only">[^<]+<\/span><\/span><\/button>/)
-      expect(p.html).toMatch(/<button class="menu-btn" id="menu" type="button" aria-label="[^"]+" aria-expanded="false" aria-controls="mnav"/)
-      expect(p.html).toMatch(/<div class="mnav" id="mnav" hidden="">/)
+      expect(p.html.indexOf('class="ef-skip"'), p.path).toBeLessThan(p.html.indexOf('data-slot="site-header"'))
+      // both faces, so the first frame is right before hydration (Meridian's sheet shows one)
+      expect(p.html, p.path).toMatch(/data-slot="theme-toggle"[\s\S]*?data-theme-for="light"[\s\S]*?data-theme-for="dark"/)
+      const menu = /<button type="button" class="ef-site-header__menu" aria-expanded="false" aria-controls="([^"]+)" aria-label="([^"]+)"/.exec(p.html)
+      expect(menu, p.path).not.toBeNull()
+      expect(menu![2]).toBe(p.lang === "en" ? "Open menu" : "Buka menu")
+      expect(p.html, p.path).toContain(`id="${menu![1]}" class="ef-site-header__panel"`)
     }
   })
 })

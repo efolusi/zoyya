@@ -5,7 +5,7 @@ import EnglishLayout, { metadata as englishMetadata } from "../app/(en)/layout"
 import IndonesianLayout, { metadata as indonesianMetadata } from "../app/(id)/layout"
 import GlobalNotFound from "../app/global-not-found"
 import { PAGE_META, SKIP_LABEL } from "../lib/site/meta"
-import { THEME_SCRIPT, THEME_STORAGE_KEY } from "../lib/theme"
+import { THEME_SCRIPT } from "../lib/theme"
 
 // The site has two root layouts, one per language, so every page is prerendered with
 // the right <html lang> and none needs a request to find it out. A page belongs to a
@@ -22,12 +22,8 @@ describe("the root layouts", () => {
     expect(render(IndonesianLayout)).toMatch(/^<html lang="id"[ >]/)
   })
 
-  it("give Meridian's skip link in the language of the page, as the first link", () => {
-    for (const [Layout, lang] of [[EnglishLayout, "en"], [IndonesianLayout, "id"]] as const) {
-      const markup = render(Layout)
-      expect(markup).toContain(`<a href="#main" class="ef-skip skip-link">${SKIP_LABEL[lang]}</a>`)
-      expect(markup.indexOf("ef-skip")).toBeLessThan(markup.indexOf('<main id="main"'))
-    }
+  it("leave the skip link to the page's header: Meridian's SiteHeader draws it (test/pages.test.ts)", () => {
+    for (const Layout of [EnglishLayout, IndonesianLayout]) expect(render(Layout)).not.toContain("ef-skip")
   })
 
   it("keep a page change without Meridian's cross-fade on <html>", () => {
@@ -46,15 +42,15 @@ describe("the root layouts", () => {
   it("write the 404 as a whole English document with the same skip link", () => {
     const markup = renderToStaticMarkup(createElement(GlobalNotFound))
     expect(markup).toMatch(/^<html lang="en"[ >]/)
-    expect(markup).toContain(SKIP_LABEL.en)
-    expect(markup).toContain('<main id="main"')
+    expect(markup).toContain(`<a href="#main" class="ef-skip">${SKIP_LABEL.en}</a>`)
+    expect(markup.indexOf("ef-skip")).toBeLessThan(markup.indexOf('<main id="main"'))
   })
 
   it("set the theme before the first paint, with the script of lib/theme.ts, first in the body", () => {
     for (const Layout of [EnglishLayout, IndonesianLayout]) {
       const markup = render(Layout)
       expect(markup).toMatch(/<body[^>]*><script>/)
-      expect(markup.indexOf("<script>")).toBeLessThan(markup.indexOf("ef-skip"))
+      expect(markup.indexOf("<script>")).toBeLessThan(markup.indexOf('<main id="main"'))
       expect(markup).toContain(THEME_SCRIPT.slice(0, 40))
     }
   })
@@ -64,7 +60,7 @@ describe("the theme script", () => {
   afterEach(() => vi.restoreAllMocks())
 
   /** Runs the script against a fake page: a stored value (or a storage that throws) and the device's theme. */
-  function run(options: { stored?: string | null; throws?: boolean; dark: boolean }) {
+  function run(options: { stored?: string | null; throws?: boolean; dark: boolean; cookie?: string }) {
     const attributes: Record<string, string> = {}
     const classes: string[] = []
     const root = {
@@ -80,20 +76,22 @@ describe("the theme script", () => {
         return options.stored ?? null
       },
     }
-    const window = { matchMedia: () => ({ matches: options.dark }) }
+    const matchMedia = () => ({ matches: options.dark })
+    const window = { matchMedia }
     const later: string[] = []
     const setTimeout = (fn: () => void) => void later.push(String(fn))
-    new Function("localStorage", "window", "document", "setTimeout", THEME_SCRIPT)(localStorage, window, { documentElement: root }, setTimeout)
-    return { attributes, scheme: root.style.colorScheme, keys, classes, later }
+    const document = { documentElement: root, cookie: options.cookie ?? "" }
+    new Function("localStorage", "window", "document", "setTimeout", "matchMedia", THEME_SCRIPT)(localStorage, window, document, setTimeout, matchMedia)
+    return { attributes, keys, classes, later }
   }
 
-  it("uses the stored choice over the device's, and reads the key the provider writes", () => {
+  it("uses the stored choice over the device's, and reads the key Meridian's theme button writes", () => {
     const stored = run({ stored: "light", dark: true })
     expect(stored.attributes["data-theme"]).toBe("light")
-    expect(stored.scheme).toBe("light")
-    expect(stored.keys).toEqual([THEME_STORAGE_KEY])
-    expect(THEME_STORAGE_KEY).toBe("zoyya_theme")
+    expect(stored.keys).toEqual(["efolusi-theme"])
     expect(run({ stored: "dark", dark: false }).attributes["data-theme"]).toBe("dark")
+    // the button's cookie when storage holds nothing
+    expect(run({ stored: null, dark: false, cookie: "efolusi_theme=dark" }).attributes["data-theme"]).toBe("dark")
   })
 
   it("starts in the device's theme when nothing is stored, or the stored value is not a theme", () => {

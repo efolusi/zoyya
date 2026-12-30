@@ -202,7 +202,9 @@ describe("the docs pages", () => {
     const known = new Set([...DOC_PATHS, "/", "/id", "/docs", "/id/docs", "/pricing", "/id/pricing", "/compare", "/id/compare", "/security", "/id/security", "/download", "/id/download"])
     for (const { path, html } of ALL)
       for (const href of attrs(html, "href").filter((h) => h.startsWith("/") && !/\.[a-z]+$/.test(h.split("#")[0]))) {
-        const [route, hash] = href.split("#")
+        const [address, hash] = href.split("#")
+        // the switch to English goes through /en/<page>, the Worker's 308 to /<page> (lib/lang-route.ts)
+        const route = address === "/en" ? "/" : address.startsWith("/en/") ? address.slice(3) : address
         expect(known.has(route), `${path} links to ${href}`).toBe(true)
         if (hash && DOC_PATHS.includes(route)) {
           const target = ALL.find((p) => p.path === route)!.html
