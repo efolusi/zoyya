@@ -166,6 +166,17 @@ describe("a page that is not there", () => {
     }
   })
 
+  it("answers the 404 page of each language itself with 404: the build records no status for it", async () => {
+    // Next 16 records initialStatus 404 only for /_not-found; /en/missing and /id/missing leave the build as a 200.
+    for (const path of ["/en/missing", "/id/missing"]) {
+      const { asked, fetchPage } = site(missing)
+      const r = await notFoundInLanguage(at(path), html(`<html>${path}</html>`, 200), fetchPage)
+      expect(r.status, path).toBe(404)
+      expect(await r.text(), path).toBe(`<html>${path}</html>`)
+      expect(asked, path).toEqual([])
+    }
+  })
+
   it("names the 404 of each language by the first part of the path only", () => {
     expect(missingPath("/id")).toBe("/id/missing")
     expect(missingPath("/id/x/y")).toBe("/id/missing")

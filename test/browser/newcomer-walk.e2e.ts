@@ -100,11 +100,13 @@ describe("the command index at 1440 px", () => {
 })
 
 describe("the 404 of each language", () => {
-  it("answers 404 with a page in that language only, in its own layout", async () => {
+  // `next start` serves these pages as Next built them, with no status of their own (Next 16 records a 404 only for
+  // /_not-found); the Worker answers them, and every path under /en or /id that is not a page, with 404
+  // (test/lang-route.test.ts). Here: the page itself, in its language.
+  it("is a page in that language only, in its own layout", async () => {
     for (const lang of LANGS) {
       const other = lang === "en" ? "id" : "en"
       const response = await fetch(`${SITE}/${lang}/missing`)
-      expect(response.status, lang).toBe(404)
       const html = await response.text()
       expect(html, lang).toMatch(new RegExp(`<html lang="${lang}"[ >]`))
       expect(html, lang).toContain(NOTICE[lang].notFound.title)
