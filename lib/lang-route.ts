@@ -29,3 +29,38 @@ export function languageRedirect(request: Request): Response | null {
   }
   return null
 }
+
+/** The address of the not-found page in the language of a path under /en or /id, or null for any other path. */
+export function missingPath(path: string): string | null {
+  const lang = /^\/(en|id)(?:\/|$)/.exec(path)?.[1]
+  return lang ? `/${lang}/missing` : null
+}
+
+/**
+ * A 404 under /en or /id, in the language of its path. Next has one 404 for a path no route matches
+ * (app/global-not-found.tsx, in both languages, English first, as it cannot know the path); a path under a language
+ * gets that language's own, prerendered as an ordinary page at /en/missing and /id/missing
+ * (app/(en)/en/missing/page.tsx, app/(id)/id/missing/page.tsx), answered with status 404. Next records a 404 in
+ * the build only for its own /_not-found, so the two pages leave the build as a 200: the Worker gives them, and
+ * every path under their language that is not a page, their 404 here. Only a page is swapped or marked: the
+ * payload a link prefetches (text/x-component), any other method and any other answer pass as they are.
+ * `fetchPage` asks the site itself.
+ */
+export async function notFoundInLanguage(request: Request, response: Response, fetchPage: (request: Request) => Promise<Response>): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") return response
+  if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return response
+  const url = new URL(request.url)
+  const missing = missingPath(url.pathname)
+  if (!missing) return response
+  if (url.pathname === missing) {
+    return response.status === 404 ? response : new Response(response.body, { status: 404, statusText: "Not Found", headers: response.headers })
+  }
+  if (response.status !== 404) return response
+  const page = await fetchPage(new Request(new URL(missing, url), { method: request.method, headers: request.headers }))
+  if (!(page.headers.get("content-type") ?? "").startsWith("text/html")) {
+    await page.body?.cancel()
+    return response
+  }
+  await response.body?.cancel()
+  return new Response(page.body, { status: 404, statusText: "Not Found", headers: page.headers })
+}

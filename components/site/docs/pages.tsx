@@ -130,29 +130,30 @@ function FlagSoon({ lang, values }: { lang: Lang; values: string }) {
 function FlagTable({ lang, flags, caption }: { lang: Lang; flags: Command["flags"]; caption: string }) {
   const t = tr(lang)
   return (
-    <div className="table-scroll docs-table" tabIndex={0} role="region" aria-label={caption}>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t("Flag", "Flag")}</th>
-            <th scope="col">{t("Value", "Nilai")}</th>
-            <th scope="col">{t("What it does", "Fungsinya")}</th>
+    <div className="table-scroll docs-table docs-flags" tabIndex={0} role="region" aria-label={caption}>
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">{t("Flag", "Flag")}</th>
+            <th scope="col" role="columnheader">{t("Value", "Nilai")}</th>
+            <th scope="col" role="columnheader">{t("What it does", "Fungsinya")}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {flags.map((f) => (
-            <tr key={f.name}>
-              <th scope="row">
+            <tr key={f.name} role="row">
+              <th scope="row" role="rowheader">
                 <code>
                   --{f.name}
                   {f.shorthand ? `, -${f.shorthand}` : ""}
                 </code>
               </th>
-              <td>
+              <td role="cell">
                 <code>{f.type}</code>
               </td>
-              <td>
+              <td role="cell">
                 {f.usage[lang]}
+                {"note" in f && f.note !== undefined ? <span className="flag-note">{f.note[lang]}</span> : null}
                 {"soon" in f && f.soon !== undefined ? <FlagSoon lang={lang} values={f.soon} /> : null}
               </td>
             </tr>

@@ -24,11 +24,37 @@ function Bar({ lang }: { lang: Lang }) {
 }
 
 /**
- * The 404 (app/global-not-found.tsx). A path that matches no route has no language to take from the
- * request, so the page says it in both: English first (the document's own language), Indonesian second,
- * marked with lang="id". Plain anchors, so a click is a full page load.
+ * The 404 of a path under /en or /id, in the language of the path (app/(en)/en/missing/page.tsx and
+ * app/(id)/id/missing/page.tsx; the Worker answers such a path with it, lib/lang-route.ts). A plain anchor home.
  */
-export function NotFoundPage() {
+export function NotFoundPage({ lang }: { lang: Lang }) {
+  const t = NOTICE[lang].notFound
+  return (
+    <>
+      <Bar lang={lang} />
+      <main id="main" tabIndex={-1}>
+        <section className="notice">
+          <div className="wrap">
+            <h1 className="t-h2">{t.title}</h1>
+            <p className="t-lead">{t.body}</p>
+            <div className="actions">
+              <a className="btn ef-btn btn-primary" href={pathOf(lang, "home")}>
+                {t.home}
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
+  )
+}
+
+/**
+ * The 404 of a path under neither language (app/global-not-found.tsx). Such a path has no language to take,
+ * so the page says it in both: English first (the document's own language), Indonesian second, marked with
+ * lang="id". Plain anchors, so a click is a full page load.
+ */
+export function BothNotFoundPage() {
   const en = NOTICE.en.notFound
   const id = NOTICE.id.notFound
   return (

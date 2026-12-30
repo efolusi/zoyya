@@ -44,8 +44,31 @@ export const EXAMPLE_FIXES = {
  */
 const RULE_FIELDS_SOON = { profile: "", group: "", direction: "incoming", expires: "quit, logout, restart" }
 export const FLAGS_SOON = {
+  // internal/cli/connection.go refuses --denied, and zoyyad refuses --group country (internal/daemon/connection.go)
+  "zoyya connection list": { group: "country", denied: "" },
   "zoyya rule create": { connection: "", ...RULE_FIELDS_SOON },
   "zoyya rule edit": RULE_FIELDS_SOON,
+}
+
+/**
+ * A line under the catalogue's words for a flag whose words leave out what a person needs: the values it takes,
+ * or what it does on Linux. From v0.4.3 (test/cli-source.test.ts finds each fact at the pinned commit):
+ * - --group of connection list: the values internal/cli/connection.go takes, and the README's "counts the rows
+ *   per group instead, the largest first";
+ * - --identity: the two forms internal/rules/validate.go takes, and the note of internal/rules/check.go
+ *   (NoteSignerNoMatch), which `zoyya rule check` and `zoyya rule show` print;
+ * - --signed: internal/daemon/build.go, "Linux knows no program identifier and reads no code signature".
+ */
+const RULE_NOTES = {
+  group: "The name of a rule group.",
+  identity:
+    "signer:NAME or sha256:HASH, the SHA-256 of the program's file. On Linux a signer: identity matches no program, because Linux has no common code signing; zoyya rule check and zoyya rule show say so.",
+  signed: "Zoyya reads only what the system can tell about a program. On Linux it reads no code signature, so there no program counts as signed.",
+}
+export const FLAG_NOTES = {
+  "zoyya connection list": { group: "One of program, domain, server or country: it counts the rows per group instead, the largest first." },
+  "zoyya rule create": RULE_NOTES,
+  "zoyya rule edit": RULE_NOTES,
 }
 const usesSoonFlag = (path, example) => Object.entries(FLAGS_SOON[path] ?? {}).some(([name, values]) => values === "" && new RegExp(`--${name}\\b`).test(example))
 
@@ -87,8 +110,9 @@ export function generate(catalogue, words) {
   }
   const flag = (f, path) => {
     const row = { name: f.name, shorthand: f.shorthand ?? "", type: f.type, usage: both(path === "zoyya import" && f.name === "format" ? FORMAT_TEXT : f.usage) }
+    const note = FLAG_NOTES[path]?.[f.name]
     const soon = FLAGS_SOON[path]?.[f.name]
-    return soon === undefined ? row : { ...row, soon }
+    return { ...row, ...(note === undefined ? {} : { note: both(note) }), ...(soon === undefined ? {} : { soon }) }
   }
   const codes = new Set(data.error_codes.map((e) => e.code))
   const commands = data.commands
@@ -126,9 +150,11 @@ export function generate(catalogue, words) {
         errors: unique,
       }
     })
-  for (const [path, flags] of Object.entries(FLAGS_SOON)) {
-    const c = commands.find((x) => x.path === path)
-    for (const name of Object.keys(flags)) if (!c?.flags.some((f) => f.name === name)) throw new Error(`FLAGS_SOON names --${name} of ${path}, which the catalogue does not have`)
+  for (const [list, table] of [["FLAGS_SOON", FLAGS_SOON], ["FLAG_NOTES", FLAG_NOTES]]) {
+    for (const [path, flags] of Object.entries(table)) {
+      const c = commands.find((x) => x.path === path)
+      for (const name of Object.keys(flags)) if (!c?.flags.some((f) => f.name === name)) throw new Error(`${list} names --${name} of ${path}, which the catalogue does not have`)
+    }
   }
   const reference = {
     name: data.name,

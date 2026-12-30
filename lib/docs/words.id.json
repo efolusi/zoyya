@@ -157,5 +157,10 @@
   "denied or failed": "ditolak atau gagal",
   "needs a person's yes, a flag or admin rights": "butuh persetujuan manusia, sebuah flag, atau hak admin",
   "timeout": "waktu habis",
-  "conflict with what is there": "bentrok dengan yang sudah ada"
+  "conflict with what is there": "bentrok dengan yang sudah ada",
+
+  "One of program, domain, server or country: it counts the rows per group instead, the largest first.": "Salah satu dari program, domain, server, atau country: perintah ini menghitung baris per kelompok, dimulai dari yang terbesar.",
+  "The name of a rule group.": "Nama grup aturan.",
+  "signer:NAME or sha256:HASH, the SHA-256 of the program's file. On Linux a signer: identity matches no program, because Linux has no common code signing; zoyya rule check and zoyya rule show say so.": "signer:NAMA atau sha256:HASH, yaitu SHA-256 dari file program. Di Linux, identitas signer: tidak cocok dengan program apa pun karena Linux tidak punya penandatanganan kode yang umum; zoyya rule check dan zoyya rule show menyebutkannya.",
+  "Zoyya reads only what the system can tell about a program. On Linux it reads no code signature, so there no program counts as signed.": "Zoyya hanya membaca hal yang bisa diberitahukan sistem tentang sebuah program. Di Linux, Zoyya tidak membaca tanda tangan kode, jadi di sana tidak ada program yang dianggap bertanda tangan."
 }

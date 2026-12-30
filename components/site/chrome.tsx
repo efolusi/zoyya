@@ -2,7 +2,7 @@ import { SiteHeader } from "@efolusi/meridian/marketing/SiteHeader.js"
 import type { ReactNode } from "react"
 import { FlowReplay, Moments } from "./controls"
 import { BrandMark } from "@/components/shared/brand-mark"
-import { CONTACT_EMAIL, ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
+import { CHANGELOG_URL, CONTACT_EMAIL, ISSUES_URL, LICENSE_URL, PLATFORM_PRIVACY_URL, PLATFORM_TERMS_URL, RELEASES_URL, REPO_URL, SECURITY_URL } from "@/lib/addresses"
 import { CLI_HOLDER, LEGAL_ENTITY } from "@/lib/legal"
 import { otherLang, pathOf, type Lang, type Page } from "@/lib/site/i18n"
 import { pageJsonLd, serialiseJsonLd } from "@/lib/seo/json-ld"
@@ -91,6 +91,8 @@ function Footer({ lang, page, alt }: { lang: Lang; page: Page; alt?: Alt }) {
           <div className="foot-col">
             <b>{t("Source", "Kode sumber")}</b>
             <a href={REPO_URL}>{t("Zoyya on GitHub", "Zoyya di GitHub")}</a>
+            <a href={RELEASES_URL}>{t("Releases", "Rilis")}</a>
+            <a href={CHANGELOG_URL}>{t("Changelog", "Catatan perubahan")}</a>
             <a href={LICENSE_URL}>{t("License", "Lisensi")}</a>
           </div>
           <div className="foot-col" id="contact">

@@ -31,6 +31,15 @@ const cmd = (...lines: string[]): Block => ({ kind: "cmd", lines })
 const out = (source: string, ...lines: string[]): Block => ({ kind: "out", lines, source })
 const outFilled = (source: string, fills: Fill[], ...lines: string[]): Block => ({ kind: "out", lines, source, fills })
 
+/**
+ * Where the yes of a person comes from, said where a guide first asks for it. From the README of the release
+ * ("The person check") and the prompt cmd/zoyya/daemon.go prints; test/docs.test.ts finds that line in the source.
+ */
+const PERSON_CHECK = p(
+  'With polkit 125 or newer, polkit asks for an admin\'s password: on a desktop in a window of its own, at a plain terminal on that terminal. Without polkit, or with an older one, zoyya prints the change and a code of six characters, with the line "Type this code on this terminal and press Enter". Type the code on the terminal where you ran the command.',
+  'Dengan polkit 125 atau yang lebih baru, polkit meminta kata sandi admin: di desktop lewat jendelanya sendiri, di terminal biasa lewat terminal itu. Tanpa polkit, atau dengan versi yang lebih lama, zoyya mencetak perubahannya dan kode enam karakter, dengan baris "Type this code on this terminal and press Enter". Ketik kode itu di terminal tempat Anda menjalankan perintahnya.',
+)
+
 export const GUIDES: Guide[] = [
   {
     slug: "install",
@@ -44,6 +53,24 @@ export const GUIDES: Guide[] = [
       p(
         "Each step below downloads the file, checks it, installs it and starts the service. zoyyad is that service: it records and blocks connections.",
         "Setiap langkah di bawah mengunduh file, memeriksanya, memasangnya, lalu menjalankan layanannya. zoyyad adalah layanan itu: ia mencatat dan memblokir sambungan.",
+      ),
+      h("needs", "What the computer needs", "Yang dibutuhkan komputer"),
+      list(
+        [
+          "Linux 5.9 or later, with kernel BTF and cgroup v2. Kernel BTF is the kernel's description of its own types, in /sys/kernel/btf/vmlinux. cgroup v2 is the tree of process groups at /sys/fs/cgroup, where the sensor's programs attach. Without them the sensor sees no connection.",
+          "Linux 5.9 atau yang lebih baru, dengan BTF kernel dan cgroup v2. BTF kernel adalah deskripsi kernel tentang tipe-tipenya sendiri, di /sys/kernel/btf/vmlinux. cgroup v2 adalah pohon kelompok proses di /sys/fs/cgroup, tempat program sensor dipasang. Tanpa keduanya, sensor tidak melihat sambungan apa pun.",
+        ],
+        ["systemd, which runs zoyyad.", "systemd, yang menjalankan zoyyad."],
+        [
+          "polkit 125 or newer, for an admin's password before a change that loosens; after an install from the archive, polkit 126 or newer, the first to read the action the archive puts in /usr/local/share/polkit-1/actions. Without it, or with an older one, Zoyya asks for a typed code instead.",
+          "polkit 125 atau yang lebih baru, untuk kata sandi admin sebelum perubahan yang melonggarkan; setelah pemasangan dari arsip, polkit 126 atau yang lebih baru, versi pertama yang membaca aksi yang ditaruh arsip di /usr/local/share/polkit-1/actions. Tanpa polkit, atau dengan versi yang lebih lama, Zoyya meminta kode yang diketik.",
+        ],
+      ),
+      p("Check them before you install:", "Periksa semuanya sebelum memasang:"),
+      cmd("uname -r", "ls /sys/kernel/btf/vmlinux", "stat -fc %T /sys/fs/cgroup", "systemctl --version", "pkaction --version"),
+      p(
+        "uname -r prints the kernel version. ls finds the file when the kernel has BTF. stat prints cgroup2fs on cgroup v2. The last two print the versions of systemd and polkit. After the install, zoyya doctor names what the sensor lacks, down to each part of the kernel it needs.",
+        "uname -r mencetak versi kernel. ls menemukan file itu jika kernel punya BTF. stat mencetak cgroup2fs pada cgroup v2. Dua baris terakhir mencetak versi systemd dan polkit. Setelah pemasangan, zoyya doctor menyebut yang kurang bagi sensor, sampai tiap bagian kernel yang dibutuhkannya.",
       ),
       p(ATTEST_NOTE.en, ATTEST_NOTE.id),
       h("deb", "Debian and Ubuntu (deb)", "Debian dan Ubuntu (deb)"),
@@ -208,6 +235,7 @@ export const GUIDES: Guide[] = [
         "Removing a deny rule loosens the firewall, so Zoyya asks for your password or a code first.",
         "Menghapus aturan deny melonggarkan firewall, jadi Zoyya meminta kata sandi atau kode Anda dulu.",
       ),
+      PERSON_CHECK,
       h("fails", "When something fails", "Saat ada yang gagal"),
       p("Run the check. It names each fault and how to fix it:", "Jalankan pemeriksaan. Perintah ini menyebut setiap gangguan dan cara memperbaikinya:"),
       cmd("zoyya doctor"),
@@ -218,8 +246,8 @@ export const GUIDES: Guide[] = [
     slug: "rules-and-modes",
     title: { en: "Rules and the strict modes", id: "Aturan dan mode ketat" },
     description: {
-      en: "How a Zoyya rule allows or denies a program, what the three modes do, and how block-all rolls back after 60 seconds unless you confirm it.",
-      id: "Cara aturan Zoyya mengizinkan atau menolak program, fungsi tiga modenya, dan cara block-all kembali setelah 60 detik bila tidak Anda konfirmasi.",
+      en: "How a Zoyya rule allows or denies a program, what the four modes do, and how block-all rolls back after 60 seconds unless you confirm it.",
+      id: "Cara aturan Zoyya mengizinkan atau menolak program, fungsi keempat modenya, dan cara block-all kembali setelah 60 detik bila tidak Anda konfirmasi.",
     },
     blocks: [
       h("rules", "Rules", "Aturan"),
@@ -231,7 +259,14 @@ export const GUIDES: Guide[] = [
         ["allow lets the connection pass.", "allow meloloskan sambungan."],
         ["deny blocks it.", "deny memblokirnya."],
         ["ask holds it back like deny. Asking you is Coming soon.", "ask menahannya seperti deny. Bertanya kepada Anda Segera hadir."],
-        ["hide and notify are the two other actions. The rule create page lists every field.", "hide dan notify adalah dua tindakan lainnya. Halaman rule create mendaftar setiap kolom."],
+        [
+          "hide never lets a connection pass or stops it. It marks the connections it matches, to be left out of what Zoyya shows. Leaving them out: Coming soon.",
+          "hide tidak pernah meloloskan atau menghentikan sambungan. Aturan ini menandai sambungan yang cocok agar tidak ditampilkan Zoyya. Menyembunyikannya: Segera hadir.",
+        ],
+        [
+          "notify never lets a connection pass or stops it. It marks the connections it matches, to be told about. Telling you: Coming soon.",
+          "notify tidak pernah meloloskan atau menghentikan sambungan. Aturan ini menandai sambungan yang cocok agar diberitahukan kepada Anda. Memberi tahu Anda: Segera hadir.",
+        ],
       ),
       p("Make a temporary rule with --expires. This one ends after 5 minutes:", "Buat aturan sementara dengan --expires. Aturan ini berakhir setelah 5 menit:"),
       cmd("sudo zoyya rule create --program /usr/bin/curl --host tracker.example --action deny --expires 5m"),
@@ -251,6 +286,7 @@ export const GUIDES: Guide[] = [
         "Every mode change needs a person: you answer a password or a code. An AI agent cannot change the mode.",
         "Setiap perubahan mode butuh manusia: Anda menjawab kata sandi atau kode. Agen AI tidak bisa mengubah mode.",
       ),
+      PERSON_CHECK,
       h("rollback", "The 60 second rollback of block-all", "Pemulihan 60 detik pada block-all"),
       p(
         "block-all can cut you off from the network. So it does not stay by itself. Turn it on:",

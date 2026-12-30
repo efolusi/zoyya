@@ -18,10 +18,10 @@ afterAll(async () => {
 const PAGES = ["/en/docs", "/id/docs", "/en/docs/guides/first-use", "/id/docs/guides/first-use", "/en/docs/commands/rule-create", "/id/docs/commands/rule-create", "/id/docs/guides/install"]
 
 describe("the docs pages at 390", () => {
-  it.each(PAGES)("%s is no wider than the screen; type names and commands never break inside a word", async (path) => {
+  it.each(PAGES)("%s is no wider than the screen; type names never break inside a word; commands stay inside their box", async (path) => {
     const tab = await chrome.open(SITE + path, { width: 390, theme: "light" })
     try {
-      const page = await tab.ev<{ wide: string[]; broken: string[]; wrapped: string[] }>(`(() => {
+      const page = await tab.ev<{ wide: string[]; broken: string[]; over: string[] }>(`(() => {
         const vw = document.documentElement.clientWidth;
         const wide = [...document.querySelectorAll('main *')]
           .filter((e) => !e.closest('.table-scroll, pre') && e.getBoundingClientRect().right > vw + 1)
@@ -29,17 +29,16 @@ describe("the docs pages at 390", () => {
         const broken = [...document.querySelectorAll('.docs-table td code')]
           .filter((c) => c.getClientRects().length > 1)
           .map((c) => c.textContent);
-        // A command block keeps each line on one row: it scrolls inside its own box instead.
-        const wrapped = [...document.querySelectorAll('.docs-cmd pre')].filter((pre) => {
-          const cs = getComputedStyle(pre);
-          const rows = Math.round((pre.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight));
-          return rows > pre.innerText.trimEnd().split('\\n').length;
-        }).map((pre) => pre.innerText.slice(0, 40));
-        return { wide: wide.slice(0, 5), broken, wrapped };
+        // A command line stays inside its box: it wraps there instead of running off the right edge (seen 2026-12-29
+        // at 500 px). Output keeps its columns and may scroll.
+        const over = [...document.querySelectorAll('.docs-cmd:not(.docs-out) pre')]
+          .filter((pre) => pre.scrollWidth > pre.clientWidth + 1)
+          .map((pre) => pre.innerText.slice(0, 40));
+        return { wide: wide.slice(0, 5), broken, over };
       })()`)
       expect(page.wide, `${path}: elements past the right edge`).toEqual([])
       expect(page.broken, `${path}: type names on two lines`).toEqual([])
-      expect(page.wrapped, `${path}: command blocks that wrap`).toEqual([])
+      expect(page.over, `${path}: command lines past the right edge of their box`).toEqual([])
     } finally {
       await tab.close()
     }

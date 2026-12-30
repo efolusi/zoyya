@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from "../next.config"
 import { cssViolations, parsePolicy, violations } from "../lib/csp-test-support"
-import { ALL_PATHS as SIX_PAGES } from "../lib/site/meta"
+import { ALL_PATHS as SIX_PAGES, NOTICE } from "../lib/site/meta"
 import { DOC_PATHS } from "../lib/docs/site"
 import { THEME_SCRIPT } from "../lib/theme"
 
@@ -24,7 +24,10 @@ const DIR = process.env.ZOYYA_BUILD_DIR
 // The six pages and the pages below /docs (guides, commands, error codes), in both languages.
 const ALL_PATHS = [...SIX_PAGES, ...DOC_PATHS]
 
-const PAGES = [...ALL_PATHS, "/_not-found"]
+// The 404 of each language, prerendered with status 404 at an address of its own (the Worker answers a path under
+// /en or /id that is not a page with it, lib/lang-route.ts), and Next's one 404 for every other path.
+const NOT_FOUND = ["/en/missing", "/id/missing"]
+const PAGES = [...ALL_PATHS, ...NOT_FOUND, "/_not-found"]
 const ROUTES = [...PAGES, "/_global-error", "/llms.txt", "/llms-full.txt", "/manifest.webmanifest", "/og/en.png", "/og/id.png", "/robots.txt", "/sitemap.xml"]
 // The favicon set and the logo files, served from public/ as they are.
 const PUBLIC_FILES = ["favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "brand/zoyya-light.svg", "brand/zoyya-dark.svg", "brand/zoyya-small-light.svg", "brand/zoyya-small-dark.svg", "brand/zoyya-16-light.svg", "brand/zoyya-16-dark.svg"]
@@ -97,6 +100,10 @@ describe.skipIf(!DIR)("the build output", () => {
     for (const route of Object.values(dynamic)) expect(route.fallback).toBe(false)
     const appRoutes = Object.values(json("app-path-routes-manifest.json")) as string[]
     expect(appRoutes.filter((route) => !(route in prerender.routes) && !(route in dynamic)).sort()).toEqual(["/healthz"])
+    // Next records initialStatus 404 for /_not-found only (build/index.ts). The 404 of each language is an ordinary
+    // prerendered page, which the Worker answers with 404 (lib/lang-route.ts, test/lang-route.test.ts).
+    expect(prerender.routes["/_not-found"]?.initialStatus).toBe(404)
+    for (const route of NOT_FOUND) expect(prerender.routes[route], route).toBeDefined()
   })
 
   it("ships the favicon set and the logo files as they are in public/", () => {
@@ -172,6 +179,15 @@ describe.skipIf(!DIR)("the build output", () => {
   // without its styles, and the error screen of the site (app/global-error.tsx) takes over on the
   // client, with its rules in a linked file because the policy refuses an inline <style>. This pins
   // the exception to exactly what it is, so a new kind of violation in the shell fails here.
+  it.each(NOT_FOUND)("%s is the 404 of its language, in that language only", (route) => {
+    const lang = route.slice(1, 3) as "en" | "id"
+    const html = pageHtml(route)
+    expect(html).toMatch(new RegExp(`<html lang="${lang}"[ >]`))
+    expect(html).toContain(NOTICE[lang].notFound.title)
+    expect(html).not.toContain(NOTICE[lang === "en" ? "id" : "en"].notFound.title)
+    expect(html).toMatch(/<meta name="robots" content="noindex"/)
+  })
+
   it.each(ALL_PATHS)("%s names the commit it was built from, for the check after a deploy", (route) => {
     expect(pageHtml(route)).toMatch(/<meta name="release" content="([0-9a-f]{40}|dev)"\/?>/)
   })

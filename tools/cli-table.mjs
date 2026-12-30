@@ -6,7 +6,8 @@
 //
 //   node tools/cli-table.mjs <checkout of sgnd/zoyya at the pinned commit>
 //
-// It builds the command line with Go into a temporary folder and runs it: `zoyya schema -o json` for
+// It builds the command line with Go into a temporary folder, with the version of the release the site offers
+// stamped in as the release workflow stamps it, and runs it: `zoyya schema -o json` for
 // the commands and their flags, `zoyya --help -o text` for the help a terminal shows, and the two sample
 // outputs the site prints. Which commands are built is read from internal/cli/builtin.go (the
 // `handlers` map): every other command answers NOT_BUILT. Nothing is sent anywhere.
@@ -31,10 +32,19 @@ if (head !== pin.commit) {
   process.exit(1)
 }
 
+// The release the site offers (lib/addresses.ts, read as CI's check of the offered release reads it). The command
+// line is built as packaging/build.sh builds a release, with that version stamped in, so a sample prints the
+// version a person installs and not the "dev" of a plain build.
+const offered = /^export const RELEASE_TAG = "v(\d+\.\d+\.\d+)"$/m.exec(readFileSync(new URL("../lib/addresses.ts", import.meta.url), "utf8"))?.[1]
+if (!offered) {
+  console.error("lib/addresses.ts names no RELEASE_TAG")
+  process.exit(1)
+}
+
 const tmp = mkdtempSync(join(tmpdir(), "zoyya-cli-"))
 try {
   const bin = join(tmp, "zoyya")
-  execFileSync("go", ["build", "-mod=readonly", "-o", bin, "./cmd/zoyya"], { cwd: dir, stdio: "inherit" })
+  execFileSync("go", ["build", "-mod=readonly", "-ldflags", `-X main.version=${offered}`, "-o", bin, "./cmd/zoyya"], { cwd: dir, stdio: "inherit" })
   const run = (...args) => execFileSync(bin, args, { encoding: "utf8", env: { PATH: process.env.PATH, HOME: tmp } })
   // What a person sees at a terminal: the text form, which `-o text` asks for when nothing is a terminal.
   const atTerminal = (...args) => run(...args, "-o", "text").trimEnd()

@@ -3,8 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import EnglishLayout, { metadata as englishMetadata } from "../app/(en)/layout"
 import IndonesianLayout, { metadata as indonesianMetadata } from "../app/(id)/layout"
+import EnglishNotFound, { metadata as englishNotFound } from "../app/(en)/en/missing/page"
+import IndonesianNotFound, { metadata as indonesianNotFound } from "../app/(id)/id/missing/page"
 import GlobalNotFound from "../app/global-not-found"
-import { PAGE_META, SKIP_LABEL } from "../lib/site/meta"
+import { NOT_FOUND_TITLE } from "../lib/seo/not-found"
+import { NOTICE, PAGE_META, SKIP_LABEL } from "../lib/site/meta"
 import { THEME_SCRIPT } from "../lib/theme"
 
 // The site has two root layouts, one per language, so every page is prerendered with
@@ -44,6 +47,21 @@ describe("the root layouts", () => {
     expect(markup).toMatch(/^<html lang="en"[ >]/)
     expect(markup).toContain(`<a href="#main" class="ef-skip">${SKIP_LABEL.en}</a>`)
     expect(markup.indexOf("ef-skip")).toBeLessThan(markup.indexOf('<main id="main"'))
+  })
+
+  it("write the 404 of each language in that language only, in its own layout", () => {
+    // Seen 2026-12-29: /id/does-not-exist-xyz was the one 404 of both languages, English first, lang="en".
+    const id = renderToStaticMarkup(createElement(IndonesianLayout, null, createElement(IndonesianNotFound)))
+    expect(id).toMatch(/^<html lang="id"[ >]/)
+    expect(id).toContain(`<h1 class="t-h2">${NOTICE.id.notFound.title}</h1>`)
+    expect(id).not.toContain(NOTICE.en.notFound.title)
+    const en = renderToStaticMarkup(createElement(EnglishLayout, null, createElement(EnglishNotFound)))
+    expect(en).toMatch(/^<html lang="en"[ >]/)
+    expect(en).toContain(`<h1 class="t-h2">${NOTICE.en.notFound.title}</h1>`)
+    expect(en).not.toContain(NOTICE.id.notFound.title)
+    expect(indonesianNotFound.title).toEqual({ absolute: NOT_FOUND_TITLE.id })
+    expect(englishNotFound.title).toEqual({ absolute: NOT_FOUND_TITLE.en })
+    for (const meta of [indonesianNotFound, englishNotFound]) expect(meta.robots).toEqual({ index: false })
   })
 
   it("set the theme before the first paint, with the script of lib/theme.ts, first in the body", () => {

@@ -5,7 +5,7 @@ import { Brand, Btn, Ready, Soon, Win } from "../parts"
 import { InstallTabs } from "../install-tabs"
 import { ATTEST_NOTE, fileOf, SIGNER_WORKFLOW, TESTED_ON } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
-import { RELEASE_DOWNLOAD as RELEASE, RELEASE_URL, REPO_URL } from "@/lib/addresses"
+import { RELEASE_DOWNLOAD as RELEASE, RELEASE_TAG, RELEASE_URL, REPO_URL } from "@/lib/addresses"
 
 const DEB = fileOf("deb", "amd64")
 
@@ -76,16 +76,19 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               <h3 className="t-h3">{t("From source", "Dari kode sumber")}</h3>
               <p className="t-small">
                 {t(
-                  "With Go, the release go.mod names. make gate builds the command line; go build builds the service.",
-                  "Dengan Go, versi yang disebut go.mod. make gate membangun command line; go build membangun layanannya.",
+                  "Needs Go, the version on the toolchain line of go.mod. Build zoyya and zoyyad into one folder, then install the service from there: it copies both to /usr/local and starts zoyyad, as from the archive.",
+                  "Butuh Go, versi yang tertulis di baris toolchain pada go.mod. Bangun zoyya dan zoyyad ke satu folder, lalu pasang layanannya dari sana: perintah itu menyalin keduanya ke /usr/local dan menjalankan zoyyad, sama seperti dari arsip.",
                 )}
               </p>
               <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="src-cmd">
-                <pre id="src-cmd" className="nowrap" tabIndex={0}>
-                  <span className="p">$</span> git clone {REPO_URL}
+                <pre id="src-cmd" className="cmd" tabIndex={0}>
+                  <span className="p">$</span> git clone --branch {RELEASE_TAG} {REPO_URL}
                   {"\n"}
-                  <span className="p">$</span> cd zoyya &amp;&amp; make gate{"\n"}
-                  <span className="p">$</span> go build ./cmd/zoyyad
+                  <span className="p">$</span> cd zoyya{"\n"}
+                  <span className="p">$</span> go build -o bin/zoyya ./cmd/zoyya{"\n"}
+                  <span className="p">$</span> go build -o bin/zoyyad ./cmd/zoyyad{"\n"}
+                  <span className="p">$</span> sudo ./bin/zoyya service install{"\n"}
+                  <span className="p">$</span> zoyya status
                 </pre>
               </Win>
             </div>
@@ -128,7 +131,7 @@ export function DownloadPage({ lang }: { lang: Lang }) {
               {t("Signing with a package key", "Penandatanganan dengan kunci paket")} <Soon lang={lang} />
             </p>
             <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="verify-cmd">
-              <pre id="verify-cmd" className="nowrap" tabIndex={0}>
+              <pre id="verify-cmd" className="cmd" tabIndex={0}>
                 <span className="p">$</span> R={RELEASE}{"\n"}
                 <span className="p">$</span> curl -LO $R/SHA256SUMS{"\n"}
                 <span className="p">$</span> curl -LO $R/<span className="fn">{DEB}</span>{"\n"}
@@ -162,10 +165,10 @@ export function DownloadPage({ lang }: { lang: Lang }) {
                   ],
                   [
                     "user",
-                    ["systemd, and polkit 125 or newer", "systemd, dan polkit 125 atau yang lebih baru"],
+                    ["systemd, and polkit 125 or 126", "systemd, dan polkit 125 atau 126"],
                     [
-                      "systemd runs zoyyad. polkit asks for an admin's password before a change that loosens; without it, Zoyya asks for a typed code.",
-                      "systemd menjalankan zoyyad. polkit meminta kata sandi admin sebelum perubahan yang melonggarkan; tanpa polkit, Zoyya meminta kode yang diketik.",
+                      "systemd runs zoyyad. polkit asks for an admin's password before a change that loosens. The deb and rpm need polkit 125 or newer; an install from the archive or from source needs 126 or newer, which reads the action it puts in /usr/local. Without it, Zoyya asks for a typed code.",
+                      "systemd menjalankan zoyyad. polkit meminta kata sandi admin sebelum perubahan yang melonggarkan. Paket deb dan rpm butuh polkit 125 atau yang lebih baru; pemasangan dari arsip atau dari kode sumber butuh 126 atau yang lebih baru, yang membaca aksi yang ditaruhnya di /usr/local. Tanpa polkit, Zoyya meminta kode yang diketik.",
                     ],
                   ],
                   [

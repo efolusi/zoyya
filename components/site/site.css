@@ -1379,6 +1379,12 @@ h2 + .t-lead,
 .src {
   margin-top: 24px;
 }
+/* each source a link in the sentence, drawn as the docs draw a link in text */
+.src a {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .when-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1641,11 +1647,12 @@ h2 + .t-lead,
     color: var(--text-primary);
   }
 }
-/* A command never wraps: on a narrow screen its line scrolls inside the terminal, and copy takes it whole. */
-.win pre.nowrap {
-  white-space: pre;
-  overflow-wrap: normal;
-  overflow-x: auto;
+/* A command line stays inside its terminal: on a narrow screen it wraps, and the part that wraps stands indented
+   under its own line, so it never reads as a new command (each command starts with its $). Copy takes it whole. */
+.win pre.cmd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-indent: 2ch hanging each-line;
 }
 .soon-rows {
   list-style: none;
@@ -1985,18 +1992,49 @@ h2 + .t-lead,
   .plan .price b {
     font-size: var(--text-4xl);
   }
-  /* compare */
-  /* The first two columns, the fact and zoyya, fit a 390 px screen whole; the other two scroll in. */
-  .cmp {
-    min-width: 728px;
-    table-layout: fixed;
+  /* compare: each fact is a block of its own, the fact as its heading and each firewall's answer under the
+     firewall's name, so all three answers are read whole on a phone (seen 2026-12-29 at 500 px: the third column was
+     cut mid-sentence and the fourth was out of view). The table keeps its roles (compare.tsx), so a screen reader still
+     reads it as a table. */
+  .cmp,
+  .cmp tbody,
+  .cmp tr,
+  .cmp th,
+  .cmp td {
+    display: block;
+    width: auto;
   }
-  .cmp th:first-child {
-    width: 128px;
+  .cmp thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .cmp td,
-  .cmp th:not(:first-child) {
-    width: 200px;
+  .cmp tbody tr + tr {
+    border-top: 1px solid var(--border-default);
+  }
+  /* beats .cmp th:first-child, which sets the column's width at the table's widths */
+  .cmp tbody th[scope="row"] {
+    width: auto;
+    padding: 16px 16px 8px;
+    border-bottom: 0;
+  }
+  .cmp td {
+    padding: 8px 16px;
+    border-bottom: 0;
+  }
+  .cmp td:last-child {
+    padding-bottom: 16px;
+  }
+  .cmp td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    margin-bottom: 2px;
+    font: 600 var(--text-sm) / 1.4 var(--font-sans);
+    color: var(--text-primary);
   }
   /* A mode's badge goes under its words, so the words keep the row's width; it keeps --text-chip-gap from them. */
   .mode {
