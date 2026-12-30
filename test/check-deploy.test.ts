@@ -14,12 +14,16 @@ const NEW = "2222222222222222222222222222222222222222"
 const RULE = "public, max-age=0, must-revalidate"
 
 /** One answer of the stand-in: a version's page, an error status, or a dropped connection. */
-type Answer = { sha: string; cacheControl?: string; status?: number; cfCacheStatus?: string } | "drop"
+type Answer = { sha: string; cacheControl?: string; status?: number; cfCacheStatus?: string; setCookie?: string } | "drop"
 /** Which answer the n-th request (counted from 1) for `path` gets. */
 type Route = (path: string, n: number) => Answer
 
 let server: Server | undefined
-afterEach(() => server?.close())
+let seenCookies: string[] = []
+afterEach(() => {
+  server?.close()
+  seenCookies = []
+})
 
 async function site(route: Route): Promise<string> {
   const seen = new Map<string, number>()
@@ -40,6 +44,8 @@ async function site(route: Route): Promise<string> {
     }
     const headers: Record<string, string> = { "content-type": "text/html; charset=utf-8", "cache-control": answer.cacheControl ?? RULE }
     if (answer.cfCacheStatus) headers["cf-cache-status"] = answer.cfCacheStatus
+    if (answer.setCookie) headers["set-cookie"] = answer.setCookie
+    seenCookies.push(request.headers.cookie ?? "")
     response.writeHead(status, headers)
     response.end(`<!DOCTYPE html><html><head><meta name="release" content="${answer.sha}"/></head><body>${path}</body></html>`)
   })
@@ -103,6 +109,14 @@ describe("the check after a deploy", () => {
       `/en/docs is not the page of ${NEW} after 5 tries; last try: /en/docs is still the page of the version before`,
     )
     await expect(run((path) => (path === "/en" ? { sha: OLD } : newPage))).rejects.toThrow(`/en is not the page of ${NEW}`)
+  })
+
+  it("fails a page whose answer carries Set-Cookie, and reads each page as a reader with no stored choice", async () => {
+    await expect(run((path) => (path === "/id" ? { sha: NEW, setCookie: "lang=id; Path=/" } : newPage))).rejects.toThrow("/id carries Set-Cookie: lang=id; Path=/")
+    seenCookies = []
+    await run(() => newPage)
+    expect(seenCookies.length).toBeGreaterThan(0)
+    expect(seenCookies.every((cookie) => cookie === "")).toBe(true)
   })
 
   it("fails at once when a Cloudflare cache answered a page, old or new", async () => {

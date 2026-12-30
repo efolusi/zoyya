@@ -21,7 +21,9 @@ browser language, the country, then English, with `Cache-Control: private, no-st
 from before `/en` (`/pricing`, `/docs/<page>` and the other page names) are a permanent `308` to the same page under
 `/en`, because links from outside point there. A page's canonical is the page itself; `hreflang` names `/en/...`,
 `/id/...` and `/` as `x-default`. The sitemap and every link use the fixed addresses, and the language switch links
-to the same page in the other language. Reading a page in a language the cookie does not name stores that language. The theme choice is kept by Meridian's theme
+to the same page in the other language. Each page's own script stores its language in the cookie `lang` when it
+loads (Meridian's `languageCookie`, in `components/shared/remember-language.tsx`), so a reader who opened `/en` on
+purpose gets `/en` from `/` next time. No page answer carries `Set-Cookie`, so a cache may keep a page. The theme choice is kept by Meridian's theme
 button (localStorage `efolusi-theme` and the cookie `efolusi_theme`).
 
 - `app/`: the routes, the social cards (`app/og/<lang>.png`), `robots.txt` (with its Content-Signal line), the sitemap, `llms.txt`, `llms-full.txt` and `/healthz`.
@@ -148,8 +150,8 @@ serve the old page once more after a deploy. `worker.ts` wraps OpenNext's Worker
 its own rule, and those under `/_next/static` change their names with their content.
 
 After the deploy, `tools/check-deploy.mjs` waits until `/healthz` names the tag's commit, then reads `/en`, `/id`,
-`/en/pricing` and `/en/docs` until each is the page of that commit, and checks that each has that rule. Each read carries
-the page's own language as the cookie `lang`, so no page has a choice to store. It tries each
+`/en/pricing` and `/en/docs` until each is the page of that commit, and checks that each has that rule and carries no
+`Set-Cookie`. It tries each
 address 30 times, 5 s apart; an error answer or a failed request is tried again within that wait. A new deployment
 takes up to a few seconds to reach every Cloudflare location, and until then a request may still be answered by the
 version before ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)), so

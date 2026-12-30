@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { languageRedirect, withLanguage } from "../lib/lang-route"
+import { withPageCache } from "../lib/cache"
+import { languageRedirect } from "../lib/lang-route"
 
 // The language rule of every Efolusi site: the stored choice, then the browser language, then the country,
 // then English. Every page has a fixed address under /en or /id; only the root `/` picks between them.
@@ -89,29 +90,31 @@ describe("the old English addresses", () => {
 })
 
 describe("the stored choice", () => {
-  it("is written when a page is read in a language the cookie does not name, and that answer is private", () => {
-    const r = withLanguage(at("/id/pricing"), page())
-    expect(r.headers.get("set-cookie")).toBe("lang=id; Path=/; Max-Age=31536000; SameSite=Lax; Secure")
-    expect(r.headers.get("cache-control")).toBe("private, no-store")
-    expect(withLanguage(at("/en/pricing", { cookie: "lang=id" }), page()).headers.get("set-cookie")).toContain("lang=en")
+  it("is read by the picker: a reader in Indonesia who chose English goes to /en", () => {
+    expect(pick({ cookie: "lang=en", "cf-ipcountry": "ID" })).toBe("/en")
+    expect(pick({ cookie: "lang=en", "accept-language": "id-ID,id;q=0.9", "cf-ipcountry": "ID" })).toBe("/en")
+    expect(pick({ cookie: "lang=id", "cf-ipcountry": "US" })).toBe("/id")
   })
 
-  it("is not written when it already names the page's language, or when an English page is read with none", () => {
-    for (const [path, cookie] of [["/id", "lang=id"], ["/en/pricing", "lang=en"], ["/en/pricing", ""]]) {
-      const r = withLanguage(at(path, cookie ? { cookie } : {}), page())
-      expect(r.headers.get("set-cookie"), path).toBeNull()
-      expect(r.headers.get("cache-control"), path).toBe("public, max-age=0, must-revalidate")
+  it("is never written by a page answer: the Worker passes a page through the cache rule only", () => {
+    const worker = readFileSync("worker.ts", "utf8")
+    expect(worker).toContain("return languageRedirect(request) ?? withPageCache(await handler.fetch(request, env, ctx))")
+    expect(worker).not.toMatch(/set-cookie/i)
+    expect(readFileSync("lib/lang-route.ts", "utf8")).not.toMatch(/["'`]set-cookie["'`]|languageCookie/i)
+    for (const path of ["/en", "/en/pricing", "/id", "/id/docs/guides/install"]) {
+      for (const cookie of ["", "lang=en", "lang=id"]) {
+        const request = at(path, cookie ? { cookie, "cf-ipcountry": "ID" } : { "cf-ipcountry": "ID" })
+        expect(languageRedirect(request), path).toBeNull()
+        const r = withPageCache(page("public, s-maxage=31536000"))
+        expect(r.headers.get("set-cookie"), `${path} ${cookie}`).toBeNull()
+        expect(r.headers.get("cache-control"), path).toBe("public, max-age=0, must-revalidate")
+      }
     }
   })
 
-  it("leaves files and errors alone", () => {
-    const css = new Response("x", { headers: { "content-type": "text/css" } })
-    expect(withLanguage(at("/id/x.css"), css)).toBe(css)
-    const missing = new Response("x", { status: 404, headers: { "content-type": "text/html" } })
-    expect(withLanguage(at("/id/nope"), missing)).toBe(missing)
-  })
-
-  it("is applied by the Worker in front of every page", () => {
-    expect(readFileSync("worker.ts", "utf8")).toContain("languageRedirect(request) ?? withLanguage(request, withPageCache(")
+  it("is written by the page's own script, on every page of both languages", () => {
+    const root = readFileSync("components/shared/root-document.tsx", "utf8")
+    expect(root).toContain("<RememberLanguage lang={lang} />")
+    expect(readFileSync("components/shared/remember-language.tsx", "utf8")).toContain("document.cookie = languageCookie(lang)")
   })
 })
