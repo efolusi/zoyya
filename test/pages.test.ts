@@ -177,7 +177,7 @@ describe("the copy", () => {
       "The question at the moment of the connection, the map and the traffic chart on the Mac; blocklists on the phone.", // the apps, Coming soon
       "iPhone and iPad: blocklists on the device", // ditto
       "Blocklists and your own rules on the device; answer a question of your Mac.", // ditto
-      "Rules, profiles and blocklists in the app", // a fact of Little Snitch
+      "Rules, profiles and blocklists in the app", // a fact of another firewall, on the compare page
       "Read how Zoyya keeps devices safe", // the link to the security page from the Office plan, Coming soon
       "What Zoyya does not protect against, so you can plan around it.", // the limits
       "Report a flaw", // the link to SECURITY.md
@@ -277,7 +277,7 @@ describe("the illustration and truth fixes of 2026-12-22", () => {
   })
 
   it("gives every firewall of the compare picture its gate, and the Z of zoyya only to zoyya's", () => {
-    // zoyya's gate carries the Z (four strokes in --z-mark); Little Snitch and LuLu get a gate of their own,
+    // zoyya's gate carries the Z (four strokes in --z-mark); the other two firewalls get a gate of their own,
     // neutral, with no mark: the picture must not draw the other two as zoyya installations.
     expect(ART.compare.svg.match(/stroke="var\(--z-mark\)"/g)?.length).toBe(4)
     expect(ART.compare.svg.match(/data-gate="neutral"/g)?.length).toBe(2)

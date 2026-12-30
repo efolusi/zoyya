@@ -160,8 +160,8 @@ export const CLAIMS: Record<string, readonly Source[]> = {
 /** Sentences that use one of the words but claim nothing zoyya does today, each with the reason. */
 export const NOT_CLAIMS: Record<string, string> = {
   "Which systems does Zoyya run on?": "a question",
-  "Rules, profiles and blocklists in the app": "a fact of Little Snitch",
-  "Allows or denies each connection": "a fact of Little Snitch and LuLu",
+  "Rules, profiles and blocklists in the app": "a fact of another firewall, on the compare page",
+  "Allows or denies each connection": "a fact of the other firewalls, on the compare page",
   "Blocking": "the name of a row of the comparison",
   "read": "the name of a tier",
   "Build Zoyya into a closed product, or work where AGPL is not allowed: a commercial licence is there for that.": "the licence, not a function",

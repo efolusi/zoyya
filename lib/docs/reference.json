@@ -569,8 +569,7 @@
       },
       "examples": [
         "zoyya import rules-backup.toml",
-        "zoyya import list.lsrules --format lsrules --dry-run",
-        "zoyya import lulu-rules.json --format lulu"
+        "zoyya import list.lsrules --format lsrules --dry-run"
       ],
       "flags": [
         {
@@ -578,8 +577,8 @@
           "shorthand": "",
           "type": "word",
           "usage": {
-            "en": "zoyya, lsrules or lulu",
-            "id": "zoyya, lsrules, atau lulu"
+            "en": "zoyya, or a format of rules exported from other firewalls",
+            "id": "zoyya, atau format aturan yang diekspor dari firewall lain"
           }
         },
         {
