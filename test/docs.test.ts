@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { generate, NAME_FIXES, serialise } from "../tools/docs-gen.mjs"
+import { FORMAT_TEXT, generate, serialise } from "../tools/docs-gen.mjs"
 import CATALOGUE from "../lib/docs/catalogue.json"
 import WORDS from "../lib/docs/words.id.json"
 import { CommandPage, CommandsIndexPage, ErrorsPage, GuidePage } from "../components/site/docs/pages"
@@ -15,8 +15,8 @@ import { COMMAND_PAGES, DOC_PAGES, DOC_PATHS, GUIDE_PAGES, REF, docPath, restOf,
 import { docPageJsonLd, pageJsonLd } from "../lib/seo/json-ld"
 import { llmsTxt } from "../lib/seo/llms"
 import { LANGS, type Lang } from "../lib/site/i18n"
-import { attrs, decode, elementsWith, SITE, textOf } from "./site"
 import { PAGE_META } from "../lib/site/meta"
+import { attrs, decode, elementsWith, SITE, textOf } from "./site"
 
 /**
  * The pages below /docs against the catalogue of the command line (lib/docs/catalogue.json, the output of
@@ -316,9 +316,9 @@ describe("the claims of the guides and the error help", () => {
 describe("other firewall products are named on the compare page only", () => {
   const NAMES = /little ?snitch|littlesnitch|lulu|objective-see/i
 
-  it("keeps every NAME_FIXES key a text of the catalogue, so a fix never goes stale", () => {
-    const text = readFileSync(new URL("../lib/docs/catalogue.json", import.meta.url), "utf8")
-    for (const key of Object.keys(NAME_FIXES)) expect(text, key).toContain(JSON.stringify(key).slice(1, -1))
+  it("still finds the import --format flag in the catalogue, so its text is replaced", () => {
+    const reference = readFileSync(new URL("../lib/docs/reference.json", import.meta.url), "utf8")
+    expect(reference).toContain(FORMAT_TEXT)
   })
 
   it("names none of them in the text of any page but compare, its meta, the reference or the Indonesian words", () => {
