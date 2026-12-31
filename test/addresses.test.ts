@@ -11,6 +11,7 @@ const HOSTS = new Set([
   "zoyya.efolusi.com", // this site
   "efolusi.com", // the company, the terms and the privacy policy
   "github.com", // the source, the issues, the licence, the security policy
+  "example.com", // the reserved example host a reader asks for in the first-use guide; answered 200 on 2026-12-31
   "static.cloudflareinsights.com", // Cloudflare Web Analytics beacon, allowed by the CSP
   "cloudflareinsights.com", // where the beacon posts, allowed by the CSP
   // the sources under the table of the compare page, the only page that names other firewalls; answered 200 on 2026-12-30
