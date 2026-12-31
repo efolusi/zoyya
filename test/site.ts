@@ -84,3 +84,37 @@ export function elementsWith(html: string, attr: string): { value: string; inner
   }
   return out
 }
+
+/** A piece of markup without the elements that carry an attribute with this value (any value when none is given). */
+function withoutElements(html: string, attr: string, value?: string): string {
+  let out = html
+  for (;;) {
+    const found = elementsWith(out, attr).find((e) => value === undefined || e.value === value)
+    if (!found) return out
+    const at = out.indexOf(found.open)
+    out = out.slice(0, at) + out.slice(at + found.open.length + found.inner.length)
+  }
+}
+
+/**
+ * The texts a reader sees in the main part of a page that its Markdown copy does not have, in the order of the page.
+ * What the copy leaves out on purpose is named here, apart from tools/markdown.mjs, so a part that the tool starts to
+ * drop is found: pictures with their labels, menus, buttons, the search, and the drawn number of a step.
+ */
+export function missingFromMarkdown(html: string, markdown: string): string[] {
+  let main = (/<main\b[\s\S]*?<\/main>/.exec(html)?.[0] ?? "").replace(/<svg\b[\s\S]*?<\/svg>|<(nav|button|script)\b[\s\S]*?<\/\1>|<span class="n">\d+<\/span>/g, "")
+  main = withoutElements(withoutElements(main, "data-art"), "role", "search")
+  // Only letters and digits are compared: the signs of Markdown and the spaces between two parts are the tool's own.
+  const bare = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, "")
+  const copy = bare(markdown)
+  const missing: string[] = []
+  let at = 0
+  for (const text of main.split(/<[^>]+>/).map(decode)) {
+    const words = bare(text)
+    if (!words) continue
+    const found = copy.indexOf(words, at)
+    if (found === -1) missing.push(text.trim())
+    else at = found + words.length
+  }
+  return missing
+}

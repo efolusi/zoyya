@@ -8,6 +8,7 @@ import { ALL_PATHS as SIX_PAGES, NOTICE } from "../lib/site/meta"
 import { DOC_PATHS } from "../lib/docs/site"
 import { THEME_SCRIPT } from "../lib/theme"
 import { decode } from "../tools/markdown.mjs"
+import { missingFromMarkdown } from "./site"
 
 /**
  * Checks a real build, not the source: `pnpm run check:build` points ZOYYA_BUILD_DIR at the output of
@@ -142,6 +143,8 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(text.startsWith(`---\ntitle: ${JSON.stringify(title)}\ndescription: "`)).toBe(true)
     expect(text).toMatch(/\n---\n\n# \S/)
     expect(text.length).toBeGreaterThan(300)
+    // Every text of the built page is in the copy, in its order: a part the tool drops is named here.
+    expect(missingFromMarkdown(pageHtml(route), text)).toEqual([])
   })
 
   it("dates every page of the sitemap when the build had the history to read it", () => {

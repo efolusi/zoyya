@@ -10,6 +10,8 @@
 // description as front matter, then the text of <main>. Left out are the header and the footer (outside <main>),
 // the side list and the breadcrumb of the docs, buttons, the search, the pictures with their labels, and the drawn number
 // of a step, which its list already counts. A badge such as Coming soon stays, in brackets. A link names the full address of its page.
+// An element that shows one of several parts at a time (the install tabs) names all of them, as Markdown, in
+// data-markdown; the copy takes that text in its place.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -122,6 +124,10 @@ function blocks(nodes, base) {
     }
     if (leftOut(node)) continue
     flush()
+    if (node.attrs["data-markdown"]) {
+      out.push(node.attrs["data-markdown"])
+      continue
+    }
     const heading = /^h([1-6])$/.exec(node.tag)
     if (heading) {
       const text = inline(node.children, base).trim()
