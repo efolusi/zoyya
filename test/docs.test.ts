@@ -7,7 +7,8 @@ import CATALOGUE from "../lib/docs/catalogue.json"
 import WORDS from "../lib/docs/words.id.json"
 import { CommandPage, CommandsIndexPage, ErrorsPage, GuidePage } from "../components/site/docs/pages"
 import { filterItems } from "../components/site/docs/search"
-import { RELEASE_TAG } from "../lib/addresses"
+import { GH_CLI_URL, RELEASE_TAG } from "../lib/addresses"
+import { linesOf } from "../lib/install"
 import { CLI } from "../lib/cli/table"
 import { ERROR_HELP } from "../lib/docs/errors"
 import { GUIDES } from "../lib/docs/guides"
@@ -288,7 +289,7 @@ describe("what engines read", () => {
 
   it("lists every docs page in llms.txt, in both languages", () => {
     const text = llmsTxt()
-    for (const path of DOC_PATHS) expect(text).toContain(`https://zoyya.efolusi.com${path})`)
+    for (const path of DOC_PATHS) expect(text).toContain(`https://zoyya.efolusi.com${path}.md)`)
   })
 })
 
@@ -425,6 +426,23 @@ describe("the first steps of a newcomer", () => {
       expect(decode(html), path).toContain(note)
     }
     expect(blocks).toBeGreaterThanOrEqual(5)
+    // and where to get it: the link stands right after each note
+    for (const { path, html } of [...SITE, ...ALL].filter((p) => p.lang === lang && decode(p.html).includes(note)))
+      expect(attrs(html, "href").filter((href) => href === GH_CLI_URL), path).toHaveLength(count(decode(html), note))
+  })
+
+  it("gives the first-use guide the install lines of both processors, and a request that shows the rule at work", () => {
+    const blocks = GUIDES.find((g) => g.slug === "first-use")!.blocks
+    const commands = blocks.flatMap((b) => (b.kind === "cmd" ? [b.lines.join("\n")] : []))
+    for (const arch of ["amd64", "arm64"] as const) expect(commands).toContain(linesOf("deb", arch).join("\n"))
+    // The rule, the request it stops, the row of the log, the undo, and the request again: all of one host.
+    const at = (text: string, from = 0) => commands.indexOf(text, from)
+    const rule = at("sudo zoyya rule create --program /usr/bin/curl --host example.com --action deny")
+    const request = "curl --max-time 5 https://example.com"
+    const order = [rule, at(request), at("zoyya connection list --focus example.com"), at("sudo zoyya rule remove r-00000003"), at(request, at(request) + 1)]
+    expect(rule).toBeGreaterThan(-1)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    expect(new Set(order).size).toBe(order.length)
   })
 
   it("links the README of the release the site describes, not of main", () => {
@@ -436,6 +454,32 @@ describe("the first steps of a newcomer", () => {
     const page = ALL.find((p) => p.lang === lang && p.page.kind === "guide" && p.page.slug === "troubleshooting")!.html
     const help = page.slice(page.indexOf('id="help"'))
     expect(attrs(help, "href").slice(0, 2)).toEqual(["https://github.com/sgnd/zoyya/issues", "mailto:hi@efolusi.com"])
+  })
+})
+
+describe("a person's yes and the approval flags", () => {
+  const index = (lang: Lang) => ALL.find((p) => p.lang === lang && p.page.kind === "commands")!.html
+  const row = (html: string, name: string) => [...html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)].map((m) => textOf(m[0])).find((r) => r.includes(`--${name}`)) ?? ""
+
+  it.each(LANGS)("says where --yes is listed that it opens no change for a person only: a password or a typed code does (%s)", (lang) => {
+    const yes = row(index(lang), "yes")
+    expect(yes).toContain(lang === "en" ? "does not open a change that is for a person only" : "tidak membuka perubahan yang hanya untuk manusia")
+    expect(yes).toContain(lang === "en" ? "an admin's password or a typed code" : "kata sandi admin atau kode yang diketik")
+    expect(row(index(lang), "allow-dangerous")).toContain(lang === "en" ? "does not open a change that is for a person only" : "tidak membuka perubahan yang hanya untuk manusia")
+  })
+
+  it.each(LANGS)("never tells a reader, who may be an agent, to add --yes on its own judgement (%s)", (lang) => {
+    for (const [code, help] of Object.entries(ERROR_HELP)) {
+      expect(help[lang].fix, code).not.toMatch(/if you mean it|jika Anda yakin/)
+      if (!help[lang].fix.includes("--yes")) continue
+      const [before] = help[lang].fix.split("--yes")
+      expect(before, code).toContain(lang === "en" ? "a person's yes first" : "persetujuan manusia dulu")
+    }
+    for (const code of ["PROTECTED_TARGET", "CONFIRM_REQUIRED"]) expect(ERROR_HELP[code][lang].fix, code).toContain("--yes")
+    for (const command of REF.commands.filter((c) => c.confirm.some((x) => x.flag === "--yes"))) {
+      const text = textOf(ALL.find((p) => p.lang === lang && p.page.kind === "command" && p.page.slug === command.slug)!.html)
+      expect(text, command.path).toContain(lang === "en" ? "Needs --yes, after a person's yes, when" : "Butuh --yes, setelah manusia setuju, saat")
+    }
   })
 })
 

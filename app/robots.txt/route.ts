@@ -1,29 +1,18 @@
+import { robotsTxt as publicRobots, signInRobotsTxt } from "@efolusi/meridian/agent"
 import { PRODUCTION_HOST, isProductionHost } from "@/lib/seo/hosts"
-
-/**
- * The one Content-Signal value: pages may be indexed, used in an AI answer and used for training. A route
- * handler, because Next's robots metadata has no field for this line.
- */
-export const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes"
 
 export const dynamic = "force-static"
 
-/** Only the production host is indexable; every other host (local, previews) answers Disallow, and names no sitemap. */
+/**
+ * The robots.txt of every Efolusi site (Meridian's @efolusi/meridian/agent): every crawler and each named AI
+ * crawler may read the pages, with the one Content-Signal value. Only the production host is indexable; every
+ * other host (local, previews) keeps every crawler out, and names no sitemap.
+ *
+ * Kept out: /healthz, and the shell Next serves for a crash of the root layout. Neither is a page.
+ */
 export function robotsTxt(): string {
-  if (!isProductionHost()) return ["User-Agent: *", "Disallow: /", ""].join("\n")
-  const origin = `https://${PRODUCTION_HOST}`
-  return [
-    "User-Agent: *",
-    `Content-Signal: ${CONTENT_SIGNAL}`,
-    "Allow: /",
-    "Disallow: /healthz",
-    // The shell Next serves for a crash of the root layout: it is not a page.
-    "Disallow: /_global-error",
-    "",
-    `Host: ${origin}`,
-    `Sitemap: ${origin}/sitemap.xml`,
-    "",
-  ].join("\n")
+  if (!isProductionHost()) return signInRobotsTxt()
+  return publicRobots({ sitemap: `https://${PRODUCTION_HOST}/sitemap.xml`, disallow: ["/healthz", "/_global-error"] })
 }
 
 export function GET() {

@@ -7,6 +7,7 @@ import { cssViolations, parsePolicy, violations } from "../lib/csp-test-support"
 import { ALL_PATHS as SIX_PAGES, NOTICE } from "../lib/site/meta"
 import { DOC_PATHS } from "../lib/docs/site"
 import { THEME_SCRIPT } from "../lib/theme"
+import { decode } from "../tools/markdown.mjs"
 
 /**
  * Checks a real build, not the source: `pnpm run check:build` points ZOYYA_BUILD_DIR at the output of
@@ -133,6 +134,16 @@ describe.skipIf(!DIR)("the build output", () => {
     }
   })
 
+  it.each(ALL_PATHS)("%s has its Markdown copy in the assets of the Worker, with the title of the page", (route) => {
+    // tools/markdown.mjs writes the copies in the Worker build only; `next build` alone has none.
+    if (!worker) return
+    const text = readFileSync(join(dir, "assets", `${route.slice(1)}.md`), "utf8")
+    const title = decode(/<title>([^<]*)<\/title>/.exec(pageHtml(route))![1])
+    expect(text.startsWith(`---\ntitle: ${JSON.stringify(title)}\ndescription: "`)).toBe(true)
+    expect(text).toMatch(/\n---\n\n# \S/)
+    expect(text.length).toBeGreaterThan(300)
+  })
+
   it("dates every page of the sitemap when the build had the history to read it", () => {
     if (worker) return
     const body = readFileSync(join(dir, "server/app/sitemap.xml.body"), "utf8")
@@ -173,12 +184,6 @@ describe.skipIf(!DIR)("the build output", () => {
     }
   })
 
-  // /_global-error is Next's own shell for a failure of the root layout. Next writes it into every
-  // build, with or without app/global-error.tsx, with inline styles of its own that this policy
-  // refuses; the Worker serves it at that path (200, read on a local Worker). The text stays readable
-  // without its styles, and the error screen of the site (app/global-error.tsx) takes over on the
-  // client, with its rules in a linked file because the policy refuses an inline <style>. This pins
-  // the exception to exactly what it is, so a new kind of violation in the shell fails here.
   it.each(NOT_FOUND)("%s is the 404 of its language, in that language only", (route) => {
     const lang = route.slice(1, 3) as "en" | "id"
     const html = pageHtml(route)
@@ -192,6 +197,12 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(pageHtml(route)).toMatch(/<meta name="release" content="([0-9a-f]{40}|dev)"\/?>/)
   })
 
+  // /_global-error is Next's own shell for a failure of the root layout. Next writes it into every
+  // build, with or without app/global-error.tsx, with inline styles of its own that this policy
+  // refuses; the Worker serves it at that path (200, read on a local Worker). The text stays readable
+  // without its styles, and the error screen of the site (app/global-error.tsx) takes over on the
+  // client, with its rules in a linked file because the policy refuses an inline <style>. This pins
+  // the exception to exactly what it is, so a new kind of violation in the shell fails here.
   it("knows the one page it cannot make fit the policy, and what is wrong with it", () => {
     expect(violations(pageHtml("/_global-error"), CSP)).toEqual(["style-src: inline <style>", "style-src-attr: a style attribute"])
   })

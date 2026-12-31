@@ -5,7 +5,8 @@ import { CHANGELOG_URL, RELEASE_TAG, RELEASES_URL, REPO_URL } from "../lib/addre
 import { SOURCES } from "../components/site/pages/compare"
 import { SOON } from "../components/site/parts"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../lib/legal"
-import { ALL_PATHS, PAGE_META } from "../lib/site/meta"
+import { ALL_PATHS, CARD, PAGE_META } from "../lib/site/meta"
+import { CLI, commandOf } from "../lib/cli/table"
 import { DOC_PATHS } from "../lib/docs/site"
 import { LANGS, otherLang, PAGES, pathOf } from "../lib/site/i18n"
 import { CLAIMS, NOT_CLAIMS } from "./claims"
@@ -25,7 +26,10 @@ describe("every page", () => {
     // The h1 is the phone LCP element: faded in from opacity 0, it put LCP near 4 s. The lines below it keep the entrance.
     const h1 = /<h1\b[^>]*>/.exec(p.html)?.[0] ?? ""
     expect(h1, p.path).not.toMatch(/\bclass="[^"]*\benter(-art)?\b/)
-    expect(p.html, p.path).toMatch(/<[a-z]+ class="[^"]*\benter\b/)
+    // "enter" as a class of its own: enter-art, the picture's entrance, is another one.
+    const entering = elementsWith(p.html.replace(/<svg\b[\s\S]*?<\/svg>/g, ""), "class").filter((e) => e.value.split(" ").includes("enter"))
+    expect(entering.length, p.path).toBeGreaterThan(0)
+    for (const e of entering) expect(e.inner, `${p.path}: an h1 inside ${e.open}`).not.toMatch(/<h1\b/)
   })
 
   it.each(SITE.map((p) => [p.path, p] as const))("draws every icon it names: none is an empty frame (%s)", (_path, p) => {
@@ -297,6 +301,59 @@ describe("what the pages say zoyya does", () => {
   })
 })
 
+describe("words that no other check reads", () => {
+  // A boast in one of these lines, another licence, an older kernel, a command that is not built or a claim in one
+  // language only passed every check before. The lines are written out here on purpose: a change to one is a decision.
+  const footer = (lang: "en" | "id") => /<footer[\s\S]*?<\/footer>/.exec(page(lang, "home").html)![0]
+  const first = (html: string, pattern: RegExp) => textOf(pattern.exec(html)?.[1] ?? "").trim()
+
+  it("holds the headline of the home page, the line of the social card and the two lines of the footer", () => {
+    const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/
+    expect(first(page("en", "home").html, h1)).toBe("The per-program firewall for you and your AI agents")
+    expect(first(page("id", "home").html, h1)).toBe("Firewall per program untuk Anda dan agen AI Anda")
+    expect(CARD).toEqual({ en: "The per-program firewall for you and your AI agents", id: "Firewall per program untuk Anda dan agen AI Anda" })
+    const about = /<div class="foot-brand">[\s\S]*?<p class="t-small">([\s\S]*?)<\/p>/
+    expect(first(footer("en"), about)).toBe("A per-program firewall from the command line, for your own computer and the AI agents you run on it.")
+    expect(first(footer("id"), about)).toBe("Firewall per program dari command line, untuk komputer Anda sendiri dan agen AI yang Anda jalankan di dalamnya.")
+    const legal = /<div class="foot-bottom"><span class="t-small">([\s\S]*?)<\/span>/
+    expect(first(footer("en"), legal)).toBe(`© 2026 ${LEGAL_ENTITY}. The command line is free software under AGPL-3.0, © ${CLI_HOLDER}. Product names and logos are trademarks of their owners.`)
+    expect(first(footer("id"), legal)).toBe(`© 2026 ${LEGAL_ENTITY}. Command line-nya perangkat lunak bebas di bawah AGPL-3.0, © ${CLI_HOLDER}. Nama dan logo produk adalah merek dagang pemiliknya.`)
+  })
+
+  it.each(PAGES)("names the same licences in both languages (%s)", (name) => {
+    const licences = (lang: "en" | "id") => (textOf(page(lang, name).html).match(/\bA?GPL(?:v?-?\d+(?:\.\d+)*(?:-only)?)?|\bApache(?:-\d+(?:\.\d+)*)?|\bMIT\b|\bBSD\b|\bMPL\b/g) ?? []).sort()
+    expect(licences("en")).toContain("AGPL-3.0")
+    expect(licences("id")).toEqual(licences("en"))
+  })
+
+  it("names one oldest kernel, the one the README of the release names, in the badge too", () => {
+    // test/claims.ts holds "Linux 5.9 or later" to that README.
+    const oldest = SITE.flatMap((p) => [...textOf(p.html).matchAll(/Linux (\d+\.\d+) (?:(?:and|or) later|(?:dan|atau) yang lebih baru)/g)].map((m) => m[1]))
+    expect(oldest.length).toBeGreaterThanOrEqual(6)
+    expect(new Set(oldest)).toEqual(new Set(["5.9"]))
+    for (const lang of LANGS) {
+      const sensor = elementsWith(page(lang, "home").html, "id").find((e) => e.value === "sensor")?.inner ?? ""
+      expect(textOf(sensor)).toContain(lang === "en" ? "Linux 5.9 and later" : "Linux 5.9 dan yang lebih baru")
+    }
+  })
+
+  it.each(SITE.map((p) => [p.path, p] as const))("names a command that is not built only beside Coming soon, in running text too (%s)", (_path, p) => {
+    for (const s of sentencesOf(textOf(withoutSoonBlocks(p.html).replace(/<pre\b[\s\S]*?<\/pre>/g, "")))) {
+      for (const m of s.matchAll(/\bzoyya ((?:[a-z][a-z-]*)(?: [a-z][a-z-]*){0,3})/g)) {
+        const command = commandOf(m[1])
+        if (command && !s.includes(SOON[p.lang])) expect(CLI.built, `${p.path}: ${s}`).toContain(command)
+      }
+    }
+  })
+
+  it.each(PAGES)("says as many sentences in Indonesian as in English, line by line, so no claim stands in one language only (%s)", (name) => {
+    const lines = (lang: "en" | "id") => textOf(page(lang, name).html).split("\n")
+    const [en, id] = [lines("en"), lines("id")]
+    expect(id).toHaveLength(en.length)
+    en.forEach((line, n) => expect(sentencesOf(id[n]).length, `${line} | ${id[n]}`).toBe(sentencesOf(line).length))
+  })
+})
+
 describe("the illustration and truth fixes of 2026-12-22", () => {
   it.each(LANGS)("labels the question of the hero picture Coming soon, and shows seen, logged and denied by a rule as working (%s)", (lang) => {
     const home = page(lang, "home").html
@@ -341,8 +398,18 @@ describe("the newcomer walk of 2026-12-29", () => {
     expect(folders.map((m) => m[2]).sort()).toEqual(["zoyya", "zoyyad"])
     expect(new Set(folders.map((m) => m[1])).size).toBe(1)
     expect(lines).toContain(`$ sudo ./${folders[0][1]}/zoyya service install`)
+    // service install refuses a folder or a program that its group may write, which a umask of 002 makes of all three.
+    const [close, build, install] = [`$ chmod go-w . ${folders[0][1]} ${folders[0][1]}/*`, folders.at(-1)![0], `$ sudo ./${folders[0][1]}/zoyya service install`].map((l) => lines.indexOf(l))
+    expect(close).toBeGreaterThan(build)
+    expect(close).toBeLessThan(install)
     expect(lines.at(-1)).toBe("$ zoyya status")
     expect(textOf(page(lang, "download").html)).not.toContain("make gate")
+  })
+
+  it.each(LANGS)("says of polkit that 125 is the oldest version, not that two versions work (%s)", (lang) => {
+    const needs = textOf(elementsWith(page(lang, "download").html, "id").find((e) => e.value === "needs")?.inner ?? "")
+    expect(needs).toContain(lang === "en" ? "systemd, and polkit 125 or newer" : "systemd, dan polkit 125 atau yang lebih baru")
+    expect(needs).not.toMatch(/125 (or|atau) 126/)
   })
 
   it.each(LANGS)("links each source of the compare page, in the sentence that names it (%s)", (lang) => {

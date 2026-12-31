@@ -28,6 +28,9 @@ export const ATTEST_NOTE: Record<Lang, string> = {
   id: "gh attestation verify butuh GitHub CLI (gh). Tanpa gh, lewati baris itu: sha256sum sudah membandingkan file dengan SHA256SUMS.",
 }
 
+/** The link after that note, to how the GitHub CLI is installed (GH_CLI_URL). */
+export const ATTEST_LINK: Record<Lang, string> = { en: "Install the GitHub CLI", id: "Pasang GitHub CLI" }
+
 /**
  * The kernel series the sensor's tests run on in the CI of the command line (kernel-matrix in
  * .github/workflows/ci.yml), as the README of the release says (test/cli-source.test.ts holds both to these).

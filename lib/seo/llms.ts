@@ -1,3 +1,4 @@
+import { markdownPath } from "@efolusi/meridian/agent"
 import { CONTACT_EMAIL, EFOLUSI_URL, ISSUES_URL, LICENSE_URL, RELEASE_URL, REPO_URL, SECURITY_URL } from "../addresses"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../legal"
 import { PAGE_META } from "../site/meta"
@@ -9,15 +10,15 @@ import { OPERATING_SYSTEMS, SOFTWARE_VERSION } from "./json-ld"
 /**
  * /llms.txt (llmstxt.org): what zoyya is, its facts and its pages, for an agent that reads the site. Built
  * from the titles and descriptions the pages carry and the release the site describes, so it cannot drift
- * from them (test/llms.test.ts).
+ * from them (test/llms.test.ts). Each link leads to the Markdown copy of its page (tools/markdown.mjs).
  */
 export function llmsTxt(): string {
   const origin = `https://${PRODUCTION_HOST}`
   const pages = (lang: Lang) =>
-    PAGES.map((page) => `- [${PAGE_META[page][lang].title}](${origin}${pathOf(lang, page)}): ${PAGE_META[page][lang].description}`)
+    PAGES.map((page) => `- [${PAGE_META[page][lang].title}](${origin}${markdownPath(pathOf(lang, page))}): ${PAGE_META[page][lang].description}`)
   // A command is written in backticks, as code: its name is the lower-case command, not the product name.
   const code = (text: string) => text.replace(/\bzoyya(?: [a-z][a-z-]*)+/g, (command) => `\`${command}\``)
-  const docs = (lang: Lang) => DOC_PAGES.map((page) => `- [${code(page.title[lang])}](${origin}${docPath(lang, restOf(page))}): ${code(page.description[lang])}`)
+  const docs = (lang: Lang) => DOC_PAGES.map((page) => `- [${code(page.title[lang])}](${origin}${markdownPath(docPath(lang, restOf(page)))}): ${code(page.description[lang])}`)
   return [
     "# Zoyya",
     "",

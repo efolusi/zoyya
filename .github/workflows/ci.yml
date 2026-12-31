@@ -69,3 +69,11 @@ jobs:
         run: pnpm run check:build || { find .open-next/cache -maxdepth 4; exit 1; }
         env:
           ZOYYA_BUILD_DIR: .open-next
+      # The built Worker in workerd, asked as an AI agent asks: robots.txt, the sitemap, the Link header and the Markdown
+      # of every page, llms.txt and llms-full.txt (tools/check-agents.mjs). `next start` has none of the Worker's part.
+      - name: Ask the Worker as an agent does
+        timeout-minutes: 10
+        run: |
+          pnpm exec opennextjs-cloudflare preview &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8787/healthz && break; sleep 1; done
+          node tools/check-agents.mjs http://localhost:8787

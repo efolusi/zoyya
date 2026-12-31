@@ -1,7 +1,8 @@
-import { CONTACT_EMAIL, ISSUES_URL } from "../addresses"
+import { CONTACT_EMAIL, GH_CLI_URL, ISSUES_URL } from "../addresses"
 import { ERROR_HELP } from "../docs/errors"
 import { GUIDES, type Block } from "../docs/guides"
 import { ADMIN_NOTE, APPROVAL, REF, TIER } from "../docs/site"
+import { ATTEST_LINK, ATTEST_NOTE } from "../install"
 import { llmsTxt } from "./llms"
 
 /**
@@ -12,7 +13,8 @@ import { llmsTxt } from "./llms"
  */
 function flagLine(f: (typeof REF.globalFlags)[number] | (typeof REF.commands)[number]["flags"][number]): string {
   const soon = "soon" in f ? ` ${f.soon ? `${f.soon}: ` : ""}Coming soon.` : ""
-  return `- \`--${f.name}\`${f.shorthand ? ` (\`-${f.shorthand}\`)` : ""} (${f.type}): ${f.usage.en}${soon}`
+  const note = "note" in f && f.note ? `. ${f.note.en}` : ""
+  return `- \`--${f.name}\`${f.shorthand ? ` (\`-${f.shorthand}\`)` : ""} (${f.type}): ${f.usage.en}${note}${soon}`
 }
 
 function block(b: Block): string[] {
@@ -26,6 +28,8 @@ function block(b: Block): string[] {
     case "cmd":
     case "out":
       return ["```", ...b.lines, "```", ""]
+    case "attest":
+      return [`${ATTEST_NOTE.en} ${ATTEST_LINK.en}: ${GH_CLI_URL}`, ""]
     case "help":
       return [`Open an issue on GitHub (${ISSUES_URL}) with the output of zoyya doctor, or write to ${CONTACT_EMAIL}.`, ""]
   }

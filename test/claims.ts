@@ -131,6 +131,8 @@ export const CLAIMS: Record<string, readonly Source[]> = {
     README("the archive install puts it in `/usr/local/share/polkit-1/actions`, which polkit reads from version 126"),
     { file: "internal/service/unit.go", text: 'LocalPolicy = "/usr/local/share/polkit-1/actions/" + presence.PolicyFile' },
   ],
+  "No flag stands in for either.": [PERSON_TIER, { file: "internal/daemon/identity.go", text: "in their own terminal; no flag lifts this stop" }],
+  "It refuses a folder that another account could change, so the chmod line closes yours.": [README("It refuses an archive whose folder, or a folder above it, another account could change")],
   // home, compare, security
   "A log that prunes itself": [PRUNE],
   "zoyyad prunes the log at start and every 5 minutes, by your retention setting (default 30 days) and a 1 GiB cap.": [PRUNE, RETENTION, CAP],

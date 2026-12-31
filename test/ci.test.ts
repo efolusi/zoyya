@@ -104,6 +104,8 @@ describe("the workflows", () => {
     for (const command of ["pnpm test", "pnpm lint", "pnpm run build", "pnpm run check:build"]) expect(ci).toContain(`- run: ${command}`)
     // The check of the built pages reads the build, so it comes after it.
     expect(ci.indexOf("- run: pnpm run check:build")).toBeGreaterThan(ci.indexOf("- run: pnpm run build\n"))
+    // The built Worker is asked what an agent asks, after its build.
+    expect(ci.indexOf("node tools/check-agents.mjs http://localhost:8787")).toBeGreaterThan(ci.indexOf("- run: pnpm exec opennextjs-cloudflare build"))
     expect(ci).toContain("runs-on: ubuntu-latest")
     expect(ci).toContain("group: zoyya-ci-")
   })

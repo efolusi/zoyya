@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { SitePage, tr } from "../chrome"
 import { I } from "../icon"
-import { Ready, SOON, Soon, Win } from "../parts"
+import { AttestNote, Ready, SOON, Soon, Win } from "../parts"
 import { DocsSearch, type SearchItem } from "./search"
 import { CONTACT_EMAIL, ISSUES_URL } from "@/lib/addresses"
 import { ERROR_HELP } from "@/lib/docs/errors"
@@ -423,6 +423,7 @@ function GuideBlock({ lang, block, n }: { lang: Lang; block: Block; n: number })
         <pre tabIndex={0} aria-label={tr(lang)("Output", "Keluaran")} data-output-source={block.source}>{block.lines.join("\n")}</pre>
       </Win>
     )
+  if (block.kind === "attest") return <AttestNote lang={lang} />
   if (block.kind === "help")
     return lang === "en" ? (
       <p>
