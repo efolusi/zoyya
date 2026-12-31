@@ -9,6 +9,13 @@ export const ARCHES = ["amd64", "arm64"] as const
 export type Kind = (typeof KINDS)[number]
 export type Arch = (typeof ARCHES)[number]
 
+/** The name of each way to install, as its tab on the download page shows it. */
+export const KIND_NAME: Record<Kind, Record<Lang, string>> = {
+  deb: { en: "Debian and Ubuntu", id: "Debian dan Ubuntu" },
+  rpm: { en: "Fedora and RHEL", id: "Fedora dan RHEL" },
+  archive: { en: "Any Linux", id: "Linux apa pun" },
+}
+
 /** The release file of one way to install, for one processor. */
 export function fileOf(kind: Kind, arch: Arch): string {
   if (kind === "deb") return `zoyya_${VERSION}_${arch}.deb`
@@ -64,4 +71,15 @@ export function linesOf(kind: Kind, arch: Arch): string[] {
   if (kind === "rpm") return [get, check, attest, `sudo dnf install ./${file}`, "sudo zoyya service install"]
   const folder = file.replace(/\.tar\.gz$/, "")
   return [get, check, attest, `tar -xzf ${file} && cd ${folder}`, "sudo ./zoyya service install"]
+}
+
+/**
+ * Every tab of the install block as Markdown, a heading and its commands for each way and processor. The page shows
+ * one tab at a time, so its markup holds one; the Markdown copy of the page has no tabs and needs them all
+ * (tools/markdown.mjs). The headings stand one level under the "Linux" heading of the card.
+ */
+export function installMarkdown(lang: Lang): string {
+  return KINDS.flatMap((kind) =>
+    ARCHES.map((arch) => `#### ${KIND_NAME[kind][lang]}, ${arch}\n\n\`\`\`\n${linesOf(kind, arch).map((line) => `$ ${line}`).join("\n")}\n\`\`\``),
+  ).join("\n\n")
 }

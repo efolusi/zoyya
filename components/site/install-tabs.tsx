@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { AttestNote, Win } from "./parts"
-import { ARCHES, KINDS, linesOf, type Arch, type Kind } from "@/lib/install"
+import { ARCHES, installMarkdown, KIND_NAME, KINDS, linesOf, type Arch, type Kind } from "@/lib/install"
 import type { Lang } from "@/lib/site/i18n"
 
 /** The choice lives in the address (#linux-rpm-arm64), so a link keeps it and nothing is stored on the device. */
@@ -60,12 +60,6 @@ export function InstallTabs({ lang }: { lang: Lang }) {
     tabs.current[next]?.focus()
   }
 
-  const names: Record<Kind, string> = {
-    deb: t("Debian and Ubuntu", "Debian dan Ubuntu"),
-    rpm: t("Fedora and RHEL", "Fedora dan RHEL"),
-    archive: t("Any Linux", "Linux apa pun"),
-  }
-
   return (
     <div className="install">
       <div className="install-bar">
@@ -84,7 +78,7 @@ export function InstallTabs({ lang }: { lang: Lang }) {
               tabIndex={k === kind ? 0 : -1}
               onClick={() => pick(k, arch)}
             >
-              {names[k]}
+              {KIND_NAME[k][lang]}
             </button>
           ))}
         </div>
@@ -98,7 +92,7 @@ export function InstallTabs({ lang }: { lang: Lang }) {
       </div>
       <div role="tabpanel" id="install-panel" aria-labelledby={`install-tab-${kind}`}>
         <Win lang={lang} icon="terminal" name={t("Terminal", "Terminal")} copy="pkg-cmd">
-          <pre id="pkg-cmd" className="cmd" tabIndex={0} aria-label={`${names[kind]}, ${arch}`} data-kind={kind} data-arch={arch}>
+          <pre id="pkg-cmd" className="cmd" tabIndex={0} aria-label={`${KIND_NAME[kind][lang]}, ${arch}`} data-kind={kind} data-arch={arch} data-markdown={installMarkdown(lang)}>
             {linesOf(kind, arch).map((line, n, all) => (
               <span key={n}>
                 <span className="p">$</span> {line}

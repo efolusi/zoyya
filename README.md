@@ -55,6 +55,8 @@ The site follows the agent readiness standard of every Efolusi site, with the sh
 - Every page answers its Markdown to `Accept: text/markdown`, and the same file at its address with `.md`
   (`/en/pricing.md`). `tools/markdown.mjs` makes the copies from the prerendered pages in the Worker build
   (`buildCommand` in `open-next.config.ts`), into `public/`, which git ignores there. `pnpm dev` and `next start` have none.
+  The install tabs carry every tab for the copy in `data-markdown`; `test/markdown.test.ts` and `check:build` compare the
+  text of each page with its copy, so a part that is dropped fails.
 - Every HTML page carries a `Link` header to `/llms.txt` and to its Markdown copy, and `Vary: Accept`
   (`lib/agent-answer.ts`, in `worker.ts`). The picker at `/` names the copy of the page it leads to.
 - `/llms.txt` links the Markdown copy of every page; `/llms-full.txt` holds the whole docs in one file. The JSON-LD of the

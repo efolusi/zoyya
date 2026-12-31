@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { pageMarkdown, pagesOf, toMarkdown } from "../tools/markdown.mjs"
-import { SITE } from "./site"
+import { ARCHES, KIND_NAME, KINDS, linesOf } from "../lib/install"
+import { LANGS } from "../lib/site/i18n"
+import { elementsWith, markupOf, missingFromMarkdown, SITE } from "./site"
 
 // The Markdown copy of a page, made from its own markup (tools/markdown.mjs).
 const BASE = "https://zoyya.efolusi.com/en/docs"
@@ -74,9 +76,39 @@ describe("the Markdown copy of a page", () => {
     const text = toMarkdown(main, `https://zoyya.efolusi.com${path}`)
     const prose = text.replace(/```[\s\S]*?```/g, "")
     expect(text).toMatch(/^# \S/)
-    expect(prose.match(/^#{1,6} \S/gm)).toHaveLength(main.match(/<h[1-6]\b/g)!.length)
-    expect(text.match(/^```$/gm) ?? []).toHaveLength(2 * (main.match(/<pre\b/g) ?? []).length)
+    // The install tabs stand in the copy with a heading and a block for each tab, where the page has the block of one.
+    const tabs = elementsWith(main, "data-markdown").length
+    const all = KINDS.length * ARCHES.length
+    expect(prose.match(/^#{1,6} \S/gm)).toHaveLength(main.match(/<h[1-6]\b/g)!.length + tabs * all)
+    expect(text.match(/^```$/gm) ?? []).toHaveLength(2 * ((main.match(/<pre\b/g) ?? []).length + tabs * (all - 1)))
     expect(prose).not.toMatch(/<\/?(a|b|code|div|img|li|p|span|svg|ul)\b/)
     expect(prose).not.toMatch(/\]\((?!https:\/\/|mailto:)/)
+  })
+
+  it.each(LANGS)("of the download page has every tab of the install block: its heading and its commands (%s)", (lang) => {
+    // Seen: the copy had the amd64 deb commands alone, with no name.
+    const text = toMarkdown(markupOf(lang, "download").match(/<main\b[\s\S]*<\/main>/)![0], `https://zoyya.efolusi.com/${lang}/download`)
+    let at = text.indexOf("\n### Linux\n")
+    expect(at).toBeGreaterThan(-1)
+    for (const kind of KINDS)
+      for (const arch of ARCHES) {
+        const block = `\n#### ${KIND_NAME[kind][lang]}, ${arch}\n\n\`\`\`\n${linesOf(kind, arch).map((line) => `$ ${line}`).join("\n")}\n\`\`\`\n`
+        const next = text.indexOf(block, at)
+        expect(next, `${kind} ${arch}`).toBeGreaterThan(at)
+        at = next
+      }
+  })
+
+  it.each(SITE.map((p) => [p.path, p] as const))("of %s has every text a reader sees on the page, in its order", (path, p) => {
+    const main = /<main\b[\s\S]*<\/main>/.exec(p.html)![0]
+    const text = toMarkdown(main, `https://zoyya.efolusi.com${path}`)
+    expect(missingFromMarkdown(p.html, text)).toEqual([])
+  })
+
+  it("is found short when a part is dropped or moved, so the check above can fail", () => {
+    const page = "<main><h1>One</h1><p>Two <b>words</b>.</p><table><tr><td>Three</td></tr></table><button>Copy</button></main>"
+    expect(missingFromMarkdown(page, "# One\n\nTwo **words**.\n\n| Three |")).toEqual([])
+    expect(missingFromMarkdown(page, "# One\n\n| Three |")).toEqual(["Two", "words"])
+    expect(missingFromMarkdown(page, "| Three |\n\n# One\n\nTwo **words**.")).toEqual(["Three"])
   })
 })
