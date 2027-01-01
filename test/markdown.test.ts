@@ -99,6 +99,13 @@ describe("the Markdown copy of a page", () => {
       }
   })
 
+  it("takes every tab of a tab panel: each one on the site names them all in data-markdown", () => {
+    // A panel shows one tab, so its own text is only a part. One without data-markdown would lose the rest unseen.
+    const panels = SITE.flatMap((p) => elementsWith(p.html, "role").filter((e) => e.value === "tabpanel").map((e) => ({ path: p.path, ...e })))
+    expect(panels.map((e) => e.path)).toEqual(LANGS.map((lang) => `/${lang}/download`))
+    for (const e of panels) expect(e.open + e.inner, `${e.path}: ${e.open}`).toMatch(/\sdata-markdown="[^"]+"/)
+  })
+
   it.each(SITE.map((p) => [p.path, p] as const))("of %s has every text a reader sees on the page, in its order", (path, p) => {
     const main = /<main\b[\s\S]*<\/main>/.exec(p.html)![0]
     const text = toMarkdown(main, `https://zoyya.efolusi.com${path}`)
